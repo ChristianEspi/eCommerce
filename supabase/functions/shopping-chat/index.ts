@@ -375,17 +375,12 @@ const handler = serveJson(
         return leerResolucion(data)
       },
       async presentaciones(productIds) {
-        // Mismo criterio que order-intake: el SKU de la variante no es legible
-        // con la sesión del comprador; el alcance lo fija el product_id, que
-        // salió del buscador o del verificador de ESTA tienda.
-        const { data, error } = await serviceClient(trace)
-          .from('product_variants')
-          .select('id, product_id, sku, name, position')
-          .in('product_id', [...productIds])
-          .eq('is_active', true)
-          .order('position')
-          .order('name')
-          .limit(productIds.length * INTAKE_MAX_PRESENTACIONES)
+        // Mismo criterio que order-intake: con la sesión del comprador, y la
+        // base fija la tienda por el slug (solo productos publicados en ella).
+        const { data, error } = await usuario.rpc('product_presentations_for_slug', {
+          p_store_slug: storeSlug,
+          p_product_ids: [...productIds].slice(0, 100),
+        })
         if (error) {
           logger.warn('chat.variants_failed', { original_code: errorCode(error) })
           return new Map()

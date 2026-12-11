@@ -11,7 +11,7 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
-## Lineamientos EBIM-LT v1.3, fase 5 de deuda gradual (2026-12-10) — COMMITS LOCALES
+## Lineamientos EBIM-LT v1.3, fase 5 de deuda gradual (2026-12-10) — EN ORIGIN/DEV
 - F-03/F-11: trinquete de tamaño (`src/size-baseline.json`, 52 archivos; +50 líneas de margen).
 - D-02/D-03: `check:migrations` exige clave única con `id`+`company_id`, referencias con `company_id` e
   índices que empiezan por la compañía, desde `20261211000000`.
@@ -69,8 +69,11 @@ Análisis contra el compendio (`scripts/lineamientos/`) y fase 1 del plan:
   `Allow-Origin`, QAS y localhost aceptados, token falso 401, clave publicable como token 401 por `verifyHubToken`.
   **Falta** probar el camino feliz con una sesión real del backoffice (las cuentas E2E del `.env` no entran en QAS).
 - `service_role` revisado (20 funciones): todas autorizan antes (clave en cabecera, HMAC, JWT M2M,
-  token verificado o RPC por slug). Desvío menor: `order-intake` y `shopping-chat` leen
-  `product_variants` directo con `service_role` (alcance por `product_id` de la propia tienda); pasar a RPC.
+  token verificado o RPC por slug). El desvío de `order-intake` y `shopping-chat` (leían
+  `product_variants` con `service_role`) se cerró el 2026-12-10: ahora usan
+  `product_presentations_for_slug` con la sesión del comprador (migración `20261210200000`, prueba
+  `product-presentations.test.ts`). **Sin aplicar en QAS ni desplegar**: van juntas, la función nueva
+  falla sin la RPC.
 
 ## Previsión semanal de ventas, piloto (2026-12-07) — DEMO EN QAS
 Planificación → Previsión muestra la venta estimada a 7 días y qué productos revisar. Migración

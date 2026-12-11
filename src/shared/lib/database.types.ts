@@ -19586,6 +19586,19 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            product_presentations_for_slug: {
+                Args: {
+                    p_product_ids: (string)[];
+                    p_store_slug: string;
+                };
+                Returns: {
+                    id: string;
+                    name: string;
+                    position: number;
+                    product_id: string;
+                    sku: string;
+                }[];
+            };
             product_price_tiers_for_slug: {
                 Args: {
                     p_product_id: string;

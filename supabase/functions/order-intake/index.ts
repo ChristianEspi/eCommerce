@@ -49,7 +49,6 @@ import { resumenAdjuntos, validarAdjunto, type AdjuntoIA } from '../_shared/aiAt
 import {
   ESQUEMA_COTIZACION,
   ESQUEMA_INTAKE,
-  INTAKE_MAX_PRESENTACIONES,
   INTAKE_MAX_TEXTO,
   SISTEMA_COTIZACION,
   SISTEMA_INTAKE,
@@ -334,25 +333,22 @@ const handler = serveJson(
      * elegirlas en la misma fila. Antes la fila solo llevaba a la ficha y, al
      * volver, la lectura se había perdido.
      *
-     * Con `serviceClient` porque el SKU de la variante no es legible con la
-     * sesión del comprador; el alcance lo fija el `product_id`, que salió del
-     * buscador de ESTA tienda (solo productos publicados en ella). El comprador
-     * con sesión ya ve SKUs en el pedido rápido: no se le enseña nada nuevo.
+     * 2026-12-10 · Con la sesión del comprador, por
+     * `product_presentations_for_slug`: la base fija la tienda por el slug y
+     * solo devuelve variantes activas de productos publicados en ella. Antes
+     * era una lectura directa con `service_role`. El comprador con sesión ya
+     * ve SKUs en el pedido rápido: no se le enseña nada nuevo.
      */
     const conVariantes = [
       ...new Set(
         propuestas.flatMap((p) => (conPresentaciones(p) ? [p.coincidencia!.product_id] : [])),
       ),
-    ]
+    ].slice(0, 100)
     if (conVariantes.length > 0) {
-      const { data: filas, error } = await serviceClient(trace)
-        .from('product_variants')
-        .select('id, product_id, sku, name, position')
-        .in('product_id', conVariantes)
-        .eq('is_active', true)
-        .order('position')
-        .order('name')
-        .limit(conVariantes.length * INTAKE_MAX_PRESENTACIONES)
+      const { data: filas, error } = await usuario.rpc('product_presentations_for_slug', {
+        p_store_slug: storeSlug,
+        p_product_ids: conVariantes,
+      })
       if (error) {
         // Sin presentaciones la fila vuelve a ofrecer la ficha: no tumba la lectura.
         logger.warn('intake.variants_failed', { original_code: errorCode(error) })
