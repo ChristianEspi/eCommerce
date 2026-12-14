@@ -11,6 +11,70 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
+## Lineamientos EBIM-LT v1.3, fase 5 de deuda gradual (2026-12-10) — EN ORIGIN/DEV
+- F-03/F-11: trinquete de tamaño (`src/size-baseline.json`, 52 archivos; +50 líneas de margen).
+- D-02/D-03: `check:migrations` exige clave única con `id`+`company_id`, referencias con `company_id` e
+  índices que empiezan por la compañía, desde `20261211000000`.
+- F-10: totales de cotización en la base, migración `20261210190000_compute_quote_totals_in_db.sql`.
+  **Aplicada en QAS el 2026-12-10** con `scripts/aplicar-migracion.mjs` (sin registrar en
+  `schema_migrations`, como las otras 86). Verificado: 4 funciones, 2 triggers, `anon` sin EXECUTE,
+  0 cotizaciones abiertas corregidas por el backfill. Queda `COT-2026-002` (enviada, S/ 820,00, SIN
+  líneas): el backfill solo recorre cotizaciones con líneas; corregirla es decisión del operador.
+- Stack objetivo (React 19, MUI 9, Vite 8, RR 7): proyecto aparte, plan en ADR 024. Sondeo: build verde; 211 errores de tipos en 90 archivos (casi todos props de MUI movidas a `slotProps`); exige Node ≥ 22.13 (hoy 22.12).
+- Todo en ADR 024.
+
+## Lineamientos EBIM-LT v1.3, fase 4 de frontend (2026-12-10) — EN ORIGIN/DEV
+- F-10: un solo formateador de dinero (`formatMoney`/`formatMoneyRound`/`currencySymbol`) con regla
+  de arquitectura. Cotizaciones: los totales pasaron a la base en la fase 5 (antes se calculaban
+  en el navegador).
+- F-12: tokens `--on-accent` (calculado con la regla de contraste de MUI), `--on-dark`, `--media-bg`,
+  `--sidebar-active`, `--login-highlight`; ~80 blancos/negros fijos reemplazados y regla de arquitectura.
+  Cambio visible: chips sobre el verde de suite pasan a tinta oscura, como ya los botones de MUI.
+- F-06: `useCan()` en 53 pantallas y regla contra comparar el rol de la sesión por nombre.
+- F-07: `useEntitlement()`; la suspensión ya existía (`lifecycle.v1`) y `app_active=false` sigue la
+  regla D-14 del contrato. Todo en ADR 023.
+
+## Lineamientos EBIM-LT v1.3, fase 3 de excepciones (2026-12-10) — ADR PROPUESTOS
+- ADR 020 (T-09/T-11: trabajo en `dev` sin PR y QAS como único ambiente, con plan de salida), ADR 021
+  (D-22: Vitest + PGlite en lugar de pgTAP; D-23 ya cubierto) y ADR 022 (D-08: negocio en `public`,
+  funciones internas en `ebim`). Los aprueba liderazgo técnico.
+- Corrección del análisis: `20261208100000_weekly_forecast_job.sql` NO se editó después de aplicarse
+  (un solo commit, aplicada en QAS después). No hay excepción a D-16 por ella.
+- T-04 (datos de prueba): en QAS ninguna cuenta usa `@ebim.test`; 16 están en dominios que pueden ser
+  reales (`gmail.com`, `grupoebim.com`, `.pe`). Propuesta al operador, sin cambios.
+
+## Lineamientos EBIM-LT v1.3, fase 2 de compuertas (2026-12-10) — EN ORIGIN/DEV
+- CI en `.github/workflows/ci.yml` (T-10): typecheck, lint, `check:migrations`, `check:edge`, build,
+  `scan:secrets`, pruebas y `db:types -- --check` contra una base local efímera. Sin secretos.
+- **Las migraciones no se podían aplicar desde cero** (ningún ambiente nuevo era construible): el
+  `ALTER` de `storage.objects` ahora es condicional y `mis_cupones_consumidor` pasó a la versión
+  `20261118120001`. Medido: las 319 migraciones + seed aplican en limpio. ADR 019.
+- `db:types`: CLI fijada (3.6.0), archivo con formato estable, modo `--check` canónico. Tipos
+  regenerados desde las migraciones del repo (antes eran del 2026-11-19 y les faltaban tablas).
+- `_shared/env.ts` (D-21) en `_runtime/clients.ts`; scripts `e2e` y `check:migrations` (F-15).
+- **Pendiente con orden del operador**: QAS registra 233 de 319 migraciones en su historial (todo lo
+  posterior a `20261116110000` se aplicó con SQL directo); se ordena con `supabase migration repair`.
+
+## Lineamientos EBIM-LT v1.3, fase 1 de seguridad (2026-12-10) — DESPLEGADA EN QAS
+Análisis contra el compendio (`scripts/lineamientos/`) y fase 1 del plan:
+- **D-20**: las 21 funciones que leen el tenant del token usan `requireVerifiedTenantContext`
+  (`_runtime/verify.ts`, `auth.getUser()` + comparación de `sub`). Se retiró `requireTenantContext`, que
+  solo decodificaba. `platform-context` era el caso grave: token sin verificar seguido de `service_role`.
+- **D-19**: CORS cerrado por defecto. Sin lista de orígenes no hay `Allow-Origin`; el `*` solo sale de
+  `PUBLIC_ORIGINS` en el código (`storefront-seo`) y nunca de una variable. Se admite `x-correlation-id`.
+- **D-18**: todo `verify_jwt = false` lleva comentario encima.
+- Pruebas: `supabase/tests/edge-auth-verify.test.ts` (estructural) y CORS en `edge-shared.test.ts`.
+- **En QAS (2026-12-10)**: secreto `EBIM_STOREFRONT_ORIGINS` = URL de QAS + `http://localhost:5173` (igual que
+  `EBIM_ADMIN_ORIGINS`; ninguna tienda tiene dominio propio). 22 funciones desplegadas. Medido: origen ajeno sin
+  `Allow-Origin`, QAS y localhost aceptados, token falso 401, clave publicable como token 401 por `verifyHubToken`.
+  **Falta** probar el camino feliz con una sesión real del backoffice (las cuentas E2E del `.env` no entran en QAS).
+- `service_role` revisado (20 funciones): todas autorizan antes (clave en cabecera, HMAC, JWT M2M,
+  token verificado o RPC por slug). El desvío de `order-intake` y `shopping-chat` (leían
+  `product_variants` con `service_role`) se cerró el 2026-12-10: ahora usan
+  `product_presentations_for_slug` con la sesión del comprador (migración `20261210200000`, prueba
+  `product-presentations.test.ts`). **Sin aplicar en QAS ni desplegar**: van juntas, la función nueva
+  falla sin la RPC.
+
 ## Previsión semanal de ventas, piloto (2026-12-07) — DEMO EN QAS
 Planificación → Previsión muestra la venta estimada a 7 días y qué productos revisar. Migración
 `20261207200000_weekly_forecast.sql`, `20261207210000_weekly_review_rapida.sql` y `20261207220000_demand_forecasts_rls_rapida.sql` (aplicadas en QAS; tienda sintética `prevision-demo`) y proceso `npm run prevision`. Sin tablas nuevas. La lista de
