@@ -112,17 +112,45 @@ export function domainPhase(o: Pick<DomainOverview, 'domain' | 'status' | 'conne
   return 'not_started'
 }
 
-/** Lo que muchos paneles de DNS piden en «Nombre»: sin el dominio al final. */
-export function relativeHost(host: string, domain: string): string {
-  const h = host.toLowerCase().replace(/\.$/, '')
-  const d = domain.toLowerCase()
-  if (h === d) return '@'
-  return h.endsWith(`.${d}`) ? h.slice(0, -(d.length + 1)) : h
+/**
+ * Segundos niveles de dominios de país (`com.pe`, `gob.pe`, `co.uk`…): la ZONA
+ * que administra el comercio está un nivel más abajo (`mitienda.com.pe`).
+ */
+const SECOND_LEVEL = new Set(['com', 'net', 'org', 'gob', 'edu', 'nom', 'mil', 'sld', 'co', 'ac', 'or', 'ne', 'go'])
+
+/**
+ * La zona DNS donde vive el dominio: lo que el comercio administra en su panel
+ * (`mitienda.pe`, `mitienda.com.pe`). Heurística deliberadamente simple: cubre
+ * los dominios de país con segundo nivel genérico, que son los de Perú.
+ */
+export function dnsZone(domain: string): string {
+  const labels = domain.toLowerCase().replace(/\.$/, '').split('.').filter(Boolean)
+  if (labels.length <= 2) return labels.join('.')
+  const tld = labels[labels.length - 1] ?? ''
+  const sld = labels[labels.length - 2] ?? ''
+  const size = tld.length === 2 && SECOND_LEVEL.has(sld) ? 3 : 2
+  return labels.slice(-size).join('.')
 }
 
-/** ¿El dominio es la raíz (`mitienda.com`) y no un subdominio (`www.mitienda.com`)? */
+/**
+ * Lo que los paneles de DNS piden en «Nombre»: el host SIN la zona al final.
+ *
+ * 2026-12-15: antes se quitaba el dominio de la TIENDA entero, y para un
+ * subdominio eso estaba mal: para `www.mitienda.pe` la pantalla decía
+ * `_ebim-verify` y hacía falta `_ebim-verify.www` (la zona es `mitienda.pe`), y
+ * el CNAME del sitio salía como `@`, que apuntaría la raíz. Lo detectó el
+ * administrador del DNS al probar `tienda1-test.ebim.pe`.
+ */
+export function relativeHost(host: string, domain: string): string {
+  const h = host.toLowerCase().replace(/\.$/, '')
+  const zone = dnsZone(domain)
+  if (h === zone) return '@'
+  return h.endsWith(`.${zone}`) ? h.slice(0, -(zone.length + 1)) : h
+}
+
+/** ¿El dominio es la raíz de su zona (`mitienda.pe`, `mitienda.com.pe`) y no un subdominio? */
 export function isApexDomain(domain: string): boolean {
-  return domain.split('.').length <= 2
+  return dnsZone(domain) === domain.toLowerCase().replace(/\.$/, '')
 }
 
 const keyOf = (storeId: string | null) => ['custom-domain', storeId] as const

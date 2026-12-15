@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { createFakeSupabase, FunctionsHttpErrorLike, makeSession, STORE_A } from '@/test/supabaseMock'
-import { domainPhase, isApexDomain, relativeHost } from './customDomain'
+import { dnsZone, domainPhase, isApexDomain, relativeHost } from './customDomain'
 
 /**
  * Configuración › Dominio. La frontera (quién verifica, qué se reinicia) se
@@ -71,11 +71,23 @@ describe('reglas puras', () => {
     expect(domainPhase({ domain: 'a.pe', status: 'failed', connected_at: null })).toBe('failed')
   })
 
-  it('el nombre que piden los paneles de DNS va sin el dominio', () => {
-    expect(relativeHost('_ebim-verify.www.mitienda.pe', 'www.mitienda.pe')).toBe('_ebim-verify')
-    expect(relativeHost('www.mitienda.pe.', 'www.mitienda.pe')).toBe('@')
+  it('el nombre que piden los paneles de DNS es relativo a la ZONA, no al dominio de la tienda', () => {
+    // 2026-12-15 · Caso real: el administrador del DNS de ebim.pe necesitaba
+    // `_ebim-verify.tienda1-test`, y la pantalla le decía solo `_ebim-verify`.
+    expect(relativeHost('_ebim-verify.tienda1-test.ebim.pe', 'tienda1-test.ebim.pe')).toBe('_ebim-verify.tienda1-test')
+    expect(relativeHost('_ebim-verify.www.mitienda.pe', 'www.mitienda.pe')).toBe('_ebim-verify.www')
+    // El CNAME del sitio de un subdominio es ese subdominio, no la raíz (`@`).
+    expect(relativeHost('www.mitienda.pe.', 'www.mitienda.pe')).toBe('www')
+    // Dominio raíz de la zona: el TXT va directo y el sitio en `@`.
+    expect(relativeHost('_ebim-verify.mitienda.pe', 'mitienda.pe')).toBe('_ebim-verify')
+    expect(relativeHost('mitienda.pe', 'mitienda.pe')).toBe('@')
+    // Segundo nivel de país: la zona es mitienda.com.pe.
+    expect(relativeHost('_ebim-verify.tienda.mitienda.com.pe', 'tienda.mitienda.com.pe')).toBe('_ebim-verify.tienda')
     expect(relativeHost('_abc.otra.com', 'www.mitienda.pe')).toBe('_abc.otra.com')
+    expect(dnsZone('tienda1-test.ebim.pe')).toBe('ebim.pe')
+    expect(dnsZone('tienda.mitienda.gob.pe')).toBe('mitienda.gob.pe')
     expect(isApexDomain('mitienda.pe')).toBe(true)
+    expect(isApexDomain('mitienda.com.pe')).toBe(true)
     expect(isApexDomain('www.mitienda.pe')).toBe(false)
   })
 })
@@ -93,7 +105,7 @@ describe('Configuración › Dominio', () => {
     const fake = pintar({})
     await user.click(await screen.findByRole('button', { name: 'Generar registro' }))
     expect(await screen.findByText(TOKEN)).toBeInTheDocument()
-    expect(screen.getByText('_ebim-verify')).toBeInTheDocument()
+    expect(screen.getByText('_ebim-verify.www')).toBeInTheDocument()
     expect(fake.state.rpcCalls.find((c) => c.name === 'store_domain_claim')?.args).toEqual({ p_store_id: STORE_A })
   })
 
