@@ -72,8 +72,9 @@ Análisis contra el compendio (`scripts/lineamientos/`) y fase 1 del plan:
   token verificado o RPC por slug). El desvío de `order-intake` y `shopping-chat` (leían
   `product_variants` con `service_role`) se cerró el 2026-12-10: ahora usan
   `product_presentations_for_slug` con la sesión del comprador (migración `20261210200000`, prueba
-  `product-presentations.test.ts`). **Sin aplicar en QAS ni desplegar**: van juntas, la función nueva
-  falla sin la RPC.
+  `product-presentations.test.ts`). **En QAS el 2026-12-14**: migración aplicada (sin registrar en
+  `schema_migrations`), `anon` sin EXECUTE, las dos funciones desplegadas (401 sin sesión) y `dev`
+  promovida a `qas`. Falta probar las presentaciones con una sesión real de comprador.
 
 ## Previsión semanal de ventas, piloto (2026-12-07) — DEMO EN QAS
 Planificación → Previsión muestra la venta estimada a 7 días y qué productos revisar. Migración
