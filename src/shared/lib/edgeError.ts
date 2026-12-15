@@ -7,8 +7,20 @@
  * puede cambiar sin aviso.
  */
 export const INTERNAL_ERROR_CODE = 'ERROR_INTERNO'
+/** La petición no llegó (sin red, o el navegador la bloqueó por CORS). */
+export const NETWORK_ERROR_CODE = 'SIN_CONEXION'
+/** Respondió 401 sin cuerpo de negocio: la sesión no vale. */
+export const SESSION_ERROR_CODE = 'NO_AUTENTICADO'
 
+/**
+ * 2026-12-15: antes TODO lo que no traía `{error:{code}}` acababa en
+ * `ERROR_INTERNO`, y la pantalla decía «No se pudo completar» tanto si no había
+ * red como si el servidor falló o la sesión venció. Ahora se separan, para que
+ * el mensaje diga qué hacer.
+ */
 export async function codeFromInvokeError(error: unknown): Promise<string> {
+  const name = (error as { name?: unknown } | null)?.name
+  if (name === 'FunctionsFetchError') return NETWORK_ERROR_CODE
   const context = (error as { context?: unknown } | null)?.context
   if (context instanceof Response) {
     try {
@@ -16,8 +28,9 @@ export async function codeFromInvokeError(error: unknown): Promise<string> {
       const code = (payload as { error?: { code?: unknown } })?.error?.code
       if (typeof code === 'string') return code
     } catch {
-      /* la función no respondió JSON: se cae al genérico */
+      /* la función no respondió JSON: se decide por el estado HTTP */
     }
+    if (context.status === 401) return SESSION_ERROR_CODE
   }
   return INTERNAL_ERROR_CODE
 }
