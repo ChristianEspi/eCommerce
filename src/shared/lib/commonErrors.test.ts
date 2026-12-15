@@ -47,3 +47,44 @@ describe('commonErrorText', () => {
     expect(commonErrorText(null, t)).toMatch(/código DESCONOCIDO/)
   })
 })
+
+describe('en TODAS las pantallas: UiError usa el mensaje común para los códigos transversales', () => {
+  it('sin conexión, sesión, segundo factor, servidor y límite reemplazan el genérico de la pantalla', async () => {
+    const { UiError } = await import('./appError')
+    const ui = (code: string) => new UiError({ boundary: 'catalog', key: 'catalog.error.generic', code })
+    expect(ui('SIN_CONEXION').key).toBe('errors.network')
+    expect(ui('NO_AUTENTICADO').key).toBe('errors.session')
+    expect(ui('MFA_REQUERIDO').key).toBe('errors.mfa')
+    expect(ui('ERROR_INTERNO').key).toBe('errors.server')
+    expect(ui('LIMITE_DE_TASA').key).toBe('errors.rateLimited')
+  })
+
+  it('los códigos de negocio de cada pantalla no cambian, y la suspensión sigue igual', async () => {
+    const { UiError } = await import('./appError')
+    expect(new UiError({ boundary: 'catalog', key: 'catalog.error.skuTaken' as MessageKey, code: 'SKU_DUPLICADO' }).key).toBe(
+      'catalog.error.skuTaken',
+    )
+    expect(new UiError({ boundary: 'catalog', key: 'catalog.error.generic', code: 'TENANT_SUSPENDED' }).key).toBe(
+      'tenantLifecycle.error',
+    )
+  })
+})
+
+describe('codeFromDbError reconoce la red y la sesión', () => {
+  it('«Failed to fetch» con código vacío es SIN_CONEXION, no un código vacío', async () => {
+    const { codeFromDbError } = await import('./appError')
+    expect(codeFromDbError({ message: 'TypeError: Failed to fetch', code: '' })).toBe('SIN_CONEXION')
+    expect(codeFromDbError({ message: 'TypeError: NetworkError when attempting to fetch resource.', code: '' })).toBe(
+      'SIN_CONEXION',
+    )
+  })
+
+  it('un token vencido (PGRST301/303) es NO_AUTENTICADO; un código de negocio sigue mandando', async () => {
+    const { codeFromDbError } = await import('./appError')
+    expect(codeFromDbError({ message: 'JWT expired', code: 'PGRST301' })).toBe('NO_AUTENTICADO')
+    expect(codeFromDbError({ message: 'TIENDA_DOMINIO_DUPLICADO: ya lo usa otra', code: '22023' })).toBe(
+      'TIENDA_DOMINIO_DUPLICADO',
+    )
+    expect(codeFromDbError({ message: '', code: '' })).toBe('ERROR_INTERNO')
+  })
+})

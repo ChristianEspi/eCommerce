@@ -53,6 +53,10 @@ export interface EdgeFailure {
 }
 
 export async function failureFromInvokeError(error: unknown): Promise<EdgeFailure> {
+  // Sin red o bloqueada por CORS: insistir sí puede servir (2026-12-15).
+  if ((error as { name?: unknown } | null)?.name === 'FunctionsFetchError') {
+    return { code: NETWORK_ERROR_CODE, stage: null, retryable: true }
+  }
   const context = (error as { context?: unknown } | null)?.context
   if (context instanceof Response) {
     try {
