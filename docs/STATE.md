@@ -3,7 +3,7 @@
 GUIDELINES_STATUS: VERIFIED (**por lectura directa** en la 2ª pasada de P00-SaaS: contrato v1.15,
 `PROTOCOLO.md`, `BANDEJA.md` y `EBIM-CREW-ROSTER.md`). La unidad montada es `G:`, no `H:`.
 Fuentes: ver `docs/EBIM_GUIDELINES_TRACE.md`.
-Última actualización: 2026-12-15 (API de campos completos verificada en QAS y función `api` v24). Antes: 2026-11-24 (contrato de integración ERP v1, aplicado en QAS). Antes: 2026-11-23 (Complementos IA). Antes: 2026-11-22 (reposición predictiva y fichas en lote). Antes: 2026-11-22 (IA visible: chat, copiloto y sustitutos). Antes: 2026-11-20 (correo por MailHub y textos por tienda). Antes: 2026-11-19 (IA diferenciadora, 8 frentes). Antes: 2026-09-26 (Resumen v2 · vitrina B2B). Antes: 2026-08-30 (**P17-SaaS terminada — quality gate final y línea base releaseable**;
+Última actualización: 2026-12-15 (historial de migraciones de QAS ordenado: 321/321; API de campos completos verificada y función `api` v24). Antes: 2026-11-24 (contrato de integración ERP v1, aplicado en QAS). Antes: 2026-11-23 (Complementos IA). Antes: 2026-11-22 (reposición predictiva y fichas en lote). Antes: 2026-11-22 (IA visible: chat, copiloto y sustitutos). Antes: 2026-11-20 (correo por MailHub y textos por tienda). Antes: 2026-11-19 (IA diferenciadora, 8 frentes). Antes: 2026-09-26 (Resumen v2 · vitrina B2B). Antes: 2026-08-30 (**P17-SaaS terminada — quality gate final y línea base releaseable**;
 el recorrido SaaS P00–P17 queda cerrado)
 
 > **Dos numeraciones de fase.** Lo que sigue como «P00…P12» es el trabajo histórico de este repo. A
@@ -52,8 +52,13 @@ el recorrido SaaS P00–P17 queda cerrado)
 - `db:types`: CLI fijada (3.6.0), archivo con formato estable, modo `--check` canónico. Tipos
   regenerados desde las migraciones del repo (antes eran del 2026-11-19 y les faltaban tablas).
 - `_shared/env.ts` (D-21) en `_runtime/clients.ts`; scripts `e2e` y `check:migrations` (F-15).
-- **Pendiente con orden del operador**: QAS registra 233 de 319 migraciones en su historial (todo lo
-  posterior a `20261116110000` se aplicó con SQL directo); se ordena con `supabase migration repair`.
+- **Historial de QAS ordenado (2026-12-15, con orden del operador)**: registraba 233 de 321 migraciones
+  (88 aplicadas con SQL directo, la primera `20261002120000`). Antes del `repair` se verificó cada una
+  contra la base —funciones idénticas o redefinidas después, tablas, columnas, índices, policies,
+  triggers, tipos; y a mano las 5 sin objetos (grant, cron, 2 CHECK, guardián)—: 88/88 presentes. Luego
+  `supabase migration repair --status applied <88 versiones>`. Hoy: 321 en el repo, 321 en el historial.
+  Desde aquí, una migración nueva aplicada con `scripts/aplicar-migracion.mjs` debe registrarse también
+  (`migration repair --status applied <versión>`) o el historial vuelve a desordenarse.
 
 ## Lineamientos EBIM-LT v1.3, fase 1 de seguridad (2026-12-10) — DESPLEGADA EN QAS
 Análisis contra el compendio (`scripts/lineamientos/`) y fase 1 del plan:
