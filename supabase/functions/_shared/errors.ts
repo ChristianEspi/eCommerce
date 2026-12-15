@@ -88,6 +88,7 @@ const DB_CODE_STATUS: Record<string, ErrorStatus> = {
   MFA_RESET_PROPIO: 400,
   MFA_RESET_OWNER: 403,
   MFA_RESET_OTRA_ORGANIZACION: 403,
+  MFA_RESET_OPERADOR: 403,
   MOTIVO_REQUERIDO: 400,
   MIEMBRO_NO_ENCONTRADO: 404,
   // 2026-12-15 · Dominio propio (migración 20261215150000, función domain-verify).

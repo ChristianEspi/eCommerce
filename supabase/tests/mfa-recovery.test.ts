@@ -25,6 +25,11 @@ const VIEWER = { id: '0a000000-0000-4000-8000-0000000000e2', email: 'visor@tenan
 /** Miembro de A que también trabaja en B. */
 const SHARED = { id: '0a000000-0000-4000-8000-0000000000e3', email: 'compartido@tenant-a.com', role: 'catalog' }
 const OTHER_USER = '0a000000-0000-4000-8000-0000000000e9'
+/** Miembro de A con una membresía REVOCADA en otra sociedad de la misma organización. */
+const OTRA_SOCIEDAD = { id: '0a000000-0000-4000-8000-0000000000e4', email: 'otra-sociedad@tenant-a.com', role: 'viewer' }
+/** Miembro de A cuya cuenta de Auth es del operador de la plataforma. */
+const OPERADOR = { id: '0a000000-0000-4000-8000-0000000000e5', email: 'alias@tenant-a.com', role: 'viewer' }
+const OTRA_COMPANIA = '0a000000-0000-4000-8000-0000000000c9'
 
 const now = () => Math.floor(Date.now() / 1000)
 
@@ -83,7 +88,11 @@ beforeAll(async () => {
       tenant.adminEmail, tenant.ownerId, tenant.storeSlug,
     ])
   }
-  for (const m of [ADMIN, VIEWER, SHARED]) {
+  for (const m of [ADMIN, VIEWER, SHARED, OTRA_SOCIEDAD, OPERADOR]) {
+    // La cuenta de Auth: de aquí sale el correo del aviso (no de tenant_members).
+    await sql(`insert into auth.users (id, email) values ($1, $2)`, [
+      m.id, m === OPERADOR ? 'soporte@ebim.pe' : m.email,
+    ])
     await svc(
       `insert into public.tenant_members (organization_id, company_id, user_id, email, role)
        values ($1, $2, $3, $4, $5::public.app_role)`,
@@ -94,6 +103,11 @@ beforeAll(async () => {
     `insert into public.tenant_members (organization_id, company_id, user_id, email, role)
      values ($1, $2, $3, $4, 'viewer')`,
     [TENANT_B.organizationId, TENANT_B.companyId, SHARED.id, SHARED.email],
+  )
+  await svc(
+    `insert into public.tenant_members (organization_id, company_id, user_id, email, role, status)
+     values ($1, $2, $3, $4, 'viewer', 'revoked')`,
+    [TENANT_A.organizationId, OTRA_COMPANIA, OTRA_SOCIEDAD.id, OTRA_SOCIEDAD.email],
   )
 }, 180_000)
 
@@ -188,6 +202,14 @@ describe('mfa_reset_member · quién y cuándo', () => {
     expect(await failure(async () => reset(await ownerFresh(), SHARED.id))).toMatch(/MFA_RESET_OTRA_ORGANIZACION/)
   })
 
+  it('no sobre el operador de la plataforma, aunque figure con otro correo en el tenant', async () => {
+    expect(await failure(async () => reset(await ownerFresh(), OPERADOR.id))).toMatch(/MFA_RESET_OPERADOR/)
+  })
+
+  it('no sobre quien tiene otra membresía, aunque esté revocada y en la misma organización', async () => {
+    expect(await failure(async () => reset(await ownerFresh(), OTRA_SOCIEDAD.id))).toMatch(/MFA_RESET_OTRA_ORGANIZACION/)
+  })
+
   it('anon no puede llamarla', async () => {
     const msg = await failure(() =>
       asRole(db, 'anon', null, () => sql(`select public.mfa_reset_member($1, 'motivo suficiente')`, [VIEWER.id])))
@@ -244,5 +266,51 @@ describe('mfa_reset_member · lo que hace', () => {
     await sql(`insert into auth.mfa_factors (user_id, status) values ($1, 'verified')`, [VIEWER.id])
     const admin = claims({ user: ADMIN, aal: 'aal2', totpSecondsAgo: 30, sessionId: await openSession(ADMIN.id) })
     expect(await reset(admin, VIEWER.id)).toMatchObject({ factors_removed: 1 })
+  })
+})
+
+describe('endurecimiento tras la revisión de seguridad (20261215160000)', () => {
+  it('el aviso va al correo de la cuenta de Auth, no a la copia editable del tenant', async () => {
+    // El happy path de arriba ya lo dejó en cola: su destino es el de auth.users.
+    const emails = await svc(
+      `select to_address from public.notification_emails where organization_id = $1 and kind = 'member.mfa_reset'`,
+      [TENANT_A.organizationId],
+    )
+    expect(emails.map((e) => e.to_address)).toContain(VIEWER.email)
+  })
+
+  it('la app ya no puede cambiar el correo ni el usuario de una membresía; el rol sí', async () => {
+    const owner = claims({ aal: 'aal2' })
+    expect(
+      await failure(() => as(owner, `update public.tenant_members set email = 'desvio@x.com' where user_id = '${VIEWER.id}'`)),
+    ).toMatch(/permission denied/)
+    expect(
+      await failure(() => as(owner, `update public.tenant_members set user_id = '${OTHER_USER}' where user_id = '${VIEWER.id}'`)),
+    ).toMatch(/permission denied/)
+    await as(owner, `update public.tenant_members set role = 'catalog' where user_id = '${VIEWER.id}'`)
+    await as(owner, `update public.tenant_members set role = 'viewer' where user_id = '${VIEWER.id}'`)
+  })
+
+  it('una cuenta @ebim.pe no puede ser miembro de un tenant', async () => {
+    const msg = await failure(() =>
+      svc(
+        `insert into public.tenant_members (organization_id, company_id, user_id, email, role)
+         values ($1, $2, gen_random_uuid(), 'alguien@ebim.pe', 'viewer')`,
+        [TENANT_A.organizationId, TENANT_A.companyId],
+      ),
+    )
+    expect(msg).toMatch(/tenant_members_not_suite/)
+  })
+
+  it('cerrada la sesión, el JWT ya emitido deja de abrir los datos del backoffice', async () => {
+    const id = await openSession(TENANT_A.ownerId)
+    const viva = claims({ sessionId: id })
+    const ver = async (c: Claims) =>
+      (await as(c, `select ebim.can_access($1, $2) as ok, cardinality(ebim.member_companies()) as n`, [
+        TENANT_A.organizationId, TENANT_A.companyId,
+      ]))[0]
+    expect(await ver(viva)).toEqual({ ok: true, n: 1 })
+    await sql(`delete from auth.sessions where id = $1`, [id])
+    expect(await ver(viva)).toEqual({ ok: false, n: 0 })
   })
 })

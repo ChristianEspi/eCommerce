@@ -40,10 +40,26 @@ Muestra todos los dominios. Primero aparecen los verificados que faltan conectar
    node scripts/dominio-propio.mjs conectar www.cliente.pe
    ```
 
-   Esto marca el sitio como conectado y agrega `https://www.cliente.pe/**` a las URL permitidas de
-   Supabase Auth.
+   Esto marca el sitio como conectado. **No** agrega el dominio a las URL permitidas de Supabase Auth
+   (cambio del 2026-12-15, revisión de seguridad): el dominio lo controla el comercio, y en esa lista sería
+   un `redirect_to` válido para todo el proyecto, con el que podría quedarse con la sesión de un usuario de
+   otro tenant pidiendo su recuperación de contraseña. Los correos de cuenta vuelven a la URL de la
+   plataforma. `desconectar` retira la entrada si una versión anterior la había agregado.
 
 El script usa `SUPABASE_ACCESS_TOKEN` y `VITE_SUPABASE_URL` del `.env` del ambiente que corresponda.
+
+## Pendientes de la revisión de seguridad (2026-12-15)
+
+- **Login y recuperación desde el dominio propio (DOM-07).** Hace falta un handoff seguro: el redirect de
+  Auth siempre al dominio de la plataforma y de ahí al del comercio, nunca el dominio del comercio en la
+  lista de Auth.
+- **Reserva de un dominio ajeno (baja).** `stores.domain` es único y se escribe sin prueba de propiedad,
+  así que un tenant puede dejar «pendiente» el dominio de otro y bloquearlo. Propuesta: unicidad solo entre
+  dominios verificados, o caducar las reservas sin verificar.
+- **Límite de frecuencia atómico (baja).** `domain-verify` ya limita también los dominios verificados,
+  pero solo durante los 10 s posteriores a la última comprobación guardada, y la lectura no es atómica.
+  Propuesta: un `update … where checked_at < now() - interval` que devuelva la fila, o el limitador público
+  existente.
 
 ## Reglas que hace cumplir la base
 

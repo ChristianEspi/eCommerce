@@ -78,17 +78,20 @@ const handler = serveJson(
       throw badRequest('DOMINIO_SIN_TOKEN', 'Primero genera el registro de verificacion')
     }
 
+    // Límite de frecuencia ANTES de cualquier consulta DNS, también con el dominio
+    // ya verificado (QA-01, 2026-12-15: verificado no tenía límite y cada llamada
+    // hacía hasta 8 registros × 2 resolutores).
+    const last = overview.checked_at ? Date.parse(overview.checked_at) : Number.NaN
+    if (Number.isFinite(last) && Date.now() - last < MIN_INTERVAL_MS) {
+      return { status: 200, body: { data: { ...overview, connection: [], throttled: true } } }
+    }
+
     const records = parseConnectionRecords(overview.dns_records)
     const connection = records.length > 0 ? await checkConnectionRecords(fetch, records) : []
 
     // Ya verificado: no se vuelve a escribir nada, solo se informa la conexión.
     if (overview.status === 'verified') {
       return { status: 200, body: { data: { ...overview, connection, throttled: false } } }
-    }
-
-    const last = overview.checked_at ? Date.parse(overview.checked_at) : Number.NaN
-    if (Number.isFinite(last) && Date.now() - last < MIN_INTERVAL_MS) {
-      return { status: 200, body: { data: { ...overview, connection, throttled: true } } }
     }
 
     const result = await checkVerificationTxt(fetch, domain, overview.token)

@@ -77,6 +77,23 @@ Las piezas:
 Los secretos, los QR y los códigos no se guardan ni se registran en ningún log: viven solo en Supabase Auth y en
 el estado del campo mientras se escribe.
 
+## Revisión de seguridad (QA-01, 2026-12-15)
+
+La hizo un revisor independiente, solo con el código. Lo corregido en
+`supabase/migrations/20261215160000_mfa_hardening.sql`:
+
+- **Recuperación sobre personas ajenas (media-alta).** Se rechaza al objetivo si es `@ebim.pe`, si tiene
+  otra membresía (en cualquier sociedad o estado) o si tiene una cuenta de comprador. El factor es de la
+  persona, y borrarlo desde un tenant la desprotegía en todo lo demás.
+- **Aviso desviable (baja).** El correo va a `auth.users`, no a `tenant_members.email`.
+- **Columnas editables (baja).** La app solo puede cambiar `role` y `status` de `tenant_members`, y
+  `@ebim.pe` no puede ser miembro (CHECK).
+- **Token ya emitido tras cerrar sesiones (baja).** Las funciones de membresía exigen la sesión viva
+  (`ebim.session_is_active`): tras una recuperación, el acceso se corta al instante.
+
+Sin hallazgos en: la exigencia de AAL2 (RLS, RPC, Storage), `my_mfa_status` (no filtra entre tenants),
+`mfa_settings_set` (sin autobloqueo), CORS y front (secretos y códigos no van a logs ni a almacenamiento).
+
 ## Pruebas
 
 ```
