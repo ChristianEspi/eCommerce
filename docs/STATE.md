@@ -3,7 +3,7 @@
 GUIDELINES_STATUS: VERIFIED (**por lectura directa** en la 2ª pasada de P00-SaaS: contrato v1.15,
 `PROTOCOLO.md`, `BANDEJA.md` y `EBIM-CREW-ROSTER.md`). La unidad montada es `G:`, no `H:`.
 Fuentes: ver `docs/EBIM_GUIDELINES_TRACE.md`.
-Última actualización: 2026-12-15 (MFA fases 1 y 2: AAL2 en base y borde, sesión viva y recuperación; historial de migraciones de QAS ordenado: 321/321; API de campos completos verificada y función `api` v24). Antes: 2026-11-24 (contrato de integración ERP v1, aplicado en QAS). Antes: 2026-11-23 (Complementos IA). Antes: 2026-11-22 (reposición predictiva y fichas en lote). Antes: 2026-11-22 (IA visible: chat, copiloto y sustitutos). Antes: 2026-11-20 (correo por MailHub y textos por tienda). Antes: 2026-11-19 (IA diferenciadora, 8 frentes). Antes: 2026-09-26 (Resumen v2 · vitrina B2B). Antes: 2026-08-30 (**P17-SaaS terminada — quality gate final y línea base releaseable**;
+Última actualización: 2026-12-15 (MFA fases 1 y 2 aplicadas y desplegadas en QAS; historial de migraciones de QAS ordenado: 321/321; API de campos completos verificada y función `api` v24). Antes: 2026-11-24 (contrato de integración ERP v1, aplicado en QAS). Antes: 2026-11-23 (Complementos IA). Antes: 2026-11-22 (reposición predictiva y fichas en lote). Antes: 2026-11-22 (IA visible: chat, copiloto y sustitutos). Antes: 2026-11-20 (correo por MailHub y textos por tienda). Antes: 2026-11-19 (IA diferenciadora, 8 frentes). Antes: 2026-09-26 (Resumen v2 · vitrina B2B). Antes: 2026-08-30 (**P17-SaaS terminada — quality gate final y línea base releaseable**;
 el recorrido SaaS P00–P17 queda cerrado)
 
 > **Dos numeraciones de fase.** Lo que sigue como «P00…P12» es el trabajo histórico de este repo. A
@@ -11,9 +11,15 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
-## MFA con app autenticadora (TOTP), fases 1 y 2 (2026-12-15) — EN ORIGIN/DEV, SIN APLICAR EN QAS
+## MFA con app autenticadora (TOTP), fases 1 y 2 (2026-12-15) — APLICADAS Y DESPLEGADAS EN QAS
 Estándar EBIM «Autenticación multifactor» (02-dic-2026). Migraciones `20261215100000_mfa_aal2.sql` (fase 1,
-la base exige AAL2) y `20261215110000_mfa_sessions_recovery.sql` (fase 2), **sin aplicar en QAS**.
+la base exige AAL2) y `20261215110000_mfa_sessions_recovery.sql` (fase 2).
+**En QAS el 2026-12-15**: antes de aplicar, 0 factores MFA en `auth.mfa_factors` (nadie cambia de acceso).
+Migraciones aplicadas con `scripts/aplicar-migracion.mjs` y registradas con `migration repair` (historial
+323/323); verificado contra la base: funciones idénticas, `mfa_settings` con RLS forzada, 1 policy y guardián,
+`anon` sin EXECUTE en las RPC. 27 Edge Functions desplegadas (las 25 que verifican sesión +
+`notifications-dispatch` y `auth-email-hook` por la plantilla): activas, `verify_jwt` según `config.toml`, sin
+token → 401. **Falta** probar con una sesión real (las cuentas E2E del `.env` no entran en QAS) y la fase 3.
 - Regla en las 5 funciones de membresía (`member_role`, `member_companies`, `has_role_companies`; `can_access`
   y `has_role` heredan): una membresía cuenta si `aal2`, o si el usuario no tiene factor verificado y su rol no
   está en `mfa_settings.required_roles` de la sociedad. Cubre las 273 policies del backoffice, las RPC y
