@@ -96,7 +96,7 @@ async function llamadasCon(home_layout: unknown): Promise<number> {
   const fake = backend(home_layout)
   holder.client = fake
 
-  renderWithProviders(
+  const { unmount } = renderWithProviders(
     <Routes>
       <Route path="/s/:storeSlug" element={<StorefrontLayout />}>
         <Route index element={<StoreHomePage />} />
@@ -108,7 +108,26 @@ async function llamadasCon(home_layout: unknown): Promise<number> {
   await screen.findByRole('banner')
   await waitFor(() => expect(screen.getByText('Salud cerca de casa')).toBeInTheDocument())
 
-  return fake.state.rpcCalls.length
+  // Varias piezas de la portada son `lazy`: en una máquina lenta (CI) montan —y
+  // consultan— después de que el hero ya se ve. Se cuenta cuando el número deja
+  // de moverse, no en el primer instante en que aparece el texto.
+  let previo = -1
+  let estables = 0
+  await waitFor(
+    () => {
+      const n = fake.state.rpcCalls.length
+      estables = n === previo ? estables + 1 : 0
+      previo = n
+      expect(estables).toBeGreaterThanOrEqual(3)
+    },
+    { interval: 150, timeout: 10_000 },
+  )
+
+  // Y se desmonta antes de la siguiente medición: un árbol vivo que monte tarde
+  // consultaría contra `holder.client`, que para entonces ya es el backend de la
+  // otra medición, e inflaría su conteo (fue el 9 → 11 de CI).
+  unmount()
+  return previo
 }
 
 const TODO_ENCENDIDO = {
