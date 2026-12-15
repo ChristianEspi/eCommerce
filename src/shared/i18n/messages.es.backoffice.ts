@@ -1374,7 +1374,9 @@ export const esBackoffice = {
   'storesAdmin.error.slugFormat': 'Usa de 3 a 62 caracteres: minúsculas, números y guiones, sin guion al inicio ni al final.',
   'storesAdmin.error.slugTaken': 'Esa dirección ya la usa otra tienda. Elige otra.',
   'storesAdmin.error.domainFormat': 'El dominio no es válido. Ejemplo: tienda.midominio.com',
-  'storesAdmin.error.domainTaken': 'Ese dominio ya lo usa otra tienda.',
+  'storesAdmin.error.domainTaken':
+    'Ese dominio ya lo usa o lo está verificando otra tienda. Si es tuyo y no lo verificaron, queda libre a los 7 días.',
+  'storesAdmin.error.domainReserved': 'Ese dominio pertenece a la plataforma. Usa un dominio propio de tu negocio.',
   'storesAdmin.error.domainModule': 'El dominio propio requiere el módulo de marca blanca.',
   'storesAdmin.error.currency': 'Elige una moneda de la lista.',
   'storesAdmin.error.currencyInUse': 'No se puede cambiar la moneda: la tienda ya tiene catálogo, precios, carritos o pedidos.',

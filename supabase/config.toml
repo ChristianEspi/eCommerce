@@ -251,6 +251,12 @@ verify_jwt = true
 [functions.domain-verify]
 verify_jwt = true
 
+# 2026-12-15 · Re-verificación diaria del dominio propio (DOM-09). La llama pg_cron sin usuario:
+# la autentica la clave de trabajador `x-ebim-worker-key` (EBIM_WORKER_KEY), comparada en tiempo
+# constante antes de usar service_role, igual que integration-worker.
+[functions.domain-reverify]
+verify_jwt = false
+
 # 2026-11-20 · PDF del comprobante para el visor de la web. Backoffice y tienda, con sesión.
 [functions.invoice-pdf]
 verify_jwt = true

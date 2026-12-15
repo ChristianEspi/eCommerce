@@ -279,6 +279,51 @@ const COPY: Record<string, Record<Locale, CopyBuilder>> = {
       note: 'If this was not you, tell whoever runs the store right away.',
     }),
   },
+  // 2026-12-15 · DOM-09: la re-verificación diaria del dominio propio.
+  'store.domain_lost': {
+    es: (p) => ({
+      subject: 'Tu dominio dejó de apuntar a la tienda',
+      title: 'Revisa la configuración de tu dominio',
+      body: `No encontramos los registros DNS que conectan <strong>${escapeHtml(text(p, 'domain'))}</strong> con tu tienda. Si no se corrigen en 7 días, la tienda dejará de abrirse en ese dominio.`,
+      action: 'Ver el dominio',
+      note: 'Si cambiaste de proveedor DNS, vuelve a crear los registros que muestra Configuración → Dominio.',
+    }),
+    en: (p) => ({
+      subject: 'Your domain stopped pointing to your store',
+      title: 'Check your domain settings',
+      body: `We cannot find the DNS records that connect <strong>${escapeHtml(text(p, 'domain'))}</strong> to your store. If they are not fixed within 7 days, the store will stop opening on that domain.`,
+      action: 'View the domain',
+      note: 'If you changed DNS provider, create again the records shown in Settings → Domain.',
+    }),
+  },
+  'store.domain_disabled': {
+    es: (p) => ({
+      subject: 'Tu tienda dejó de abrirse en tu dominio',
+      title: 'Desactivamos el dominio propio',
+      body: `Los registros DNS de <strong>${escapeHtml(text(p, 'domain'))}</strong> siguen sin apuntar a la tienda después de 7 días. La tienda sigue abierta en la dirección de la plataforma; para recuperar el dominio, verifícalo de nuevo.`,
+      action: 'Verificar de nuevo',
+    }),
+    en: (p) => ({
+      subject: 'Your store no longer opens on your domain',
+      title: 'We disabled your custom domain',
+      body: `The DNS records of <strong>${escapeHtml(text(p, 'domain'))}</strong> still do not point to the store after 7 days. The store remains open on the platform address; verify the domain again to recover it.`,
+      action: 'Verify again',
+    }),
+  },
+  'store.domain_restored': {
+    es: (p) => ({
+      subject: 'Tu dominio vuelve a apuntar a la tienda',
+      title: 'Todo en orden con tu dominio',
+      body: `Los registros DNS de <strong>${escapeHtml(text(p, 'domain'))}</strong> vuelven a estar bien.`,
+      action: 'Ver el dominio',
+    }),
+    en: (p) => ({
+      subject: 'Your domain points to your store again',
+      title: 'Your domain is back in order',
+      body: `The DNS records of <strong>${escapeHtml(text(p, 'domain'))}</strong> are fine again.`,
+      action: 'View the domain',
+    }),
+  },
   'business_account.invited': {
     es: (p, _l, e) => ({
       subject: `Te vincularon a ${text(p, 'account_name')}`,
@@ -539,6 +584,22 @@ const STOREFRONT_KINDS = new Set([
 ])
 
 const STORE_SLUG = /^[a-z0-9][a-z0-9-]*$/
+
+/** Dominio de la tienda tal como lo valida la base; nunca uno de la plataforma (DOM-08). */
+const STORE_DOMAIN = /^(?=.{4,253}$)[a-z0-9-]+(\.[a-z0-9-]+)+$/
+const PLATFORM_DOMAIN = /(^|\.)(ebim\.pe|amplifyapp\.com|supabase\.co|supabase\.in|cloudfront\.net|localhost)$/
+
+/**
+ * Base de los enlaces de la TIENDA: su dominio propio si ya sirve la vitrina
+ * (`store_domain`, que la base solo manda verificado y conectado), o la de la
+ * plataforma. Los enlaces del backoffice siempre van a la plataforma.
+ */
+export function storeBase(params: Params, baseUrl: string): string {
+  const domain = text(params, 'store_domain').toLowerCase()
+  return STORE_DOMAIN.test(domain) && !PLATFORM_DOMAIN.test(domain)
+    ? `https://${domain}`
+    : baseUrl.replace(/\/+$/, '')
+}
 const UNSUBSCRIBE_TOKEN = /^[0-9a-f]{64}$/
 
 /** Plantillas que NO son transaccionales: sin enlace de baja válido no salen. */
@@ -554,7 +615,7 @@ const NEEDS_UNSUBSCRIBE = new Set(['cart.recovery', 'marketing.campaign'])
  */
 export function unsubscribeUrl(kind: string, params: Params, baseUrl: string): string | null {
   if (!NEEDS_UNSUBSCRIBE.has(kind)) return null
-  const base = baseUrl.replace(/\/+$/, '')
+  const base = storeBase(params, baseUrl)
   const slug = text(params, 'store_slug')
   const token = text(params, 'unsubscribe_token')
   if (!isSafeAbsoluteUrl(base) || !STORE_SLUG.test(slug) || !UNSUBSCRIBE_TOKEN.test(token)) return null
@@ -583,11 +644,12 @@ export function actionUrl(kind: string, params: Params, baseUrl: string): string
     return pdf.startsWith('https://') && isSafeAbsoluteUrl(pdf) ? pdf : null
   }
   if (!isSafeAbsoluteUrl(base)) return null
+  const shop = storeBase(params, base)
   if (kind === 'marketing.confirm') {
     const slug = text(params, 'store_slug')
     const token = text(params, 'confirm_token')
     return STORE_SLUG.test(slug) && UNSUBSCRIBE_TOKEN.test(token)
-      ? `${base}/s/${slug}/newsletter?action=confirm&token=${token}`
+      ? `${shop}/s/${slug}/newsletter?action=confirm&token=${token}`
       : null
   }
   if (kind === 'marketing.campaign') {
@@ -595,24 +657,24 @@ export function actionUrl(kind: string, params: Params, baseUrl: string): string
     const slug = text(params, 'store_slug')
     const path = text(params, 'action_path')
     return STORE_SLUG.test(slug) && /^$|^[/?][A-Za-z0-9/_?=&.%:,-]*$/.test(path) && !path.startsWith('//')
-      ? `${base}/s/${slug}${path}`
+      ? `${shop}/s/${slug}${path}`
       : null
   }
   if (kind === 'cart.recovery') {
     const slug = text(params, 'store_slug')
-    return STORE_SLUG.test(slug) ? `${base}/s/${slug}/cart` : null
+    return STORE_SLUG.test(slug) ? `${shop}/s/${slug}/cart` : null
   }
   if (STOREFRONT_KINDS.has(kind)) {
     const slug = text(params, 'store_slug')
     if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) return null
-    if (kind === 'suggestion.sent') return `${base}/s/${slug}/account#sugeridos`
+    if (kind === 'suggestion.sent') return `${shop}/s/${slug}/account#sugeridos`
     // 2026-11-20 · Un correo de pedido abre ESE pedido en «Mis pedidos»
     // (`?pedido=`), como el aviso de la campanita (`ebim.buyer_order_link`).
     const pedido = text(params, 'order_number')
     if (kind.startsWith('order.') && /^[A-Za-z0-9-]{1,40}$/.test(pedido)) {
-      return `${base}/s/${slug}/account?pedido=${pedido}#pedidos`
+      return `${shop}/s/${slug}/account?pedido=${pedido}#pedidos`
     }
-    return `${base}/s/${slug}/account`
+    return `${shop}/s/${slug}/account`
   }
   if (kind === 'mail.test') return `${base}/app`
   const path = text(params, 'path')

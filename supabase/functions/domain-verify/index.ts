@@ -78,11 +78,16 @@ const handler = serveJson(
       throw badRequest('DOMINIO_SIN_TOKEN', 'Primero genera el registro de verificacion')
     }
 
-    // Límite de frecuencia ANTES de cualquier consulta DNS, también con el dominio
-    // ya verificado (QA-01, 2026-12-15: verificado no tenía límite y cada llamada
-    // hacía hasta 8 registros × 2 resolutores).
-    const last = overview.checked_at ? Date.parse(overview.checked_at) : Number.NaN
-    if (Number.isFinite(last) && Date.now() - last < MIN_INTERVAL_MS) {
+    // Límite de frecuencia ATÓMICO antes de cualquier consulta DNS, también con el
+    // dominio ya verificado (QA-01, 2026-12-15). Es un UPDATE condicional en la
+    // base: dos peticiones en paralelo no pueden pasar a la vez, y no depende de
+    // `checked_at`, que un dominio verificado ya no vuelve a escribir.
+    const { data: slot, error: slotError } = await serviceClient(trace).rpc('store_domain_take_check_slot', {
+      p_store_id: storeId,
+      p_min_seconds: Math.round(MIN_INTERVAL_MS / 1000),
+    })
+    if (slotError) throw fromDatabaseError(slotError)
+    if (slot !== true) {
       return { status: 200, body: { data: { ...overview, connection: [], throttled: true } } }
     }
 

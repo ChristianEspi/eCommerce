@@ -93,13 +93,19 @@ export function serveJson(
     // Es lo que permite que quien abre una incidencia pegue un identificador en
     // vez de una hora aproximada: sin devolverlo, el rastro existe y nadie
     // sabe cual pedir.
-    const headers = {
-      ...corsHeaders(request.headers.get('origin'), options),
+    const requestOrigin = request.headers.get('origin')
+    const headers: Record<string, string> = {
+      ...corsHeaders(requestOrigin, options),
       // P16-SaaS. Van en TODAS las respuestas de la funcion, incluidas la de
       // error y la del preflight: una cabecera de seguridad que solo esta en el
       // camino feliz protege justo la respuesta que menos falta hace.
       ...edgeSecurityHeaders(),
       ...traceHeaders(trace),
+    }
+
+    // DOM-06: el dominio propio de una tienda, si la función lo admite.
+    if (!headers['Access-Control-Allow-Origin'] && requestOrigin && options.isAllowedOrigin) {
+      if (await options.isAllowedOrigin(requestOrigin)) headers['Access-Control-Allow-Origin'] = requestOrigin
     }
 
     if (request.method === 'OPTIONS') {

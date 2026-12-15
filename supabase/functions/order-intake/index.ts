@@ -77,6 +77,7 @@ import {
   type ResultadoBusqueda,
 } from '../_shared/aiIntake.ts'
 import { sanitizeTextForModel } from '../_shared/observability/redact.ts'
+import { isStoreDomainOrigin } from '../_runtime/storeOrigins.ts'
 
 const FEATURE = 'intake'
 const ALLOWED_FIELDS = ['store_slug', 'text', 'file', 'locale', 'purpose'] as const
@@ -110,6 +111,8 @@ function motivoDeGuarda(reason: unknown): AppError {
 const handler = serveJson(
   {
     allowedOrigins: parseAllowedOrigins(Deno.env.get('EBIM_STOREFRONT_ORIGINS')),
+    // DOM-06: también el dominio propio verificado y conectado de una tienda.
+    isAllowedOrigin: isStoreDomainOrigin,
     service: 'order-intake',
   },
   async ({ request, body, trace, logger }) => {

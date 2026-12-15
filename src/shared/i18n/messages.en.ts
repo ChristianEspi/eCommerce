@@ -5987,7 +5987,9 @@ export const en: Readonly<Record<MessageKey, string>> = {
   'storesAdmin.error.slugFormat': 'Use 3 to 62 characters: lowercase letters, digits and hyphens, not starting or ending with a hyphen.',
   'storesAdmin.error.slugTaken': 'Another store already uses that address. Choose another one.',
   'storesAdmin.error.domainFormat': 'The domain is not valid. Example: shop.yourdomain.com',
-  'storesAdmin.error.domainTaken': 'Another store already uses that domain.',
+  'storesAdmin.error.domainTaken':
+    'Another store already uses or is verifying that domain. If it is yours and they did not verify it, it frees up after 7 days.',
+  'storesAdmin.error.domainReserved': 'That domain belongs to the platform. Use a domain of your own business.',
   'storesAdmin.error.domainModule': 'A custom domain requires the white-label module.',
   'storesAdmin.error.currency': 'Pick a currency from the list.',
   'storesAdmin.error.currencyInUse': 'The currency cannot change: the store already has catalog, prices, carts or orders.',

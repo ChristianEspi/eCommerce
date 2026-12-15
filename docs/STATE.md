@@ -11,7 +11,42 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
-## Dominio propio: guía, verificación DNS y conexión (2026-12-15) — EN LA RAMA QAS, SIN APLICAR EN LA BASE DE QAS
+## Dominio propio: lo que faltaba (2026-12-15) — APLICADO Y DESPLEGADO EN QAS
+Migración `20261215180000_custom_domain_hardening.sql`, ADR 026 y guía para el comercio
+`docs/operacion/DOMINIO_PROPIO_COMERCIO.md`.
+- **DOM-03 / revisión QA-01:**
+  - lista negra de dominios de la plataforma (`DOMINIO_RESERVADO`);
+  - un dominio verificado por otro no se toma (`DOMINIO_EN_USO`);
+  - uno pendiente queda reservado 7 días y después se libera, con bitácora en ambos tenants
+    (`stores.domain_set_at`).
+- **Revisión QA-01:** turno atómico de comprobación (`store_domain_take_check_slot`), que `domain-verify` ya usa.
+- **DOM-06:** las 6 funciones de la vitrina aceptan además el origen del dominio verificado y conectado
+  (`store_origin_allowed`, con caché por instancia, `_runtime/storeOrigins.ts`). Cualquier otro origen sigue sin
+  Allow-Origin.
+- **DOM-08:** los enlaces de los correos de la tienda van al dominio propio (`store_domain` en los parámetros de
+  correo, `storeBase` en las plantillas). El sitemap usa `store_public_origin` y deja de confiar en
+  `x-forwarded-host`, que permitía cachear un dominio ajeno.
+- **DOM-09:** la Edge Function `domain-reverify` (diaria, pg_cron, clave de trabajador) comprueba los registros de
+  conexión. Si se pierden avisa; a los 7 días pasa a `failed`; si vuelven, avisa. Hay 3 plantillas de correo
+  nuevas.
+- **DOM-01:** ADR 026, que incluye el handoff propuesto para el login desde el dominio (DOM-07).
+- **DOM-14:** guía para el comercio (Cloudflare, GoDaddy, Punto.pe).
+
+Pruebas: `custom-domain-hardening.test.ts` (16) y `domain-edge.test.ts` (10).
+**Pendientes:** DOM-05 (necesita las credenciales de AWS, DOM-02), DOM-07 (aprobar el handoff), y la prueba
+manual con un dominio real (DOM-11/13). Para desplegar hace falta en Vault `domain_reverify_url`.
+**En QAS el 2026-12-15:**
+- Migraciones `20261215180000` y `20261215190000` aplicadas y registradas (historial 328/328).
+  - La `190000` restituye el código del contrato `TIENDA_DOMINIO_DUPLICADO`: la `180000` lo había cambiado, y la
+    suite completa lo detectó en `store-management.test.ts`. También agrega `TIENDA_DOMINIO_RESERVADO`.
+  - Usa errcode 22023 para que `create_store` no la confunda con un slug duplicado.
+- 11 Edge Functions desplegadas y activas, con `verify_jwt` según `config.toml`. Tres de ellas se subieron con
+  `--use-api`, porque el Docker local se quedó sin memoria.
+- **Falta** el secreto de Vault `domain_reverify_url`: sin él, la re-verificación diaria no llama a nada.
+- La superficie anónima pasa a 40 funciones: se agregan `store_origin_allowed` y `store_public_origin`, y
+  `SECURITY_BASELINE` §1.6 queda al día.
+
+## Dominio propio: guía, verificación DNS y conexión (2026-12-15) — APLICADO EN QAS
 Pestaña **Configuración › Dominio** (con `content.white_label`): guía en tres pasos con el estado real. El comercio
 genera el TXT (`store_domain_claim`, ya existía) y pulsa «Verificar ahora». La Edge Function **`domain-verify`**
 autoriza con el token de quien llama (`store_domain_overview`: owner/admin, sociedad activa) y consulta el DNS

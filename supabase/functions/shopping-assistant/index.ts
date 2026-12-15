@@ -66,6 +66,7 @@ import { hayProveedorIA, pedirJson } from '../_runtime/anthropic.ts'
 import { medidorDeTienda } from '../_runtime/aiMeter.ts'
 import { delimitarDatos, sistemaConFrontera } from '../_shared/aiCore.ts'
 import { ejecutarIA } from '../_shared/aiPipeline.ts'
+import { isStoreDomainOrigin } from '../_runtime/storeOrigins.ts'
 import {
   ESQUEMA_INTENCION,
   SISTEMA_INTENCION,
@@ -263,6 +264,8 @@ async function reescribir(storeSlug: string, mensaje: string, query: string, tra
 const handler = serveJson(
   {
     allowedOrigins: parseAllowedOrigins(Deno.env.get('EBIM_STOREFRONT_ORIGINS')),
+    // DOM-06: también el dominio propio verificado y conectado de una tienda.
+    isAllowedOrigin: isStoreDomainOrigin,
     service: 'shopping-assistant',
   },
   async ({ body, trace }) => {

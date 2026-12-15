@@ -43,6 +43,7 @@ import { createDbPorts, type RpcCaller } from '../_shared/checkout/dbPorts.ts'
 import { CheckoutStageError } from '../_shared/checkout/errors.ts'
 import { runCheckout } from '../_shared/checkout/pipeline.ts'
 import { parseCheckoutBody } from '../_shared/checkout/request.ts'
+import { isStoreDomainOrigin } from '../_runtime/storeOrigins.ts'
 import { anonClient, serviceClient, userClient } from '../_runtime/clients.ts'
 
 type PostgrestError = { message?: string; code?: string; details?: string | null }
@@ -103,6 +104,8 @@ const handler = serveJson(
   // Storefront público: cualquier origen, igual que `create-order`.
   {
     allowedOrigins: parseAllowedOrigins(Deno.env.get('EBIM_STOREFRONT_ORIGINS')),
+    // DOM-06: también el dominio propio verificado y conectado de una tienda.
+    isAllowedOrigin: isStoreDomainOrigin,
     service: 'checkout',
   },
   async ({ request, body, trace }) => {

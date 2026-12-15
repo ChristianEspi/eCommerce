@@ -14590,6 +14590,8 @@ export type Database = {
                     custom_domain_checked_at: string | null;
                     custom_domain_connected_at: string | null;
                     custom_domain_dns_records: NonNullable<Json>;
+                    custom_domain_last_attempt_at: string | null;
+                    custom_domain_lost_at: string | null;
                     custom_domain_status: string;
                     custom_domain_token: string | null;
                     custom_domain_verified_at: string | null;
@@ -14653,6 +14655,8 @@ export type Database = {
                     custom_domain_checked_at?: string | null;
                     custom_domain_connected_at?: string | null;
                     custom_domain_dns_records?: NonNullable<Json>;
+                    custom_domain_last_attempt_at?: string | null;
+                    custom_domain_lost_at?: string | null;
                     custom_domain_status?: string;
                     custom_domain_token?: string | null;
                     custom_domain_verified_at?: string | null;
@@ -14715,6 +14719,8 @@ export type Database = {
                     custom_domain_checked_at?: string | null;
                     custom_domain_connected_at?: string | null;
                     custom_domain_dns_records?: NonNullable<Json>;
+                    custom_domain_last_attempt_at?: string | null;
+                    custom_domain_lost_at?: string | null;
                     custom_domain_status?: string;
                     custom_domain_token?: string | null;
                     custom_domain_verified_at?: string | null;
@@ -14897,6 +14903,7 @@ export type Database = {
                     created_at: string;
                     currency: string;
                     domain: string | null;
+                    domain_set_at: string | null;
                     id: string;
                     name: string;
                     order_seq: number;
@@ -14912,6 +14919,7 @@ export type Database = {
                     created_at?: string;
                     currency: string;
                     domain?: string | null;
+                    domain_set_at?: string | null;
                     id?: string;
                     name: string;
                     order_seq?: number;
@@ -14926,6 +14934,7 @@ export type Database = {
                     created_at?: string;
                     currency?: string;
                     domain?: string | null;
+                    domain_set_at?: string | null;
                     id?: string;
                     name?: string;
                     order_seq?: number;
@@ -18607,6 +18616,22 @@ export type Database = {
                 Args: Record<PropertyKey, never>;
                 Returns: Json;
             };
+            custom_domain_record_recheck: {
+                Args: {
+                    p_ok: boolean;
+                    p_store_id: string;
+                };
+                Returns: string;
+            };
+            custom_domains_to_recheck: {
+                Args: Record<PropertyKey, never>;
+                Returns: {
+                    dns_records: Json;
+                    domain: string;
+                    lost_at: string;
+                    store_id: string;
+                }[];
+            };
             customer_aging: {
                 Args: {
                     p_customer: string;
@@ -20202,6 +20227,13 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            store_domain_take_check_slot: {
+                Args: {
+                    p_min_seconds?: number;
+                    p_store_id: string;
+                };
+                Returns: boolean;
+            };
             store_marketing_for_slug: {
                 Args: {
                     p_store_slug: string;
@@ -20221,6 +20253,12 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            store_origin_allowed: {
+                Args: {
+                    p_origin: string;
+                };
+                Returns: boolean;
+            };
             store_page_for_slug: {
                 Args: {
                     p_channel_code?: string;
@@ -20235,6 +20273,12 @@ export type Database = {
                     p_store_slug: string;
                 };
                 Returns: Json;
+            };
+            store_public_origin: {
+                Args: {
+                    p_store_slug: string;
+                };
+                Returns: string;
             };
             store_reference_rate: {
                 Args: {
