@@ -70,6 +70,11 @@ token → 401. **Falta** probar con una sesión real (las cuentas E2E del `.env`
   obligado AAL2 = 702. Tras el piloto: 0 factores y 0 políticas en QAS. Guía de operación, activación por grupos,
   recuperación y retroalimentación en el formato del estándar: `docs/operacion/MFA_TOTP.md`.
   **Falta**: probar con una sesión REAL en QAS (vincular la app y entrar) antes de obligar roles.
+- **Propuesta al buzón y ADR (MFA-01, 2026-12-15):** `docs/propuestas/2026-12-15-mfa-totp-local-transitorio.md`
+  (`ecommerce-003`) y `docs/adr/025-mfa-totp-local-transitorio.md`. Se avisa con transparencia que el MFA ya
+  está hecho y se pide aceptarlo como transitorio, más 5 decisiones a GMAO (`aal` en el JWT del hub, `aal` en el
+  token de `sso-issue`, recuperación del owner y avisos). **Falta dejarla en la carpeta de pendientes del buzón**:
+  el Drive de la plataforma no estaba montado en esta PC. **No obligar roles en clientes reales hasta la respuesta.**
 - **Decisiones abiertas**: qué roles son «privilegiados» para la primera etapa (propuesta: owner/admin + Super
   Admin), quién recupera al OWNER (hoy nadie desde el tenant; propuesta: el operador), y SSO del hub (repetir el código en eCommerce o proponer el claim al
   buzón — breaking §2).
