@@ -30,16 +30,23 @@ export type MfaStatus = z.infer<typeof mfaStatusSchema>
 export const MFA_STATUS_KEY = ['mfa-status'] as const
 
 /**
- * Estado MFA del usuario en su sociedad activa. La clave incluye el `aal` de la
- * sesión: al pasar el reto, Supabase emite un token nuevo en AAL2 y la consulta
- * se repite sola.
+ * Estado MFA del usuario en su sociedad activa.
+ *
+ * La clave lleva el `session_id` del token (cambia en cada inicio de sesión) y
+ * el `aal` (cambia al pasar el reto): un inicio de sesión nuevo NUNCA reutiliza
+ * la respuesta de otro. Sin esto, salir y volver a entrar en AAL1 devolvía el
+ * «cumple» de antes de activar la app y la puerta no pedía el código hasta
+ * recargar (2026-12-15). `staleTime: 0`: la puerta siempre pregunta a la base.
  */
 export function useMfaStatus() {
   const { session, status } = useSessionContext()
-  const aal = String(sessionClaims(session).aal ?? 'aal1')
+  const claims = sessionClaims(session)
+  const aal = String(claims.aal ?? 'aal1')
+  const sessionId = typeof claims.session_id === 'string' ? claims.session_id : null
   return useQuery<MfaStatus>({
-    queryKey: [...MFA_STATUS_KEY, session?.user?.id ?? null, aal],
+    queryKey: [...MFA_STATUS_KEY, session?.user?.id ?? null, sessionId, aal],
     enabled: status === 'authenticated' && Boolean(session),
+    staleTime: 0,
     queryFn: async () => {
       const { data, error } = await getSupabaseClient().rpc('my_mfa_status')
       if (error) throw error

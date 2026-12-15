@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
@@ -97,6 +97,27 @@ describe('MfaGate · la puerta del segundo factor', () => {
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
     await waitFor(() => expect(fake.state.session).toBeNull())
+  })
+
+  it('salir y volver a entrar pide el código sin recargar: no reutiliza el «cumple» de la sesión anterior', async () => {
+    // Caso real en QAS (2026-12-15): entró sin app, la activó, salió y volvió a
+    // entrar; la puerta dejaba pasar con la respuesta en caché y el código solo
+    // aparecía al recargar.
+    const fake = setup()
+    renderWithProviders(<MfaGate>{protegido}</MfaGate>, { liveSession: true })
+    expect(await screen.findByText('Backoffice protegido')).toBeInTheDocument()
+
+    fake.state.mfa.factors.push({ id: 'factor-1', factor_type: 'totp', status: 'verified' })
+    // Dos momentos, como en la app: salir (la pantalla pasa por «sin sesión») y entrar.
+    await act(async () => {
+      await fake.auth.signOut()
+    })
+    await act(async () => {
+      await fake.auth.signInWithPassword({ email: 'duenio@negocio.com', password: 'buena' })
+    })
+
+    expect(await screen.findByRole('button', { name: 'Verificar y entrar' })).toBeInTheDocument()
+    expect(screen.queryByText('Backoffice protegido')).not.toBeInTheDocument()
   })
 
   it('si no puede consultar el estado, no deja pasar: enseña el error', async () => {
