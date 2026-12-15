@@ -6,7 +6,7 @@ import { Box, ButtonBase, Collapse, IconButton, Stack, Typography } from '@mui/m
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { R, TS } from '@/theme/tokens'
 import { ProductMedia } from '../components/ProductMedia'
 import { QuantityStepper } from '../components/QuantityStepper'
@@ -232,7 +232,7 @@ function CartLineRow({
                 fontSize: 10.5,
                 fontWeight: 800,
                 bgcolor: precio.motivo === 'offer' ? 'var(--accent-deep)' : 'var(--accent-soft)',
-                color: precio.motivo === 'offer' ? '#fff' : 'var(--accent-deep)',
+                color: precio.motivo === 'offer' ? 'var(--on-dark)' : 'var(--accent-deep)',
               }}
             >
               {precio.motivo === 'offer' && precio.before

@@ -2,7 +2,8 @@ import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
 import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded'
 import { Card } from '@mui/material'
 import { useMemo } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { SectionTabs } from '@/shared/ui/SectionTabs'
@@ -12,6 +13,7 @@ import { CatalogImportAction } from '../import/CatalogImportAction'
 import { AttributesSection } from './AttributesSection'
 import { CatalogEntrySection } from './CatalogEntrySection'
 import { UnitsSection } from './UnitsSection'
+import { VehiclesSection } from './VehiclesSection'
 
 /**
  * Catálogo avanzado: el vocabulario que comparten todos los productos de la
@@ -29,7 +31,8 @@ import { UnitsSection } from './UnitsSection'
  */
 export function PimPage() {
   const { t } = useI18n()
-  const { activeStore, activeCompanyId, tenant, status, can } = useTenant()
+  const { activeStore, activeCompanyId, tenant, status } = useTenant()
+  const can = useCan()
 
   // Importar va en la barra de cada pestaña, junto a actualizar: es una
   // acción sobre el listado, no sobre la pantalla. Es la MISMA importación
@@ -50,6 +53,7 @@ export function PimPage() {
       },
       { id: 'atributos', label: t('pim.tab.attributes'), content: <AttributesSection tools={tools} /> },
       { id: 'unidades', label: t('pim.tab.units'), content: <UnitsSection tools={tools} /> },
+      { id: 'vehiculos', label: t('pim.tab.vehicles'), content: <VehiclesSection /> },
     ]
   }, [t, canWrite])
 

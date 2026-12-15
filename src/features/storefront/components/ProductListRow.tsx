@@ -6,7 +6,7 @@ import { Box, Button, CircularProgress, IconButton, Stack, Typography } from '@m
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { TS } from '@/theme/tokens'
 import { track } from '../analytics'
 import { useAddToCart } from '../cart/useAddToCart'
@@ -113,7 +113,7 @@ export function ProductListRow({
               px: 0.5,
               borderRadius: 'var(--sf-pill)',
               bgcolor: 'var(--accent-deep)',
-              color: '#fff',
+              color: 'var(--on-dark)',
               fontSize: 10,
               fontWeight: 800,
             }}

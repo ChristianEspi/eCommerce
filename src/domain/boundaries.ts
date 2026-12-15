@@ -228,7 +228,7 @@ export const BOUNDARIES: readonly Boundary[] = [
     state: 'implemented',
     responsibility:
       'Descuento sobre el precio base ya resuelto: campañas, cupones, tarjetas regalo y su desglose.',
-    paths: ['features/promotions'],
+    paths: ['features/promotions', 'features/marketing'],
     serverSide: [
       'siete tablas del dominio con RLS default deny y bitácora DEFINER (130000)',
       'motor determinista con orden total y stacking explícito: evaluate_promotions (130100)',
@@ -426,6 +426,8 @@ export const BOUNDARIES: readonly Boundary[] = [
     serverSide: [
       'order_suggestions, order_suggestion_items y demand_forecasts con RLS default deny (20260902180000)',
       'ebim.suggest_order — devuelve FILAS con su motivo; no crea nada',
+      'weekly_forecast_write (solo servidor) y planning_weekly_review — piloto semanal (20261207200000)',
+      'weekly_forecast_job y Edge Function weekly-forecast — previsión programada desde jobs/prevision (20261208100000)',
       'cada línea sugerida guarda por qué: una cifra que nadie discute es una que nadie corrige',
     ],
   },

@@ -408,3 +408,112 @@ describe('la vitrina no usa 100vw para medir (R12)', () => {
     expect(readFileSync(css, 'utf8')).not.toMatch(/100vw/)
   })
 })
+
+// ---------------------------------------------------------------------------
+describe('un solo formateador de dinero (EBIM-STD-FE-001 · F-10)', () => {
+  /**
+   * El dinero se pinta con `formatMoney` de `shared/lib/format.ts`: moneda del
+   * dato, `Intl` y el mismo aspecto en toda la app. Una copia local acaba con
+   * otro número de decimales, otra región o una moneda cableada.
+   */
+  const FORMATTER = 'shared/lib/format.ts'
+
+  it('nadie más formatea con style: currency', () => {
+    const offenders = PRODUCTION.filter((file) => file.path !== FORMATTER)
+      .filter((file) => /style:\s*['"]currency['"]/.test(file.code))
+      .map((file) => file.path)
+    expect(offenders).toEqual([])
+  })
+
+  it('ningún símbolo de moneda cableado delante de un toFixed', () => {
+    const offenders = PRODUCTION.filter((file) => /(S\/|US\$|\$|€)\s*\$\{[^}]*toFixed\(/.test(file.code))
+      .map((file) => file.path)
+    expect(offenders).toEqual([])
+  })
+})
+
+describe('colores por token, no por literal (EBIM-STD-FE-001 · F-12)', () => {
+  /**
+   * Un componente no pinta texto ni fondos con blanco o negro fijos: sobre el
+   * acento del tenant va `var(--on-accent)` (calculado con la regla de
+   * contraste de MUI), sobre superficies siempre oscuras `var(--on-dark)` y
+   * detrás de un video o una foto ampliada `var(--media-bg)`.
+   *
+   * Quedan fuera los archivos donde el color ES el dato: el isotipo de marca,
+   * los valores por defecto que el comercio elige en el taller de diseño, las
+   * miniaturas que imitan una tienda y los fondos neutros de logos/PDF.
+   */
+  const COLOR_IS_DATA = new Set([
+    'shared/ui/EbimMark.tsx',
+    'shared/ui/PaymentLogos.tsx',
+    'shared/ui/PdfPreviewDialog.tsx',
+    'features/storefront/home/HomeBlocks.tsx',
+    'features/admin/settings/LoaderSection.tsx',
+    'features/admin/settings/LiveStorePreview.tsx',
+    'features/admin/settings/ThemeMiniPreview.tsx',
+    'features/catalog/bulkImages/BulkImagesAction.tsx',
+    // Marcador de Leaflet: SVG en una cadena HTML, donde var() no aplica.
+    'shared/ui/map/LeafletMap.tsx',
+  ])
+
+  it('ningún blanco/negro fijo como color de componente', () => {
+    const literal = /(?:color|bgcolor|background|borderColor|fg|outline)\b[^,\n]*['"`](?:#fff|#ffffff|#000|#000000|#0b0b0b|#0b0f0e)['"`]/i
+    const offenders = PRODUCTION.filter((file) => file.path.endsWith('.tsx') && !COLOR_IS_DATA.has(file.path))
+      .filter((file) => literal.test(file.code))
+      .map((file) => file.path)
+    expect(offenders).toEqual([])
+  })
+})
+
+describe('permisos en la interfaz por hook, no por rol (EBIM-STD-FE-001 · F-06)', () => {
+  /**
+   * Un componente pregunta `useCan()('catalog.write')`, nunca `role === 'admin'`:
+   * el mapa rol → permiso vive solo en `shared/lib/roles.ts` y tiene su par en
+   * el servidor. Comparar el rol de una FILA de datos (el miembro que se lista,
+   * la cuenta B2B del comprador) no es gating y no cuenta.
+   */
+  it('nadie compara el rol de la sesión con el nombre de un rol de la app', () => {
+    const readsSessionRole = /\{[^}]*\brole\b[^}]*\}\s*=\s*useTenant\(\)/
+    const sessionRole = /(?<![.\w])role\s*[!=]==\s*['"](?:owner|admin|catalog|orders|viewer|sales_rep)['"]/
+    const offenders = PRODUCTION.filter((file) => file.path !== 'shared/lib/roles.ts')
+      .filter((file) => readsSessionRole.test(file.code) && sessionRole.test(file.code))
+      .map((file) => file.path)
+    expect(offenders).toEqual([])
+  })
+})
+
+describe('los archivos grandes solo pueden achicarse (EBIM-STD-FE-001 · F-03, F-11)', () => {
+  /**
+   * Componentes hasta 800 líneas y módulos `.ts` hasta 400. Los que ya los
+   * pasaban están en `size-baseline.json` con su tamaño de hoy: pueden bajar,
+   * y subir como mucho `MARGIN` líneas (un arreglo cabe; una función nueva
+   * obliga a partir). Ninguno nuevo entra por encima. Se paga al tocar cada área
+   * (fase 5 del plan de lineamientos). Tras partir uno: `node scripts/size-baseline.mjs`.
+   */
+  const LIMIT = { tsx: 800, ts: 400 }
+  const MARGIN = 50
+  const EXEMPT = [/^shared\/i18n\/messages\./, /^shared\/lib\/database\.types\.ts$/]
+  const baseline = JSON.parse(readFileSync(join(SRC, 'size-baseline.json'), 'utf8')) as Record<string, number>
+  const sized = PRODUCTION.filter((file) => !EXEMPT.some((re) => re.test(file.path))).map((file) => ({
+    path: file.path,
+    lines: file.text.split(/\r?\n/).length,
+    limit: file.path.endsWith('.tsx') ? LIMIT.tsx : LIMIT.ts,
+  }))
+
+  it('ningún archivo nuevo pasa el límite', () => {
+    const offenders = sized.filter((f) => f.lines > f.limit && !(f.path in baseline)).map((f) => `${f.path} (${f.lines})`)
+    expect(offenders).toEqual([])
+  })
+
+  it('ninguno de la lista crece más que el margen', () => {
+    const offenders = sized
+      .filter((f) => f.path in baseline && f.lines > (baseline[f.path] ?? 0) + MARGIN)
+      .map((f) => `${f.path}: ${baseline[f.path]} → ${f.lines}`)
+    expect(offenders).toEqual([])
+  })
+
+  it('la lista no guarda archivos que ya cumplen o que ya no existen', () => {
+    const vigentes = new Set(sized.filter((f) => f.lines > f.limit).map((f) => f.path))
+    expect(Object.keys(baseline).filter((path) => !vigentes.has(path))).toEqual([])
+  })
+})

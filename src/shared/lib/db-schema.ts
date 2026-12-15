@@ -85,6 +85,10 @@ export const CLAIM_PROVISIONED_TENANT_RPC = 'claim_provisioned_tenant'
 
 export const QUOTES_TABLE = 'quotes' satisfies TableName
 export const QUOTE_ITEMS_TABLE = 'quote_items' satisfies TableName
+/** Alta de línea: total y cabecera los calcula la base (migración 20261210190000). */
+export const QUOTE_ITEM_ADD_RPC = 'quote_item_add' satisfies FunctionName
+/** Contrapropuesta: nuevo precio de una línea, recalculado en la base. */
+export const QUOTE_ITEM_REPRICE_RPC = 'quote_item_reprice' satisfies FunctionName
 export const ASSORTMENTS_TABLE = 'assortments' satisfies TableName
 export const ASSORTMENT_ITEMS_TABLE = 'assortment_items' satisfies TableName
 export const ASSORTMENT_ASSIGNMENTS_TABLE = 'assortment_assignments' satisfies TableName
@@ -99,6 +103,8 @@ export const SUGGEST_ORDER_RPC = 'suggest_order'
 // --- Cierre · item 11 · Sugerido v2 (20260914151000) ------------------------
 /** `ebim.suggest_order_v2` — historial en dos ventanas, temporada, surtido y ATP; cae a v1. */
 export const SUGGEST_ORDER_V2_RPC = 'suggest_order_v2'
+/** Piloto de previsión semanal (20261207200000). Sin `satisfies` hasta regenerar los tipos. */
+export const PLANNING_WEEKLY_REVIEW_RPC = 'planning_weekly_review'
 
 
 // --- IA medida (migración 20260910100000) ----------------------------------

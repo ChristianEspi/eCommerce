@@ -326,6 +326,37 @@ describe('Inventario — la pantalla', () => {
     expect(await within(drawer).findByText(aviso)).toBeInTheDocument()
   })
 
+  it('2026-11-27 · filtrar por un almacén que no abastece la tienda explica por qué no hay filas', async () => {
+    // Antes: «Nada coincide con tu búsqueda» aunque el almacén tuviera saldo
+    // (p. ej. el que trae una fuente del ERP).
+    const user = userEvent.setup()
+    renderInventory(backend({ links: true }))
+    await screen.findByText('CD Lima')
+    await user.click(screen.getByRole('tab', { name: 'Existencias' }))
+    await screen.findByText('A-JABON')
+    const aviso = /ERP-AQP no abastece esta tienda/
+
+    await user.click(screen.getByRole('combobox', { name: 'Almacén' }))
+    await user.click(await screen.findByRole('option', { name: 'LIMA · CD Lima' }))
+    expect(screen.queryByText(aviso)).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('combobox', { name: 'Almacén' }))
+    await user.click(await screen.findByRole('option', { name: /ERP-AQP · Arequipa \(ERP\).*no abastece/ }))
+    expect(await screen.findByText(aviso)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ir a Almacenes' })).toHaveAttribute('href', '#almacenes')
+  })
+
+  it('sin almacenes declarados todos abastecen: no hay aviso', async () => {
+    const user = userEvent.setup()
+    renderInventory(backend({ links: false }))
+    await screen.findByText('CD Lima')
+    await user.click(screen.getByRole('tab', { name: 'Existencias' }))
+    await screen.findByText('A-JABON')
+    await user.click(screen.getByRole('combobox', { name: 'Almacén' }))
+    await user.click(await screen.findByRole('option', { name: 'ERP-AQP · Arequipa (ERP)' }))
+    expect(screen.queryByText(/no abastece esta tienda/)).not.toBeInTheDocument()
+  })
+
   it('al elegir almacén y producto enseña su stock y cómo quedará', async () => {
     const user = userEvent.setup()
     renderInventory(backend())
@@ -407,6 +438,44 @@ describe('Inventario — la pantalla', () => {
     // umbral», así que va primero aunque llegue después de la base.
     expect(rows[1]?.textContent).toContain('Publicado sin existencia')
     expect(rows[2]?.textContent).toContain('Bajo punto de pedido')
+  })
+
+  it('2026-11-29 · el kit casi agotado de ESTA tienda sale con su componente limitante y sin «Reponer»', async () => {
+    // `bundle_stock_alerts` calcula por tienda (`ebim.atp`); la pantalla la
+    // filtra por la tienda activa. Un kit no se repone: se reponen sus
+    // componentes, por eso la fila no ofrece el ingreso.
+    const user = userEvent.setup()
+    const fake = backend()
+    const kitAlert = (store_id: string, sku: string, kits: string) => ({
+      organization_id: ORG,
+      company_id: COMPANY_A,
+      store_id,
+      warehouse_id: null,
+      warehouse_code: null,
+      product_id: '88888888-8888-4888-8888-8888888888b1',
+      variant_id: null,
+      sku,
+      name: `Kit ${sku}`,
+      kind: 'bundle_low',
+      available_qty: kits,
+      reorder_point: '5',
+      synced_at: null,
+      limiting_component: 'Talla M',
+    })
+    fake.state.tables.bundle_stock_alerts = [
+      kitAlert(STORE_A, 'KIT-GU', '2'),
+      kitAlert('99999999-9999-4999-8999-999999999999', 'KIT-OTRA-TIENDA', '0'),
+    ]
+    renderInventory(fake)
+    await screen.findByText('CD Lima')
+    await user.click(screen.getByRole('tab', { name: 'Alertas' }))
+
+    const fila = (await screen.findByText('KIT-GU')).closest('tr') as HTMLElement
+    expect(within(fila).getByText('Kit casi agotado')).toBeInTheDocument()
+    expect(within(fila).getByText('Lo limita: Talla M')).toBeInTheDocument()
+    expect(within(fila).getByText('2')).toBeInTheDocument()
+    expect(within(fila).queryByRole('button', { name: /Reponer/ })).not.toBeInTheDocument()
+    expect(screen.queryByText('KIT-OTRA-TIENDA')).not.toBeInTheDocument()
   })
 
   it('2026-11-20 · las alertas se filtran por tipo, con su cantidad', async () => {

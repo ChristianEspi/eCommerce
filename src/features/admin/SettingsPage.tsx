@@ -34,7 +34,8 @@ import { useMemo, type ReactNode } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { CapabilityFeature } from '@/features/capabilities/CapabilityGate'
 import { useCapabilities } from '@/features/capabilities/capabilities-context'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -58,12 +59,14 @@ import { StorefrontDesignSection } from './settings/StorefrontDesignSection'
 import { TaxesSection } from './settings/TaxesSection'
 import { StoreIdentitySection } from './settings/StoreIdentitySection'
 import { HelpContactSection } from './settings/HelpContactSection'
+import { ReferenceRateSection } from './settings/ReferenceRateSection'
+import CurrencyExchangeRoundedIcon from '@mui/icons-material/CurrencyExchangeRounded'
 import { InstallmentsSection } from './settings/InstallmentsSection'
 import { LoaderSection } from './settings/LoaderSection'
 import { HomeVideosSection } from './settings/HomeVideosSection'
 import { useFeedback } from '@/shared/ui/feedback-context'
 import { EmptyState, ErrorState, LoadingState, UnauthorizedState } from '@/shared/ui/states'
-import { THEME_FONTS, normalizeThemePreset } from '@/features/storefront/theme/presets'
+import { resolveStoreFont } from '@/features/storefront/theme/presets'
 import { useAppearance } from '@/theme/appearance-context'
 import {
   BRAND_FONTS,
@@ -189,7 +192,7 @@ function AppearanceSection() {
  * repetida (contrato §13, doble enforcement).
  */
 function ManagedSection({ children }: { children: ReactNode }) {
-  const { can } = useTenant()
+  const can = useCan()
   const { t } = useI18n()
   if (!can('store.manage')) {
     return (
@@ -225,7 +228,8 @@ function ManagedSection({ children }: { children: ReactNode }) {
 export function SettingsPage() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { activeStore, activeCompanyId, tenant, status: tenantStatus, can } = useTenant()
+  const { activeStore, activeCompanyId, tenant, status: tenantStatus } = useTenant()
+  const can = useCan()
   // Para no ofrecerle a nadie quitarse el acceso a sí mismo: la base lo
   // rechazaría igual, pero un botón que va a fallar es un botón que miente.
   const { session } = useSessionContext()
@@ -262,7 +266,7 @@ export function SettingsPage() {
   const previewFont = form.watch('font_family')
   // Resumen v2 · La que propone el tema elegido AHORA en el formulario, para
   // que la muestra y la opción «la del tema» digan la verdad antes de guardar.
-  const themeFont = THEME_FONTS[normalizeThemePreset(form.watch('theme_preset'))]
+  const themeFont = resolveStoreFont(null, form.watch('theme_preset'), form.watch('home_layout'))
 
   async function onSubmit(values: StoreFormValues) {
     if (!storeId || !activeCompanyId || !tenant) return
@@ -592,6 +596,15 @@ export function SettingsPage() {
                       padded
                     >
                       <InstallmentsSection storeId={storeId} canManage={canManage} />
+                    </SectionCard>
+                    {/* 2026-12-07 · Dólares de referencia: su propio guardado. */}
+                    <SectionCard
+                      icon={<CurrencyExchangeRoundedIcon />}
+                      title={t('settings.referenceRate.title')}
+                      subtitle={t('settings.referenceRate.subtitle')}
+                      padded
+                    >
+                      <ReferenceRateSection storeId={storeId} canManage={canManage} />
                     </SectionCard>
                   </Stack>
                 )}
@@ -1116,6 +1129,7 @@ export function SettingsPage() {
                         busy={busy}
                         storeId={storeId}
                         storeSlug={activeStore?.slug ?? null}
+                        organizationId={tenant?.organization_id ?? null}
                       />
                     </CardContent>
                   </Card>

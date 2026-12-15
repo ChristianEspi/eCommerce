@@ -39,6 +39,8 @@ enabled = true
 [functions.bootstrap-tenant]
 verify_jwt = false
 
+# Checkout del comprador anonimo (ver arriba). Usa service_role solo para llamar
+# a `create_order_for_slug`, que resuelve la tienda por su slug publico y decide.
 [functions.create-order]
 verify_jwt = false
 
@@ -57,6 +59,21 @@ verify_jwt = false
 # puede ni pedir su token. La funcion verifica el hash del token y el scope en
 # `api_authenticate` en cada ruta salvo /oauth/token y /openapi.json.
 [functions.api]
+verify_jwt = false
+
+# Webhooks de terceros (pasarela de pago y operador logistico, P2-1 de la
+# auditoria). Quien llama es el servidor del proveedor: no trae JWT de Supabase
+# y con el flag el gateway lo cortaba (401 UNAUTHORIZED_NO_AUTH_HEADER, medido
+# en QAS el 2026-11-29) antes de llegar a la funcion. La autenticacion es la
+# FIRMA HMAC-SHA256 del cuerpo crudo con el secreto
+# EBIM_{PAYMENT,SHIPPING}_WEBHOOK_SECRET_<CONECTOR>, que `_shared/*/webhook.ts`
+# verifica ANTES de buscar o escribir nada; sin secreto o sin firma, se rechaza.
+[functions.payments-webhook]
+verify_jwt = false
+
+# Mismo motivo que `payments-webhook`: servidor del operador logistico, firma
+# HMAC con EBIM_SHIPPING_WEBHOOK_SECRET_<CONECTOR>.
+[functions.fulfillment-webhook]
 verify_jwt = false
 
 [functions.catalog-product]
@@ -107,6 +124,11 @@ verify_jwt = false
 # servidor a servidor con EBIM_WORKER_KEY en cabecera, sin usuario. Apagado por
 # defecto (USAGE_OUTBOX_SENDER_ENABLED != 'true').
 [functions.usage-outbox-worker]
+verify_jwt = false
+
+# Proceso semanal de prevision (Render). Servidor a servidor: autentica la clave de
+# la tienda en cabecera, sin usuario. Sin tienda habilitada en la base no hace nada.
+[functions.weekly-forecast]
 verify_jwt = false
 
 # Entrega de webhooks (P14). La llama el planificador cada minuto con

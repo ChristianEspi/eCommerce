@@ -53,7 +53,7 @@ const FUNCIONES_IA = readdirSync(FUNCTIONS)
 /**
  * Las de la VITRINA: quien llama es un comprador, no un miembro del tenant, así
  * que la cuota la mide la tienda (slug resuelto en SQL) y no hay
- * `requireTenantContext`. Cada una tiene abajo su propio bloque de reglas.
+ * `requireVerifiedTenantContext`. Cada una tiene abajo su propio bloque de reglas.
  */
 const PUBLICAS = new Set(['shopping-assistant', 'order-intake', 'shopping-chat'])
 const BACKOFFICE = FUNCIONES_IA.filter((f) => !PUBLICAS.has(f))
@@ -107,8 +107,8 @@ describe.each(BACKOFFICE)('%s: backoffice con la sesión del usuario', (funcion)
     expect(bloque).toMatch(/verify_jwt\s*=\s*true/)
   })
 
-  it('tenant del token y guard de operador de suite', () => {
-    expect(src).toMatch(/requireTenantContext\(request\)/)
+  it('tenant del token con firma verificada y guard de operador de suite', () => {
+    expect(src).toMatch(/await requireVerifiedTenantContext\(request\)/)
     expect(src).toMatch(/assertNotSuiteOperator\(/)
   })
 
@@ -199,6 +199,8 @@ describe('shopping-chat: conversación con sesión (2026-11-22)', () => {
       // 2026-11-22 · ficha en el chat: cotización con la sesión y ficha pública, solo lectura.
       'price_quote_for_slug',
       'product_detail_for_slug',
+      // 2026-12-10 · presentaciones con SKU, con la sesión; antes con service_role.
+      'product_presentations_for_slug',
       'product_reviews_for_slug',
       'resolve_order_lines_for_slug',
     ])

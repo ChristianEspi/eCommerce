@@ -16,7 +16,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAgreementPrice } from '@/features/pricing/useAgreementPrice'
 import { useI18n } from '@/shared/i18n/i18n-context'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { AppBreadcrumbs } from '@/shared/ui/AppBreadcrumbs'
 import { ErrorState } from '@/shared/ui/states'
 import { R, TS } from '@/theme/tokens'
@@ -264,7 +264,7 @@ export function ProductQuickView({
                       sx={{
                         alignSelf: 'flex-start',
                         bgcolor: 'var(--accent)',
-                        color: '#FFFFFF',
+                        color: 'var(--on-accent)',
                         fontWeight: 800,
                       }}
                     />

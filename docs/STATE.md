@@ -11,6 +11,143 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
+## Lineamientos EBIM-LT v1.3, fase 5 de deuda gradual (2026-12-10) — EN ORIGIN/DEV
+- F-03/F-11: trinquete de tamaño (`src/size-baseline.json`, 52 archivos; +50 líneas de margen).
+- D-02/D-03: `check:migrations` exige clave única con `id`+`company_id`, referencias con `company_id` e
+  índices que empiezan por la compañía, desde `20261211000000`.
+- F-10: totales de cotización en la base, migración `20261210190000_compute_quote_totals_in_db.sql`.
+  **Aplicada en QAS el 2026-12-10** con `scripts/aplicar-migracion.mjs` (sin registrar en
+  `schema_migrations`, como las otras 86). Verificado: 4 funciones, 2 triggers, `anon` sin EXECUTE,
+  0 cotizaciones abiertas corregidas por el backfill. Queda `COT-2026-002` (enviada, S/ 820,00, SIN
+  líneas): el backfill solo recorre cotizaciones con líneas; corregirla es decisión del operador.
+- Stack objetivo (React 19, MUI 9, Vite 8, RR 7): proyecto aparte, plan en ADR 024. Sondeo: build verde; 211 errores de tipos en 90 archivos (casi todos props de MUI movidas a `slotProps`); exige Node ≥ 22.13 (hoy 22.12).
+- Todo en ADR 024.
+
+## Lineamientos EBIM-LT v1.3, fase 4 de frontend (2026-12-10) — EN ORIGIN/DEV
+- F-10: un solo formateador de dinero (`formatMoney`/`formatMoneyRound`/`currencySymbol`) con regla
+  de arquitectura. Cotizaciones: los totales pasaron a la base en la fase 5 (antes se calculaban
+  en el navegador).
+- F-12: tokens `--on-accent` (calculado con la regla de contraste de MUI), `--on-dark`, `--media-bg`,
+  `--sidebar-active`, `--login-highlight`; ~80 blancos/negros fijos reemplazados y regla de arquitectura.
+  Cambio visible: chips sobre el verde de suite pasan a tinta oscura, como ya los botones de MUI.
+- F-06: `useCan()` en 53 pantallas y regla contra comparar el rol de la sesión por nombre.
+- F-07: `useEntitlement()`; la suspensión ya existía (`lifecycle.v1`) y `app_active=false` sigue la
+  regla D-14 del contrato. Todo en ADR 023.
+
+## Lineamientos EBIM-LT v1.3, fase 3 de excepciones (2026-12-10) — ADR PROPUESTOS
+- ADR 020 (T-09/T-11: trabajo en `dev` sin PR y QAS como único ambiente, con plan de salida), ADR 021
+  (D-22: Vitest + PGlite en lugar de pgTAP; D-23 ya cubierto) y ADR 022 (D-08: negocio en `public`,
+  funciones internas en `ebim`). Los aprueba liderazgo técnico.
+- Corrección del análisis: `20261208100000_weekly_forecast_job.sql` NO se editó después de aplicarse
+  (un solo commit, aplicada en QAS después). No hay excepción a D-16 por ella.
+- T-04 (datos de prueba): en QAS ninguna cuenta usa `@ebim.test`; 16 están en dominios que pueden ser
+  reales (`gmail.com`, `grupoebim.com`, `.pe`). Propuesta al operador, sin cambios.
+
+## Lineamientos EBIM-LT v1.3, fase 2 de compuertas (2026-12-10) — EN ORIGIN/DEV
+- CI en `.github/workflows/ci.yml` (T-10): typecheck, lint, `check:migrations`, `check:edge`, build,
+  `scan:secrets`, pruebas y `db:types -- --check` contra una base local efímera. Sin secretos.
+- **Las migraciones no se podían aplicar desde cero** (ningún ambiente nuevo era construible): el
+  `ALTER` de `storage.objects` ahora es condicional y `mis_cupones_consumidor` pasó a la versión
+  `20261118120001`. Medido: las 319 migraciones + seed aplican en limpio. ADR 019.
+- `db:types`: CLI fijada (3.6.0), archivo con formato estable, modo `--check` canónico. Tipos
+  regenerados desde las migraciones del repo (antes eran del 2026-11-19 y les faltaban tablas).
+- `_shared/env.ts` (D-21) en `_runtime/clients.ts`; scripts `e2e` y `check:migrations` (F-15).
+- **Pendiente con orden del operador**: QAS registra 233 de 319 migraciones en su historial (todo lo
+  posterior a `20261116110000` se aplicó con SQL directo); se ordena con `supabase migration repair`.
+
+## Lineamientos EBIM-LT v1.3, fase 1 de seguridad (2026-12-10) — DESPLEGADA EN QAS
+Análisis contra el compendio (`scripts/lineamientos/`) y fase 1 del plan:
+- **D-20**: las 21 funciones que leen el tenant del token usan `requireVerifiedTenantContext`
+  (`_runtime/verify.ts`, `auth.getUser()` + comparación de `sub`). Se retiró `requireTenantContext`, que
+  solo decodificaba. `platform-context` era el caso grave: token sin verificar seguido de `service_role`.
+- **D-19**: CORS cerrado por defecto. Sin lista de orígenes no hay `Allow-Origin`; el `*` solo sale de
+  `PUBLIC_ORIGINS` en el código (`storefront-seo`) y nunca de una variable. Se admite `x-correlation-id`.
+- **D-18**: todo `verify_jwt = false` lleva comentario encima.
+- Pruebas: `supabase/tests/edge-auth-verify.test.ts` (estructural) y CORS en `edge-shared.test.ts`.
+- **En QAS (2026-12-10)**: secreto `EBIM_STOREFRONT_ORIGINS` = URL de QAS + `http://localhost:5173` (igual que
+  `EBIM_ADMIN_ORIGINS`; ninguna tienda tiene dominio propio). 22 funciones desplegadas. Medido: origen ajeno sin
+  `Allow-Origin`, QAS y localhost aceptados, token falso 401, clave publicable como token 401 por `verifyHubToken`.
+  **Falta** probar el camino feliz con una sesión real del backoffice (las cuentas E2E del `.env` no entran en QAS).
+- `service_role` revisado (20 funciones): todas autorizan antes (clave en cabecera, HMAC, JWT M2M,
+  token verificado o RPC por slug). El desvío de `order-intake` y `shopping-chat` (leían
+  `product_variants` con `service_role`) se cerró el 2026-12-10: ahora usan
+  `product_presentations_for_slug` con la sesión del comprador (migración `20261210200000`, prueba
+  `product-presentations.test.ts`). **En QAS el 2026-12-14**: migración aplicada (sin registrar en
+  `schema_migrations`), `anon` sin EXECUTE, las dos funciones desplegadas (401 sin sesión) y `dev`
+  promovida a `qas`. Falta probar las presentaciones con una sesión real de comprador.
+
+## Previsión semanal de ventas, piloto (2026-12-07) — DEMO EN QAS
+Planificación → Previsión muestra la venta estimada a 7 días y qué productos revisar. Migración
+`20261207200000_weekly_forecast.sql`, `20261207210000_weekly_review_rapida.sql` y `20261207220000_demand_forecasts_rls_rapida.sql` (aplicadas en QAS; tienda sintética `prevision-demo`) y proceso `npm run prevision`. Sin tablas nuevas. La lista de
+previsiones ahora se filtra por tienda. Fuente: promedio de 4 semanas; **falta medir con ventas reales** (miquimica en QAS no alcanza: 0 de 448 productos). Guía:
+`docs/operacion/PREVISION_SEMANAL.md`.
+**Corrida automática (Render Cron, lunes 2:00 a. m. Perú): en QAS en modo SIMULACIÓN; Render sin crear.** `jobs/prevision` (Python), Edge Function
+`weekly-forecast` y `20261208100000_weekly_forecast_job.sql`, aplicadas en QAS. Guía: `docs/operacion/PREVISION_RENDER.md`.
+
+## Tienda «Personalizado» con diseño propio (2026-12-07) — SOLO LOCAL
+Antes heredaba todo del tema base y se veía igual. Ahora, con bloques guardados, `resolveStoreTheme` marca `custom`,
+fija la base en `departments`, propone la letra Archivo y la vitrina se viste con `storefront/custom.css`
+(`data-store-custom`): portada, catálogo, ofertas, tarjetas y páginas del CMS. Sin migraciones ni cambios de datos.
+Los carriles de productos y marcas son carruseles automáticos (`AutoRail`, con pausa) y el amarillo de oferta es el realce.
+
+## JCH Llantas, fases 1 a 4 (2026-12-07)
+**Base y funciones aplicadas en QAS el 2026-12-07** (7 migraciones en una transacción, sin registro en el historial;
+`checkout` v24, `create-order` v34, `notifications-dispatch` v25). Falta publicar la aplicación. Guía y orden:
+`docs/operacion/SALIDA_EN_VIVO_JCH.md`.
+- **1–2:** distritos, agencia y días hábiles; buscador por vehículo; vistos recientemente; foto de entrega y
+  `/app/mi-reparto`; búsqueda por conjunto (10 000 productos); conector ERP; dominio propio verificado.
+- **3 · Marketing** (`20261207150000`): doble confirmación, segmentos, campañas escalonadas (20/min) por
+  `notification_emails`, baja inmediata. Píxeles solo con consentimiento, nunca en rutas con secretos, y la CSP
+  solo se abre con `VITE_STOREFRONT_PIXELS=true`. Pantalla `/app/marketing` (owner/admin).
+- **4:** compartir campañas por enlace `wa.me` y guía manual de courier. **Sin endpoint de WhatsApp**: `ecommerce-002`
+  sigue sin respuesta. Courier integrado pendiente de que JCH elija operador.
+
+## Alertas de kits por tienda (P1-2 de la auditoría, 2026-11-29)
+Migración `20261129100000_bundle_stock_alerts_atp.sql`. `bundle_stock_alerts` conserva nombre, 14 columnas,
+tipos, `security_invoker`, grants y umbral (≤ 5), pero los kits salen de `ebim.atp` POR TIENDA (almacenes que
+la abastecen, colchón, factor de la unidad, variante, modo catálogo). Antes sumaba todos los almacenes, ignoraba
+factor y colchón, y en modo catálogo avisaba 0 kits donde había 50 (reproducido en PGlite).
+- `ebim.bundle_stock_alert_rows(p_store_id)`: SECURITY DEFINER con `ebim.can_access` dentro; `authenticated` sigue
+  SIN ejecutar `ebim.atp`/`expand_stock_lines`; `anon` sin acceso. Visibilidad por rol idéntica antes/después.
+- El «servidor» se reconoce por PRIVILEGIO, no por nombre: rol efectivo = `SET ROLE` si lo hubo (lo que hace
+  PostgREST) y si no `session_user`, y es servidor quien habría saltado la RLS por ATRIBUTO PROPIO
+  (`rolbypassrls`/`rolsuper`, lo mismo que mira `has_bypassrls_privilege`). **Nunca por membresía**: los
+  atributos de rol no se heredan, así que un rol miembro de `service_role` hereda sus grants pero no su
+  `bypassrls` y la vista anterior le aplicaba RLS; reconocerlo con `pg_has_role` le habría abierto todas las
+  sociedades. Con la primera versión (`current_setting('role') = 'service_role'`) una CONEXIÓN
+  directa como `service_role`/`postgres` —editor SQL, psql, pooler, pg_cron, cliente de Postgres en una Edge
+  Function— veía el GUC en `none` y se quedaba SIN FILAS y sin error; los tests no lo detectaban porque
+  `asRole` hace `SET ROLE`. Para ese caso el banco trae `takeOverSessionAs` (`set session authorization`:
+  GUC `role` en `none` y el rol real en `session_user`).
+- **En PGlite prestar la sesión NO tiene vuelta**, medidas las dos vías: `reset session authorization` no la
+  devuelve (`RESET` usa el valor de reinicio del GUC y PGlite no lo deja apuntando al usuario autenticado) y
+  `set LOCAL session authorization` + `rollback` tampoco (la pila de GUCs no repone el usuario de sesión). La
+  sesión se quedaba prestada y contaminaba el archivo entero, reventando mucho más tarde en un
+  `create role`/`set role`. Por eso cada test que presta la sesión usa **su propia instancia**, sembrada por
+  `sembrar()` —única fuente del escenario, compartida con el banco del archivo— y cerrada al salir
+  (`conBancoPropio`); `takeOverSessionAs` exige un banco desechable y no finge restaurar. Los roles que un
+  test necesite los crea `sembrar()`, nunca un `beforeAll` anidado: los de Vitest corren después del último
+  test del bloque anterior, con la sesión ya manoseada.
+- No emite `bundle_low` con dato del ERP vencido (queda el `stale` del componente) ni con bajo pedido. Desde la
+  fecha efectiva de publicación y con tienda activa, como la vitrina. Un kit mal configurado no oculta a los demás.
+- La vista recorre `stores` con LATERAL para que `where store_id = X` se empuje. Medición PGlite, una tienda:
+  5×17 kits 7→33 ms · 10×30 18→68 ms · 20×50 82→192 ms (sin el empuje, 4,6 s).
+- Tests: `supabase/tests/bundle-stock-alerts.test.ts` (29: cifras por tienda, permisos, dos sociedades de la misma organización, la función llamada
+  directamente, los roles como en una conexión real y un rol miembro de `service_role` sin `bypassrls`) y un
+  caso de UI en `inventory-ui.test.tsx`. Los cinco que prestan la sesión cargan instancia propia (~3 s cada
+  uno desde la instantánea de `globalSetup`), por eso llevan `timeout` explícito.
+
+## Integración ERP: los eventos que faltaban (2026-11-26, a pedido del operador)
+Migración `20261126100000_integration_events_complete.sql`, encima del contrato v1 (20261124*), sin redefinir sus
+funciones salvo `ebim.webhook_fanout` (cuerpo literal de 20261124190000 + `schema_version` y `aggregate`).
+- `order.created` para todo pedido (API, hub, cotización): disparador diferido; no se repite si la vitrina ya lo publicó.
+- `order.updated` (direcciones, contacto, notas, OC, cuenta), `shipment.created` (diferido, uno por despacho) y
+  `shipment.updated` (estado, guía, transportista, fecha, costo).
+- `POST /v1/orders/{number}/tracking` (scope `order.update`): eventos de seguimiento por guía vía `shipment_track_ingest`.
+- Tests: `supabase/tests/integration-events-complete.test.ts` (13). `notifications.test` desactiva `orders_created_event`
+  porque cuenta sus propios eventos. Kit Postman/OpenAPI regenerado; contrato §6.6, §7 e historial.
+- Sustituye a la rama local `wip/erp-envios-2026-11-26` (pisaba el trabajo de 20261124*; no se usa).
+
 ## API de integración: campos completos (2026-11-24, a pedido del operador)
 
 «Que la integración tenga todos los campos completos, tanto lo que envía como lo que recibe». Aditivo (contrato v1 §10).

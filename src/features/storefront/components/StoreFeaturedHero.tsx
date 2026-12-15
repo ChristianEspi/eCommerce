@@ -7,7 +7,7 @@ import { Box, Button, IconButton, Stack, Typography } from '@mui/material'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { TS } from '@/theme/tokens'
 import { discountPercent, type PublicProduct } from '../types'
 import { ProductMedia } from './ProductMedia'
@@ -234,7 +234,7 @@ export function StoreFeaturedHero({
                 placeItems: 'center',
                 borderRadius: '50%',
                 bgcolor: 'var(--accent-deep)',
-                color: '#FFFFFF',
+                color: 'var(--on-dark)',
                 fontSize: 19,
                 fontWeight: 900,
                 letterSpacing: '-0.02em',

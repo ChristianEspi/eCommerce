@@ -5,7 +5,7 @@ import { Box, IconButton, Stack, Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { TS } from '@/theme/tokens'
 import { track } from '../analytics'
 import { useAddToCart } from '../cart/useAddToCart'
@@ -192,7 +192,7 @@ export function OffersFeaturedBand({
           p: { xs: 2.5, md: 4 },
           borderRadius: 'var(--sf-radius)',
           background: 'var(--hero-grad)',
-          color: '#FFFFFF',
+          color: 'var(--on-dark)',
         }}
       >
         <Typography
@@ -218,7 +218,7 @@ export function OffersFeaturedBand({
             px: 2,
             py: 1,
             borderRadius: 'var(--sf-pill)',
-            bgcolor: '#FFFFFF',
+            bgcolor: 'var(--on-dark)',
             color: 'var(--accent-deep)',
             fontSize: TS.body,
             fontWeight: 800,

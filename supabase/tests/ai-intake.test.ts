@@ -293,11 +293,16 @@ describe('el producto lo decide el catálogo, sin modelo', () => {
     expect(src).toMatch(/proponerLinea\([^)]*\{ codigoAjeno: esCotizacion, porPalabra \}\)/)
     // El código se verifica con el mismo verificador del pedido rápido.
     expect(src).toMatch(/rpc\('resolve_order_lines_for_slug'/)
-    expect(src).toMatch(/from\('product_variants'\)[\s\S]*?\.in\('product_id', conVariantes\)/)
+    // 2026-12-10 · Las presentaciones, con la sesión del comprador y por RPC:
+    // nada de leer `product_variants` con `service_role`.
+    expect(src).toMatch(/usuario\.rpc\('product_presentations_for_slug'[\s\S]*?p_product_ids: conVariantes/)
+    expect(src).not.toMatch(/from\('product_variants'\)/)
+    const chat = readFileSync(join(process.cwd(), 'supabase', 'functions', 'shopping-chat', 'index.ts'), 'utf8')
+    expect(chat).toMatch(/usuario\.rpc\('product_presentations_for_slug'/)
+    expect(chat).not.toMatch(/from\('product_variants'\)/)
     // 2026-11-22 · Se desplegó usándolos SIN importarlos y la lectura daba 500.
     const imports = src.slice(0, src.indexOf("from '../_shared/aiIntake.ts'"))
     for (const nombre of [
-      'INTAKE_MAX_PRESENTACIONES',
       'agruparPresentaciones',
       'conPresentaciones',
       'leerResolucion',

@@ -4,7 +4,7 @@ import LocalOfferRoundedIcon from '@mui/icons-material/LocalOfferRounded'
 import { Box, Button, Card, Stack, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { isInternalPath, isSafeHref } from '@/domain/href'
 import { RichText } from '@/shared/ui/RichText'
 import { TS } from '@/theme/tokens'
@@ -367,7 +367,7 @@ function BlockCta({
       : {}),
     ...(contrast
       ? {
-          bgcolor: '#FFFFFF',
+          bgcolor: 'var(--on-dark)',
           color: 'var(--accent-deep)',
           '&:hover': { bgcolor: 'rgba(255,255,255,0.9)', boxShadow: 'none' },
         }
@@ -464,7 +464,7 @@ function HeroBlock({
           gap: 1.5,
           p: { xs: 3, md: 6 },
           maxWidth: 680,
-          color: '#FFFFFF',
+          color: 'var(--on-dark)',
         }}
       >
         {block.title ? (
@@ -627,6 +627,7 @@ function OfferMedallion({ badge, dense }: { badge: string | null; dense: boolean
   return (
     <Box
       aria-hidden
+      className="sf-cms-medal"
       sx={{
         width: badge ? 'auto' : lado,
         minWidth: lado,
@@ -859,6 +860,7 @@ function CampaignBlock({
   return (
     <Card
       component="section"
+      className={dense ? 'sf-cms-campaign' : undefined}
       aria-label={block.title ?? undefined}
       sx={{
         p: 0,
@@ -1037,7 +1039,7 @@ function CategoryCollectionBlock({
   // Rediseño v3 · En Universal la disposición POR DEFECTO son círculos, como
   // la sección de familias de su lámina. Si el comercio eligió otra en el
   // bloque, manda la suya.
-  const circulos = preset === 'universal' && disposicion === 'tiles'
+  const circulos = (preset === 'universal' || preset === 'departments') && disposicion === 'tiles'
 
   return (
     <Stack component="section" aria-label={etiqueta} sx={{ gap: 1.5 }}>
@@ -1381,7 +1383,7 @@ function CollectionCard({
             py: 0.25,
             borderRadius: 'var(--sf-pill)',
             bgcolor: 'var(--accent-deep)',
-            color: '#FFFFFF',
+            color: 'var(--on-dark)',
             fontSize: TS.label,
             fontWeight: 800,
             lineHeight: 1.6,
