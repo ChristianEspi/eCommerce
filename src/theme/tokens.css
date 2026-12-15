@@ -150,10 +150,12 @@
    regla que MUI usa para primary.contrastText (blanco si contrasta >= 3:1).
    --on-dark: texto/pildora clara sobre superficies siempre oscuras (accent-deep,
    degradados de marca, velos sobre foto, video). --media-bg: fondo de visor de
-   video/foto, negro en los dos modos. ===== */
+   video/foto, negro en los dos modos. --qr-bg: fondo del QR de la verificación en dos
+   pasos, blanco en los dos modos (las cámaras leen mal un QR sobre fondo oscuro). ===== */
 :root {
   --on-dark: #ffffff;
   --media-bg: #0b0b0b;
+  --qr-bg: #ffffff;
   /* Marca activa del menu lateral y realce del panel de login (sobre degradado). */
   --sidebar-active: #d6f5c9;
   --login-highlight: #aeea94;

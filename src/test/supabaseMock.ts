@@ -67,6 +67,18 @@ export function makeSession(options: FakeSessionOptions = {}): Session {
   } as unknown as Session
 }
 
+/** `aal` del token de la sesión simulada (sin claim = aal1, como en Supabase). */
+function sessionAal(session: Session | null): string | null {
+  const payload = session?.access_token.split('.')[1]
+  if (!payload) return null
+  try {
+    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as Record<string, unknown>
+    return typeof json.aal === 'string' ? json.aal : null
+  } catch {
+    return null
+  }
+}
+
 type Row = Record<string, unknown>
 
 interface RpcOutcome {
@@ -125,6 +137,25 @@ export interface FakeState {
   confirmEmail: boolean
   /** Lo que se mandó a `auth.resetPasswordForEmail`. */
   resetRequests: Array<{ email: string; options: Record<string, unknown> | undefined }>
+  /**
+   * MFA (2026-12-15): factores TOTP del usuario, el código que el simulador da
+   * por bueno y si su rol está obligado en la sociedad. `my_mfa_status` se
+   * calcula de aquí y del `aal` de la sesión, como en la base.
+   */
+  mfa: FakeMfa
+}
+
+export interface FakeMfaFactor {
+  id: string
+  factor_type: 'totp'
+  status: 'verified' | 'unverified'
+  friendly_name?: string
+}
+export interface FakeMfa {
+  factors: FakeMfaFactor[]
+  /** Único código TOTP válido para el simulador. */
+  code: string
+  roleRequired: boolean
 }
 
 type QueryResult = { data: Row[] | null; error: { message: string } | null; count?: number | null }
@@ -562,7 +593,7 @@ export class FunctionsHttpErrorLike extends Error {
   }
 }
 
-export function createFakeSupabase(initial: Partial<FakeState> = {}) {
+export function createFakeSupabase(initial: Partial<Omit<FakeState, 'mfa'>> & { mfa?: Partial<FakeMfa> } = {}) {
   const state: FakeState = {
     session: initial.session ?? null,
     tables: initial.tables ?? {},
@@ -577,12 +608,45 @@ export function createFakeSupabase(initial: Partial<FakeState> = {}) {
     signUps: [],
     confirmEmail: initial.confirmEmail ?? false,
     resetRequests: [],
+    mfa: { factors: [], code: '123456', roleRequired: false, ...(initial.mfa ?? {}) },
+  }
+  // Estado MFA como lo calcula `public.my_mfa_status()`, salvo que el test lo pise.
+  if (!state.rpc.my_mfa_status) {
+    state.rpc.my_mfa_status = () => {
+      const aal = (sessionAal(state.session) ?? 'aal1') as string
+      const hasFactor = state.mfa.factors.some((f) => f.status === 'verified')
+      const required = hasFactor || state.mfa.roleRequired
+      return {
+        aal, has_factor: hasFactor, role: 'admin', role_required: state.mfa.roleRequired,
+        required, satisfied: aal === 'aal2' || !required,
+      }
+    }
   }
 
   type Listener = (event: string, session: Session | null) => void
   const listeners = new Set<Listener>()
   const emit = (event: string) => {
     for (const listener of listeners) listener(event, state.session)
+  }
+
+  /** Verifica el código: marca el factor y eleva la sesión a AAL2, como Supabase. */
+  const verifyTotp = (factorId: string, code: string) => {
+    const factor = state.mfa.factors.find((f) => f.id === factorId)
+    if (!factor || code !== state.mfa.code) {
+      return Promise.resolve({
+        data: null,
+        error: { message: 'Invalid TOTP code entered', code: 'mfa_verification_failed', status: 422 },
+      })
+    }
+    factor.status = 'verified'
+    const user = state.session?.user
+    state.session = makeSession({
+      email: user?.email ?? undefined,
+      userId: user?.id,
+      claims: { aal: 'aal2', amr: [{ method: 'totp', timestamp: Math.floor(Date.now() / 1000) }] },
+    })
+    emit('MFA_CHALLENGE_VERIFIED')
+    return Promise.resolve({ data: { access_token: state.session.access_token }, error: null })
   }
 
   const client = {
@@ -624,6 +688,37 @@ export function createFakeSupabase(initial: Partial<FakeState> = {}) {
         return Promise.resolve({ data: {}, error: null })
       },
       updateUser: () => Promise.resolve({ data: { user: state.session?.user ?? null }, error: null }),
+      mfa: {
+        listFactors: () =>
+          Promise.resolve({
+            data: { all: [...state.mfa.factors], totp: state.mfa.factors.filter((f) => f.status === 'verified') },
+            error: null,
+          }),
+        enroll: (params: { factorType: string; friendlyName?: string }) => {
+          const id = `factor-${state.mfa.factors.length + 1}`
+          state.mfa.factors.push({ id, factor_type: 'totp', status: 'unverified', friendly_name: params.friendlyName })
+          return Promise.resolve({
+            data: {
+              id,
+              type: 'totp',
+              totp: {
+                qr_code: 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+                secret: 'JBSWY3DPEHPK3PXP',
+                uri: 'otpauth://totp/eCommerce:prueba?secret=JBSWY3DPEHPK3PXP',
+              },
+            },
+            error: null,
+          })
+        },
+        challenge: ({ factorId }: { factorId: string }) =>
+          Promise.resolve({ data: { id: `challenge-${factorId}`, type: 'totp', expires_at: 0 }, error: null }),
+        verify: ({ factorId, code }: { factorId: string; code: string }) => verifyTotp(factorId, code),
+        challengeAndVerify: ({ factorId, code }: { factorId: string; code: string }) => verifyTotp(factorId, code),
+        unenroll: ({ factorId }: { factorId: string }) => {
+          state.mfa.factors = state.mfa.factors.filter((f) => f.id !== factorId)
+          return Promise.resolve({ data: { id: factorId }, error: null })
+        },
+      },
     },
     from: (table: string) => new FakeQuery(state, table),
     rpc: (name: string, args: Record<string, unknown>) => {

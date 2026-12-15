@@ -42,6 +42,7 @@ import {
   type MemberRole,
 } from './members'
 import { SelectField } from '@/shared/ui/SelectField'
+import { MemberMfaResetDialog } from './MemberMfaResetDialog'
 
 const ROL_LABEL: Record<string, MessageKey> = {
   owner: 'settings.members.role.owner',
@@ -101,6 +102,7 @@ export function MembersSection({
   const crearCuenta = useCreateAccount()
   const changeRole = useChangeMemberRole()
   const revoke = useRevokeMember()
+  const [mfaReset, setMfaReset] = useState<{ userId: string; email: string } | null>(null)
   const restore = useRestoreMember()
 
   const [abierto, setAbierto] = useState(false)
@@ -252,6 +254,11 @@ export function MembersSection({
                       />
                     </TableCell>
                     <TableCell align="right">
+                      {editable && fila.status === 'active' && (
+                        <Button size="small" onClick={() => setMfaReset({ userId: fila.user_id, email: fila.email })}>
+                          {t('mfa.reset.action')}
+                        </Button>
+                      )}
                       {editable &&
                         (fila.status === 'active' ? (
                           <Button
@@ -378,6 +385,7 @@ export function MembersSection({
           )}
         </DialogActions>
       </Dialog>
+      <MemberMfaResetDialog member={mfaReset} onClose={() => setMfaReset(null)} />
     </Stack>
   )
 }

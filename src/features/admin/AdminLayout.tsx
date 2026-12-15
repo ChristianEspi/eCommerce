@@ -1,6 +1,7 @@
 import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded'
 import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
+import VerifiedUserRoundedIcon from '@mui/icons-material/VerifiedUserRounded'
 import DensityMediumRoundedIcon from '@mui/icons-material/DensityMediumRounded'
 import LanguageRoundedIcon from '@mui/icons-material/LanguageRounded'
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded'
@@ -26,6 +27,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ErrorBoundary } from '@/app/ErrorBoundary'
 import { useSessionContext } from '@/features/auth/session-context'
+import { TwoFactorDialog } from '@/features/auth/mfa/TwoFactorDialog'
 import { useCapabilities } from '@/features/capabilities/capabilities-context'
 import { RequireTenant } from '@/features/tenant/RequireTenant'
 import { useTenant } from '@/features/tenant/tenant-context'
@@ -228,6 +230,7 @@ function AccountMenu() {
   const { appearance, toggleMode, setDensity } = useAppearance()
   const { signOut } = useSessionContext()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const [mfaOpen, setMfaOpen] = useState(false)
 
   const initial = (email || '?').trim().charAt(0).toUpperCase()
 
@@ -344,6 +347,21 @@ function AccountMenu() {
         </Stack>
 
         <Divider />
+        {/* MFA (2026-12-15): activar, cambiar de celular o desactivar. */}
+        <MenuItem
+          onClick={() => {
+            setAnchor(null)
+            setMfaOpen(true)
+          }}
+          sx={{ py: 1.25, gap: 1.25 }}
+          aria-label={t('mfa.menu')}
+        >
+          <AppIcon tone="neutral" size="sm"><VerifiedUserRoundedIcon /></AppIcon>
+          <Box>
+            <Typography sx={{ fontSize: T.body, fontWeight: 700 }}>{t('mfa.menu')}</Typography>
+            <Typography sx={{ fontSize: 11.5, color: 'var(--muted)' }}>{t('mfa.menuHint')}</Typography>
+          </Box>
+        </MenuItem>
         <MenuItem
           onClick={() => {
             setAnchor(null)
@@ -366,6 +384,7 @@ function AccountMenu() {
           </Box>
         </MenuItem>
       </Menu>
+      <TwoFactorDialog open={mfaOpen} onClose={() => setMfaOpen(false)} />
     </>
   )
 }
