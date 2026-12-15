@@ -3,13 +3,32 @@
 GUIDELINES_STATUS: VERIFIED (**por lectura directa** en la 2ª pasada de P00-SaaS: contrato v1.15,
 `PROTOCOLO.md`, `BANDEJA.md` y `EBIM-CREW-ROSTER.md`). La unidad montada es `G:`, no `H:`.
 Fuentes: ver `docs/EBIM_GUIDELINES_TRACE.md`.
-Última actualización: 2026-12-15 (historial de migraciones de QAS ordenado: 321/321; API de campos completos verificada y función `api` v24). Antes: 2026-11-24 (contrato de integración ERP v1, aplicado en QAS). Antes: 2026-11-23 (Complementos IA). Antes: 2026-11-22 (reposición predictiva y fichas en lote). Antes: 2026-11-22 (IA visible: chat, copiloto y sustitutos). Antes: 2026-11-20 (correo por MailHub y textos por tienda). Antes: 2026-11-19 (IA diferenciadora, 8 frentes). Antes: 2026-09-26 (Resumen v2 · vitrina B2B). Antes: 2026-08-30 (**P17-SaaS terminada — quality gate final y línea base releaseable**;
+Última actualización: 2026-12-15 (MFA fase 1: la base exige AAL2, solo local; historial de migraciones de QAS ordenado: 321/321; API de campos completos verificada y función `api` v24). Antes: 2026-11-24 (contrato de integración ERP v1, aplicado en QAS). Antes: 2026-11-23 (Complementos IA). Antes: 2026-11-22 (reposición predictiva y fichas en lote). Antes: 2026-11-22 (IA visible: chat, copiloto y sustitutos). Antes: 2026-11-20 (correo por MailHub y textos por tienda). Antes: 2026-11-19 (IA diferenciadora, 8 frentes). Antes: 2026-09-26 (Resumen v2 · vitrina B2B). Antes: 2026-08-30 (**P17-SaaS terminada — quality gate final y línea base releaseable**;
 el recorrido SaaS P00–P17 queda cerrado)
 
 > **Dos numeraciones de fase.** Lo que sigue como «P00…P12» es el trabajo histórico de este repo. A
 > partir del 2026-08-27 arranca un segundo recorrido, **P00–P17 de productización SaaS**
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
+
+## MFA con app autenticadora (TOTP), fase 1: la base exige AAL2 (2026-12-15) — SOLO LOCAL
+Estándar EBIM «Autenticación multifactor» (02-dic-2026). Migración `20261215100000_mfa_aal2.sql`, **sin
+aplicar en QAS**.
+- Regla en las 5 funciones de membresía (`member_role`, `member_companies`, `has_role_companies`; `can_access`
+  y `has_role` heredan): una membresía cuenta si `aal2`, o si el usuario no tiene factor verificado y su rol no
+  está en `mfa_settings.required_roles` de la sociedad. Cubre las 273 policies del backoffice, las RPC y
+  Storage (`can_write_*_object`). Vitrina, compradores y M2M quedan fuera, a propósito.
+- `public.mfa_settings` (una fila por sociedad, nace vacía = nada cambia) + `mfa_settings_set` (owner/admin,
+  sin autobloqueo: obligar a tu propio rol exige AAL2; auditada `mfa.policy_updated`) + `my_mfa_status`
+  (responde en AAL1, para que el front decida reto/alta). Super Admin: factor voluntario ⇒ AAL2.
+- Tests: `supabase/tests/mfa-aal2.test.ts` (16); suite de base completa 4869/4869. El banco PGlite gana
+  `auth.mfa_factors`. Migración aplicada también en un Postgres de Supabase local (todas desde cero) y
+  `database.types.ts` regenerado desde él (`--check` al día).
+- Siguen: fase 2 (Edge Functions: `aal` en `requireVerifiedTenantContext`, sesión viva en rutas críticas,
+  función de recuperación), fase 3 (front: reto, alta por QR, Mi perfil, Configuración), fase 4 (piloto QAS).
+- **Decisiones abiertas**: qué roles son «privilegiados» para la primera etapa (propuesta: owner/admin + Super
+  Admin), quién autoriza la recuperación, y SSO del hub (repetir el código en eCommerce o proponer el claim al
+  buzón — breaking §2).
 
 ## Lineamientos EBIM-LT v1.3, fase 5 de deuda gradual (2026-12-10) — EN ORIGIN/DEV
 - F-03/F-11: trinquete de tamaño (`src/size-baseline.json`, 52 archivos; +50 líneas de margen).
