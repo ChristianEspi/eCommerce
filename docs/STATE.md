@@ -42,7 +42,9 @@ manual con un dominio real (DOM-11/13). Para desplegar hace falta en Vault `doma
   - Usa errcode 22023 para que `create_store` no la confunda con un slug duplicado.
 - 11 Edge Functions desplegadas y activas, con `verify_jwt` según `config.toml`. Tres de ellas se subieron con
   `--use-api`, porque el Docker local se quedó sin memoria.
-- **Falta** el secreto de Vault `domain_reverify_url`: sin él, la re-verificación diaria no llama a nada.
+- Secreto de Vault `domain_reverify_url` creado el 2026-12-15. La cadena completa está probada: la base llama
+  a `domain-reverify` con la clave de trabajador de Vault y responde 200, `checked: 0`, porque aún no hay dominios
+  conectados. La tarea `ecommerce-domain-reverify` está activa, a las 08:00 UTC.
 - La superficie anónima pasa a 40 funciones: se agregan `store_origin_allowed` y `store_public_origin`, y
   `SECURITY_BASELINE` §1.6 queda al día.
 
