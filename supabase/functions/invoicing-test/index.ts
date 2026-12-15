@@ -24,7 +24,7 @@ import {
 } from '../_shared/invoicing/nubefact.ts'
 import { rejectUnknownFields } from '../_shared/validation.ts'
 import { serviceClient, userClient } from '../_runtime/clients.ts'
-import { verifyHubToken } from '../_runtime/verify.ts'
+import { requireMfa, verifyHubToken } from '../_runtime/verify.ts'
 
 const handler = serveJson(
   {
@@ -34,6 +34,8 @@ const handler = serveJson(
   async ({ request, body, trace }) => {
     const context = tenantContext(await verifyHubToken(request))
     assertNotSuiteOperator(context.email)
+    // Lee credenciales del proveedor con service_role: el segundo factor, aquí.
+    await requireMfa(request)
     rejectUnknownFields(body, [])
 
     const { data: miembro, error } = await userClient(request, trace)

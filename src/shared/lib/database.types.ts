@@ -19087,6 +19087,13 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            mfa_reset_member: {
+                Args: {
+                    p_reason: string;
+                    p_user_id: string;
+                };
+                Returns: Json;
+            };
             mfa_settings_set: {
                 Args: {
                     p_required_roles: (Database["public"]["Enums"]["app_role"])[];

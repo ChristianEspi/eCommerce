@@ -3,7 +3,7 @@
 GUIDELINES_STATUS: VERIFIED (**por lectura directa** en la 2ª pasada de P00-SaaS: contrato v1.15,
 `PROTOCOLO.md`, `BANDEJA.md` y `EBIM-CREW-ROSTER.md`). La unidad montada es `G:`, no `H:`.
 Fuentes: ver `docs/EBIM_GUIDELINES_TRACE.md`.
-Última actualización: 2026-12-15 (MFA fase 1: la base exige AAL2, solo local; historial de migraciones de QAS ordenado: 321/321; API de campos completos verificada y función `api` v24). Antes: 2026-11-24 (contrato de integración ERP v1, aplicado en QAS). Antes: 2026-11-23 (Complementos IA). Antes: 2026-11-22 (reposición predictiva y fichas en lote). Antes: 2026-11-22 (IA visible: chat, copiloto y sustitutos). Antes: 2026-11-20 (correo por MailHub y textos por tienda). Antes: 2026-11-19 (IA diferenciadora, 8 frentes). Antes: 2026-09-26 (Resumen v2 · vitrina B2B). Antes: 2026-08-30 (**P17-SaaS terminada — quality gate final y línea base releaseable**;
+Última actualización: 2026-12-15 (MFA fases 1 y 2: AAL2 en base y borde, sesión viva y recuperación; historial de migraciones de QAS ordenado: 321/321; API de campos completos verificada y función `api` v24). Antes: 2026-11-24 (contrato de integración ERP v1, aplicado en QAS). Antes: 2026-11-23 (Complementos IA). Antes: 2026-11-22 (reposición predictiva y fichas en lote). Antes: 2026-11-22 (IA visible: chat, copiloto y sustitutos). Antes: 2026-11-20 (correo por MailHub y textos por tienda). Antes: 2026-11-19 (IA diferenciadora, 8 frentes). Antes: 2026-09-26 (Resumen v2 · vitrina B2B). Antes: 2026-08-30 (**P17-SaaS terminada — quality gate final y línea base releaseable**;
 el recorrido SaaS P00–P17 queda cerrado)
 
 > **Dos numeraciones de fase.** Lo que sigue como «P00…P12» es el trabajo histórico de este repo. A
@@ -11,9 +11,9 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
-## MFA con app autenticadora (TOTP), fase 1: la base exige AAL2 (2026-12-15) — SOLO LOCAL
-Estándar EBIM «Autenticación multifactor» (02-dic-2026). Migración `20261215100000_mfa_aal2.sql`, **sin
-aplicar en QAS**.
+## MFA con app autenticadora (TOTP), fases 1 y 2 (2026-12-15) — EN ORIGIN/DEV, SIN APLICAR EN QAS
+Estándar EBIM «Autenticación multifactor» (02-dic-2026). Migraciones `20261215100000_mfa_aal2.sql` (fase 1,
+la base exige AAL2) y `20261215110000_mfa_sessions_recovery.sql` (fase 2), **sin aplicar en QAS**.
 - Regla en las 5 funciones de membresía (`member_role`, `member_companies`, `has_role_companies`; `can_access`
   y `has_role` heredan): una membresía cuenta si `aal2`, o si el usuario no tiene factor verificado y su rol no
   está en `mfa_settings.required_roles` de la sociedad. Cubre las 273 policies del backoffice, las RPC y
@@ -24,10 +24,21 @@ aplicar en QAS**.
 - Tests: `supabase/tests/mfa-aal2.test.ts` (16); suite de base completa 4869/4869. El banco PGlite gana
   `auth.mfa_factors`. Migración aplicada también en un Postgres de Supabase local (todas desde cero) y
   `database.types.ts` regenerado desde él (`--check` al día).
-- Siguen: fase 2 (Edge Functions: `aal` en `requireVerifiedTenantContext`, sesión viva en rutas críticas,
-  función de recuperación), fase 3 (front: reto, alta por QR, Mi perfil, Configuración), fase 4 (piloto QAS).
+- **Fase 2 · borde y recuperación.** `requireVerifiedTenantContext` exige MFA (consulta `my_mfa_status` con el
+  token del usuario) y responde 403 `MFA_REQUERIDO` (llevar al reto) o `MFA_ALTA_REQUERIDA` (llevar al alta);
+  única excepción justificada: `platform-context` (`{ mfa: false }`). `create-user`, `invoicing-test` y
+  `bootstrap-tenant` (verifican a mano y usan `service_role`) llaman `requireMfa`. Tokens revocados: en el borde
+  ya los rechaza `auth.getUser` (`session_not_found`); en la base, `ebim.session_is_active()` para las RPC
+  críticas. `ebim.mfa_verified_within(s)` = reto TOTP reciente (claim `amr`).
+  `public.mfa_reset_member(user, motivo)`: owner/admin con reto de ≤15 min quita el factor de un miembro, cierra
+  TODAS sus sesiones, audita `mfa.factor_reset` (motivo) y envía el correo `member.mfa_reset`. No aplica a uno
+  mismo, al owner (lo hará el operador) ni a quien trabaja en otra organización.
+  Tests: `mfa-recovery.test.ts` (14), `edge-mfa.test.ts` (11) y reglas nuevas en `edge-auth-verify.test.ts`
+  (ninguna función con `service_role` sin `requireMfa`; `{ mfa: false }` solo en la lista justificada).
+- Siguen: fase 3 (front: reto, alta por QR, Mi perfil, recuperación de miembros, Configuración), fase 4 (piloto
+  QAS y activación por grupos).
 - **Decisiones abiertas**: qué roles son «privilegiados» para la primera etapa (propuesta: owner/admin + Super
-  Admin), quién autoriza la recuperación, y SSO del hub (repetir el código en eCommerce o proponer el claim al
+  Admin), quién recupera al OWNER (hoy nadie desde el tenant; propuesta: el operador), y SSO del hub (repetir el código en eCommerce o proponer el claim al
   buzón — breaking §2).
 
 ## Lineamientos EBIM-LT v1.3, fase 5 de deuda gradual (2026-12-10) — EN ORIGIN/DEV

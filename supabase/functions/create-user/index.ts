@@ -32,7 +32,7 @@ import {
   esCuentaExistente,
 } from '../_shared/userProvisioning.ts'
 import { serviceClient, userClient } from '../_runtime/clients.ts'
-import { verifyHubToken } from '../_runtime/verify.ts'
+import { requireMfa, verifyHubToken } from '../_runtime/verify.ts'
 
 const handler = serveJson(
   {
@@ -42,6 +42,8 @@ const handler = serveJson(
   async ({ request, body, trace, logger }) => {
     const context = tenantContext(await verifyHubToken(request))
     assertNotSuiteOperator(context.email)
+    // Sigue con service_role (crear la cuenta): el segundo factor se exige aquí.
+    await requireMfa(request)
 
     const email = emailParaAlta(body)
 
