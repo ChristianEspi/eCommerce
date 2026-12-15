@@ -259,6 +259,13 @@ contrato (`sub`, `email`, `org_id`, `companies[]`, `active_company`, `apps[]`)�
 Cambiar el mecanismo de identidad es **breaking** por contrato: propuesta al buzón antes de
 codificar. Ficha en §9.1.
 
+**Actualización 2026-12-15 · MFA.** Siguiendo el estándar EBIM de MFA (02-dic-2026: «apps con Supabase:
+usar Supabase Auth para TOTP»), el backoffice tiene MFA TOTP en Supabase Auth de eCommerce, **transitorio**
+hasta que llegue la identidad del hub. Exige `aal2` en RLS, RPC, Storage y Edge Functions, se activa por
+sociedad y está apagado por defecto. No cambia claims. ADR 025 y propuesta
+`docs/propuestas/2026-12-15-mfa-totp-local-transitorio.md` (`ecommerce-003`, pendiente de respuesta de GMAO).
+El SSO sigue pendiente (§9.1).
+
 ---
 
 ## 3 · Web y aplicación — PARTIAL

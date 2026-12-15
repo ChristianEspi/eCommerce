@@ -133,6 +133,7 @@ export function mfaErrorKey(error: unknown): MessageKey {
   if (/MFA_ACTIVA_TU_FACTOR/.test(message)) return 'mfa.error.activateOwn'
   if (/MFA_RESET_OWNER/.test(message)) return 'mfa.error.resetOwner'
   if (/MFA_RESET_OTRA_ORGANIZACION/.test(message)) return 'mfa.error.resetOtherOrg'
+  if (/MFA_RESET_OPERADOR/.test(message)) return 'mfa.error.resetOperator'
   if (/MFA_NO_AUTORIZADO/.test(message)) return 'mfa.error.notAllowed'
   if (/SESION_REVOCADA/.test(message)) return 'mfa.error.sessionRevoked'
   if (/MOTIVO_REQUERIDO/.test(message)) return 'mfa.error.reason'

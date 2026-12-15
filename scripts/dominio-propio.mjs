@@ -65,6 +65,24 @@ export function parseRecord(spec) {
 }
 
 /** Añade `https://<dominio>/**` a la lista separada por comas de Auth, sin duplicar. */
+/**
+ * Quita el dominio de las URL permitidas de Auth (inverso de `withAllowedUrl`).
+ *
+ * 2026-12-15 · revisión de seguridad (QA-01): el dominio lo controla el COMERCIO
+ * por DNS. En la lista de Auth sería un `redirect_to` válido para TODO el
+ * proyecto: podría pedir la recuperación de contraseña de un usuario de OTRO
+ * tenant con `redirect_to` a su dominio y recibir su sesión. Hasta que haya un
+ * handoff propio desde el dominio de la plataforma, no se agrega y se limpia.
+ */
+export function withoutAllowedUrl(list, domain) {
+  const url = `https://${domain}/**`
+  return String(list ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s && s !== url)
+    .join(',')
+}
+
 export function withAllowedUrl(list, domain) {
   const entries = String(list ?? '')
     .split(',')
@@ -133,20 +151,23 @@ async function main() {
     case 'conectar': {
       needDomain()
       const out = await sql(`select ebim.custom_domain_mark_connected(${lit(domain)}, true) as r`)
-      const auth = await api('GET', '/config/auth')
-      const next = withAllowedUrl(auth?.uri_allow_list, domain)
-      if (next !== (auth?.uri_allow_list ?? '')) {
-        await api('PATCH', '/config/auth', { uri_allow_list: next })
-        console.log(`Auth: https://${domain}/** agregado a las URL permitidas.`)
-      } else {
-        console.log('Auth: la URL ya estaba permitida.')
-      }
+      // NO se agrega a las URL permitidas de Auth: ver `withoutAllowedUrl`. Los
+      // correos de cuenta (recuperar contraseña, confirmar) vuelven a la URL de
+      // la plataforma hasta que exista un handoff seguro hacia el dominio.
+      console.log('Auth: el dominio del comercio NO se agrega a las URL permitidas (seguridad, ver DOMINIO_PROPIO.md).')
       console.log(JSON.stringify(out?.[0]?.r ?? out, null, 2))
       return
     }
     case 'desconectar': {
       needDomain()
       const out = await sql(`select ebim.custom_domain_mark_connected(${lit(domain)}, false) as r`)
+      // Limpia una entrada que hubiera dejado una versión anterior del script.
+      const auth = await api('GET', '/config/auth')
+      const next = withoutAllowedUrl(auth?.uri_allow_list, domain)
+      if (next !== (auth?.uri_allow_list ?? '')) {
+        await api('PATCH', '/config/auth', { uri_allow_list: next })
+        console.log(`Auth: https://${domain}/** retirado de las URL permitidas.`)
+      }
       console.log(JSON.stringify(out?.[0]?.r ?? out, null, 2))
       return
     }

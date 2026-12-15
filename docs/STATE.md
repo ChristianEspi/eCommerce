@@ -70,6 +70,26 @@ token → 401. **Falta** probar con una sesión real (las cuentas E2E del `.env`
   obligado AAL2 = 702. Tras el piloto: 0 factores y 0 políticas en QAS. Guía de operación, activación por grupos,
   recuperación y retroalimentación en el formato del estándar: `docs/operacion/MFA_TOTP.md`.
   **Falta**: probar con una sesión REAL en QAS (vincular la app y entrar) antes de obligar roles.
+- **Revisión de seguridad independiente y gate (QA-01 / QA-02, 2026-12-15).** La hizo un revisor aparte,
+  solo con el código, sobre MFA y dominio propio. Corregido:
+  - en `20261215160000_mfa_hardening.sql`: la recuperación ya no alcanza a `@ebim.pe`, a quien tiene otra
+    membresía ni a compradores; el aviso va a `auth.users`; la app solo edita `role` y `status` de
+    `tenant_members`; CHECK contra `@ebim.pe`; las funciones de membresía exigen la sesión viva;
+  - en `scripts/dominio-propio.mjs`: `conectar` ya no agrega el dominio del comercio a las URL de Auth
+    (permitía quedarse con sesiones de otro tenant) y `desconectar` lo retira;
+  - en `domain-verify`: el límite de frecuencia va antes de las consultas DNS, también con el dominio
+    verificado.
+  Siguen pendientes (en `DOMINIO_PROPIO.md`): el handoff de Auth para el dominio, la reserva de dominios
+  ajenos y un límite atómico. Gate: typecheck, lint, build, check:migrations, check:edge y scan:secrets en
+  verde. **En QAS el 2026-12-15:** migración 160000 aplicada y registrada (historial 325/325; 4/4 funciones
+  idénticas; `authenticated` ya no edita `email`, sí `role`/`status`; CHECK `tenant_members_not_suite`) y
+  `domain-verify` v2 desplegada (sin token → 401). Piloto en transacción revertida con la sesión real de
+  `emoreno` (MFA activo, AAL2): sesión abierta = 702 productos; sesión cerrada = 0.
+- **Propuesta al buzón y ADR (MFA-01, 2026-12-15):** `docs/propuestas/2026-12-15-mfa-totp-local-transitorio.md`
+  (`ecommerce-003`) y `docs/adr/025-mfa-totp-local-transitorio.md`. Se avisa con transparencia que el MFA ya
+  está hecho y se pide aceptarlo como transitorio, más 5 decisiones a GMAO (`aal` en el JWT del hub, `aal` en el
+  token de `sso-issue`, recuperación del owner y avisos). **Falta dejarla en la carpeta de pendientes del buzón**:
+  el Drive de la plataforma no estaba montado en esta PC. **No obligar roles en clientes reales hasta la respuesta.**
 - **Decisiones abiertas**: qué roles son «privilegiados» para la primera etapa (propuesta: owner/admin + Super
   Admin), quién recupera al OWNER (hoy nadie desde el tenant; propuesta: el operador), y SSO del hub (repetir el código en eCommerce o proponer el claim al
   buzón — breaking §2).

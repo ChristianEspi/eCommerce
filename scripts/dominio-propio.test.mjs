@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { DOMAIN_RE, parseRecord, withAllowedUrl } from './dominio-propio.mjs'
+import { DOMAIN_RE, parseRecord, withAllowedUrl, withoutAllowedUrl } from './dominio-propio.mjs'
 
 describe('dominio-propio (operador)', () => {
   it('lee registros TIPO:host:valor[:propósito]', () => {
@@ -20,6 +20,19 @@ describe('dominio-propio (operador)', () => {
     expect(withAllowedUrl('', 'www.cliente.pe')).toBe('https://www.cliente.pe/**')
     expect(withAllowedUrl('https://app.test/**', 'www.cliente.pe')).toBe('https://app.test/**,https://www.cliente.pe/**')
     expect(withAllowedUrl('https://www.cliente.pe/**', 'www.cliente.pe')).toBe('https://www.cliente.pe/**')
+  })
+
+  it('quita la URL de Auth del dominio sin tocar las demás', () => {
+    expect(withoutAllowedUrl('https://app.test/**,https://www.cliente.pe/**', 'www.cliente.pe')).toBe('https://app.test/**')
+    expect(withoutAllowedUrl('https://app.test/**', 'www.cliente.pe')).toBe('https://app.test/**')
+    expect(withoutAllowedUrl('', 'www.cliente.pe')).toBe('')
+  })
+
+  it('conectar ya no agrega el dominio del comercio a las URL de Auth (QA-01)', async () => {
+    const { readFileSync } = await import('node:fs')
+    const src = readFileSync(new URL('./dominio-propio.mjs', import.meta.url), 'utf8')
+    const conectar = src.slice(src.indexOf("case 'conectar'"), src.indexOf("case 'desconectar'"))
+    expect(conectar).not.toMatch(/withAllowedUrl|uri_allow_list/)
   })
 
   it('valida el dominio con la misma regla que la base', () => {
