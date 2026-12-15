@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom'
 import { CapabilitiesProvider } from '@/features/capabilities/CapabilitiesProvider'
 import { TenantProvider } from '@/features/tenant/TenantProvider'
+import { MfaGate } from './mfa/MfaGate'
 import { RequireSession } from './RequireSession'
 
 /**
@@ -15,11 +16,15 @@ import { RequireSession } from './RequireSession'
 export function ProtectedArea() {
   return (
     <RequireSession>
-      <TenantProvider>
-        <CapabilitiesProvider>
-          <Outlet />
-        </CapabilitiesProvider>
-      </TenantProvider>
+      {/* El segundo factor va antes del tenant: en AAL1 la base ya no entrega
+          la membresía (MFA, 2026-12-15). */}
+      <MfaGate>
+        <TenantProvider>
+          <CapabilitiesProvider>
+            <Outlet />
+          </CapabilitiesProvider>
+        </TenantProvider>
+      </MfaGate>
     </RequireSession>
   )
 }

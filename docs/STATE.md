@@ -3,7 +3,7 @@
 GUIDELINES_STATUS: VERIFIED (**por lectura directa** en la 2ª pasada de P00-SaaS: contrato v1.15,
 `PROTOCOLO.md`, `BANDEJA.md` y `EBIM-CREW-ROSTER.md`). La unidad montada es `G:`, no `H:`.
 Fuentes: ver `docs/EBIM_GUIDELINES_TRACE.md`.
-Última actualización: 2026-12-15 (MFA fases 1 y 2 aplicadas y desplegadas en QAS; historial de migraciones de QAS ordenado: 321/321; API de campos completos verificada y función `api` v24). Antes: 2026-11-24 (contrato de integración ERP v1, aplicado en QAS). Antes: 2026-11-23 (Complementos IA). Antes: 2026-11-22 (reposición predictiva y fichas en lote). Antes: 2026-11-22 (IA visible: chat, copiloto y sustitutos). Antes: 2026-11-20 (correo por MailHub y textos por tienda). Antes: 2026-11-19 (IA diferenciadora, 8 frentes). Antes: 2026-09-26 (Resumen v2 · vitrina B2B). Antes: 2026-08-30 (**P17-SaaS terminada — quality gate final y línea base releaseable**;
+Última actualización: 2026-12-15 (MFA fases 1 a 4: base, borde, front y piloto en QAS; guía en docs/operacion/MFA_TOTP.md; historial de migraciones de QAS ordenado: 321/321; API de campos completos verificada y función `api` v24). Antes: 2026-11-24 (contrato de integración ERP v1, aplicado en QAS). Antes: 2026-11-23 (Complementos IA). Antes: 2026-11-22 (reposición predictiva y fichas en lote). Antes: 2026-11-22 (IA visible: chat, copiloto y sustitutos). Antes: 2026-11-20 (correo por MailHub y textos por tienda). Antes: 2026-11-19 (IA diferenciadora, 8 frentes). Antes: 2026-09-26 (Resumen v2 · vitrina B2B). Antes: 2026-08-30 (**P17-SaaS terminada — quality gate final y línea base releaseable**;
 el recorrido SaaS P00–P17 queda cerrado)
 
 > **Dos numeraciones de fase.** Lo que sigue como «P00…P12» es el trabajo histórico de este repo. A
@@ -11,7 +11,7 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
-## MFA con app autenticadora (TOTP), fases 1 y 2 (2026-12-15) — APLICADAS Y DESPLEGADAS EN QAS
+## MFA con app autenticadora (TOTP), fases 1 a 4 (2026-12-15) — EN QAS, LISTO PARA ACTIVAR POR GRUPOS
 Estándar EBIM «Autenticación multifactor» (02-dic-2026). Migraciones `20261215100000_mfa_aal2.sql` (fase 1,
 la base exige AAL2) y `20261215110000_mfa_sessions_recovery.sql` (fase 2).
 **En QAS el 2026-12-15**: antes de aplicar, 0 factores MFA en `auth.mfa_factors` (nadie cambia de acceso).
@@ -41,8 +41,21 @@ token → 401. **Falta** probar con una sesión real (las cuentas E2E del `.env`
   mismo, al owner (lo hará el operador) ni a quien trabaja en otra organización.
   Tests: `mfa-recovery.test.ts` (14), `edge-mfa.test.ts` (11) y reglas nuevas en `edge-auth-verify.test.ts`
   (ninguna función con `service_role` sin `requireMfa`; `{ mfa: false }` solo en la lista justificada).
-- Siguen: fase 3 (front: reto, alta por QR, Mi perfil, recuperación de miembros, Configuración), fase 4 (piloto
-  QAS y activación por grupos).
+- **Fase 3 · front (2026-12-15, en dev).** `MfaGate` dentro de `ProtectedArea`, ANTES del `TenantProvider` (en AAL1
+  la base ya no entrega la membresía): pide el código si hay factor o el alta por QR + clave manual si el rol lo
+  exige; siempre con ayuda («pide a un administrador que la restablezca») y «Cerrar sesión». Menú de la cuenta →
+  «Verificación en dos pasos» (activar, cambiar de celular, desactivar; cambiar/quitar exige el código y, si el rol
+  está obligado, no se puede desactivar). Usuarios → «Restablecer verificación» (motivo + código propio →
+  `mfa_reset_member`). Configuración → pestaña «Seguridad»: roles obligados (`mfa_settings_set`). Textos ES/EN en el
+  diccionario núcleo (`mfa.*`, la puerta cuelga de una ruta que carga la vitrina). Token fijo `--qr-bg` (QR blanco
+  en los dos modos). Simulador de Supabase con `auth.mfa` y `my_mfa_status` calculado como en la base.
+  Tests: `src/features/auth/mfa/mfa.test.tsx` (21).
+- **Fase 4 · piloto y activación (2026-12-15).** Auth de QAS ya tiene TOTP habilitado (alta y verificación). Piloto
+  contra la base real de QAS en una transacción que siempre vuelve atrás (owner de MiQuímica, 702 productos): sin
+  factor AAL1 = 702; con factor AAL1 = 0 y `can_access` falso; con factor AAL2 = 702; rol obligado AAL1 = 0; rol
+  obligado AAL2 = 702. Tras el piloto: 0 factores y 0 políticas en QAS. Guía de operación, activación por grupos,
+  recuperación y retroalimentación en el formato del estándar: `docs/operacion/MFA_TOTP.md`.
+  **Falta**: probar con una sesión REAL en QAS (vincular la app y entrar) antes de obligar roles.
 - **Decisiones abiertas**: qué roles son «privilegiados» para la primera etapa (propuesta: owner/admin + Super
   Admin), quién recupera al OWNER (hoy nadie desde el tenant; propuesta: el operador), y SSO del hub (repetir el código en eCommerce o proponer el claim al
   buzón — breaking §2).

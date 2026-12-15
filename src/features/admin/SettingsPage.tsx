@@ -46,6 +46,8 @@ import { GhostButton, PrimaryButton } from '@/shared/ui/buttons'
 import GroupRoundedIcon from '@mui/icons-material/GroupRounded'
 import { useSessionContext } from '@/features/auth/session-context'
 import { MembersSection } from './settings/MembersSection'
+import { MfaPolicySection } from './settings/MfaPolicySection'
+import VerifiedUserRoundedIcon from '@mui/icons-material/VerifiedUserRounded'
 import { MailSettingsSection } from '@/features/notifications/MailSettingsSection'
 import { EmailTemplatesSection } from '@/features/notifications/EmailTemplatesSection'
 import { InvoicingSettingsSection } from '@/features/invoicing/InvoicingSettingsSection'
@@ -989,6 +991,20 @@ export function SettingsPage() {
                   </CardContent>
                 </Card>
               </ManagedSection>
+            ),
+          },
+          {
+            // MFA (2026-12-15): qué roles deben usar verificación en dos pasos.
+            id: 'seguridad',
+            label: t('mfa.policy.tab'),
+            content: (
+              <Card>
+                <CardContent>
+                  <SectionCard icon={<VerifiedUserRoundedIcon />} title={t('mfa.policy.title')} subtitle={t('mfa.policy.subtitle')} padded>
+                    <MfaPolicySection companyId={activeCompanyId} canManage={canManage} />
+                  </SectionCard>
+                </CardContent>
+              </Card>
             ),
           },
           {
