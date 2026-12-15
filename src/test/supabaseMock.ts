@@ -150,6 +150,7 @@ export interface FakeMfaFactor {
   factor_type: 'totp'
   status: 'verified' | 'unverified'
   friendly_name?: string
+  created_at?: string
 }
 export interface FakeMfa {
   factors: FakeMfaFactor[]
@@ -610,6 +611,9 @@ export function createFakeSupabase(initial: Partial<Omit<FakeState, 'mfa'>> & { 
     resetRequests: [],
     mfa: { factors: [], code: '123456', roleRequired: false, ...(initial.mfa ?? {}) },
   }
+  // MFA-10 / MFA-11: estado del equipo y bitácora de cambios del propio factor.
+  if (!state.rpc.mfa_team_status) state.rpc.mfa_team_status = () => []
+  if (!state.rpc.mfa_record_event) state.rpc.mfa_record_event = () => null
   // Estado MFA como lo calcula `public.my_mfa_status()`, salvo que el test lo pise.
   if (!state.rpc.my_mfa_status) {
     state.rpc.my_mfa_status = () => {
@@ -696,7 +700,10 @@ export function createFakeSupabase(initial: Partial<Omit<FakeState, 'mfa'>> & { 
           }),
         enroll: (params: { factorType: string; friendlyName?: string }) => {
           const id = `factor-${state.mfa.factors.length + 1}`
-          state.mfa.factors.push({ id, factor_type: 'totp', status: 'unverified', friendly_name: params.friendlyName })
+          state.mfa.factors.push({
+            id, factor_type: 'totp', status: 'unverified', friendly_name: params.friendlyName,
+            created_at: '2026-12-15T10:00:00Z',
+          })
           return Promise.resolve({
             data: {
               id,

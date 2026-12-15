@@ -22,6 +22,8 @@ export const mfaStatusSchema = z.object({
   has_factor: z.boolean(),
   role: z.string().nullable(),
   role_required: z.boolean(),
+  /** Plazo de gracia de su rol (MFA-04): hasta esta fecha entra sin el código. */
+  grace_until: z.string().nullable().optional(),
   required: z.boolean(),
   satisfied: z.boolean(),
 })
@@ -68,6 +70,7 @@ export interface TotpFactor {
   id: string
   status: 'verified' | 'unverified'
   friendlyName: string | null
+  createdAt?: string | null
 }
 
 export interface EnrollmentStart {
@@ -78,12 +81,36 @@ export interface EnrollmentStart {
   secret: string
 }
 
-/** El factor TOTP verificado del usuario, si tiene uno. */
-export async function getVerifiedTotp(): Promise<TotpFactor | null> {
+/** Todos los factores TOTP verificados del usuario (MFA-05: puede tener varios dispositivos). */
+export async function listVerifiedTotp(): Promise<TotpFactor[]> {
   const { data, error } = await getSupabaseClient().auth.mfa.listFactors()
   if (error) throw error
-  const factor = data?.totp?.find((f) => f.status === 'verified')
-  return factor ? { id: factor.id, status: 'verified', friendlyName: factor.friendly_name ?? null } : null
+  return (data?.totp ?? [])
+    .filter((f) => f.status === 'verified')
+    .map((f) => ({
+      id: f.id,
+      status: 'verified' as const,
+      friendlyName: f.friendly_name ?? null,
+      createdAt: (f as { created_at?: string }).created_at ?? null,
+    }))
+}
+
+/** El primer factor TOTP verificado del usuario, si tiene uno. */
+export async function getVerifiedTotp(): Promise<TotpFactor | null> {
+  return (await listVerifiedTotp())[0] ?? null
+}
+
+/**
+ * Bitácora y aviso por correo de un cambio del propio factor (MFA-11). La base
+ * comprueba el alta contra los factores reales. Si falla, el cambio ya está
+ * hecho en Supabase Auth: no se le corta el flujo a la persona por un aviso.
+ */
+export async function recordMfaEvent(event: 'factor_added' | 'factor_removed'): Promise<void> {
+  try {
+    await getSupabaseClient().rpc('mfa_record_event', { p_event: event })
+  } catch {
+    // El aviso es un extra; el factor ya cambió.
+  }
 }
 
 /**
@@ -134,6 +161,7 @@ export function mfaErrorKey(error: unknown): MessageKey {
   if (/MFA_RESET_OWNER/.test(message)) return 'mfa.error.resetOwner'
   if (/MFA_RESET_OTRA_ORGANIZACION/.test(message)) return 'mfa.error.resetOtherOrg'
   if (/MFA_RESET_OPERADOR/.test(message)) return 'mfa.error.resetOperator'
+  if (/MFA_GRACIA_INVALIDA/.test(message)) return 'mfa.error.grace'
   if (/MFA_NO_AUTORIZADO/.test(message)) return 'mfa.error.notAllowed'
   if (/SESION_REVOCADA/.test(message)) return 'mfa.error.sessionRevoked'
   if (/MOTIVO_REQUERIDO/.test(message)) return 'mfa.error.reason'
@@ -147,21 +175,44 @@ export function mfaErrorKey(error: unknown): MessageKey {
 export const MFA_POLICY_ROLES = ['owner', 'admin', 'catalog', 'orders', 'sales_rep', 'viewer'] as const
 export type MfaPolicyRole = (typeof MFA_POLICY_ROLES)[number]
 
-const policySchema = z.object({ required_roles: z.array(z.enum(MFA_POLICY_ROLES)) })
+const policySchema = z.object({
+  required_roles: z.array(z.enum(MFA_POLICY_ROLES)),
+  pending: z.record(z.string()).default({}),
+  grace_days: z.number().int().default(0),
+})
 
-/** Roles obligados en la sociedad activa. Sin fila = ninguno. */
+export interface MfaPolicy {
+  /** Roles que ya deben usar el código. */
+  required: MfaPolicyRole[]
+  /** Roles con plazo de gracia: rol → desde cuándo se exige (MFA-04). */
+  pending: Partial<Record<MfaPolicyRole, string>>
+  graceDays: number
+}
+
+/** Política de la sociedad activa. Sin fila = nadie obligado. */
 export function useMfaPolicy(companyId: string | null) {
-  return useQuery<MfaPolicyRole[]>({
+  return useQuery<MfaPolicy>({
     queryKey: ['mfa-policy', companyId],
     enabled: Boolean(companyId),
     queryFn: async () => {
       const { data, error } = await getSupabaseClient()
         .from('mfa_settings')
-        .select('required_roles')
+        .select('required_roles, pending, grace_days')
         .eq('company_id', companyId as string)
         .maybeSingle()
       if (error) throw error
-      return data ? policySchema.parse(data).required_roles : []
+      if (!data) return { required: [], pending: {}, graceDays: 0 }
+      const parsed = policySchema.parse(data)
+      const now = Date.now()
+      // Un plazo vencido ya es obligación: se muestra como tal.
+      const pending: Partial<Record<MfaPolicyRole, string>> = {}
+      const required = new Set<MfaPolicyRole>(parsed.required_roles)
+      for (const [role, until] of Object.entries(parsed.pending)) {
+        if (!(MFA_POLICY_ROLES as readonly string[]).includes(role)) continue
+        if (Date.parse(until) <= now) required.add(role as MfaPolicyRole)
+        else pending[role as MfaPolicyRole] = until
+      }
+      return { required: [...required], pending, graceDays: parsed.grace_days }
     },
   })
 }
@@ -170,13 +221,31 @@ export function useMfaPolicy(companyId: string | null) {
 export function useSetMfaPolicy() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (roles: MfaPolicyRole[]) => {
-      const { error } = await getSupabaseClient().rpc('mfa_settings_set', { p_required_roles: roles })
+    mutationFn: async (input: { roles: MfaPolicyRole[]; graceDays: number }) => {
+      const { error } = await getSupabaseClient().rpc('mfa_settings_set', {
+        p_required_roles: input.roles,
+        p_grace_days: input.graceDays,
+      })
       if (error) throw error
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['mfa-policy'] })
       void queryClient.invalidateQueries({ queryKey: MFA_STATUS_KEY })
+    },
+  })
+}
+
+const teamSchema = z.array(z.object({ user_id: z.string(), has_factor: z.boolean(), factors: z.number() }))
+
+/** Quién de la sociedad activa tiene app vinculada (MFA-10). Solo owner/admin. */
+export function useMfaTeamStatus(enabled: boolean) {
+  return useQuery<Map<string, boolean>>({
+    queryKey: ['mfa-team-status'],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await getSupabaseClient().rpc('mfa_team_status')
+      if (error) throw error
+      return new Map(teamSchema.parse(data ?? []).map((row) => [row.user_id, row.has_factor]))
     },
   })
 }

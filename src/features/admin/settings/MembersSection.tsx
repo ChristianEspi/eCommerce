@@ -43,6 +43,7 @@ import {
 } from './members'
 import { SelectField } from '@/shared/ui/SelectField'
 import { MemberMfaResetDialog } from './MemberMfaResetDialog'
+import { useMfaTeamStatus } from '@/features/auth/mfa/mfaApi'
 
 const ROL_LABEL: Record<string, MessageKey> = {
   owner: 'settings.members.role.owner',
@@ -103,6 +104,8 @@ export function MembersSection({
   const changeRole = useChangeMemberRole()
   const revoke = useRevokeMember()
   const [mfaReset, setMfaReset] = useState<{ userId: string; email: string } | null>(null)
+  // MFA-10: quién tiene la verificación en dos pasos. Solo lo pide quien administra.
+  const mfaTeam = useMfaTeamStatus(canManage)
   const restore = useRestoreMember()
 
   const [abierto, setAbierto] = useState(false)
@@ -209,6 +212,7 @@ export function MembersSection({
                 <TableCell>{t('settings.members.email')}</TableCell>
                 <TableCell>{t('settings.members.role')}</TableCell>
                 <TableCell>{t('common.status')}</TableCell>
+                {canManage && <TableCell>{t('mfa.team.column')}</TableCell>}
                 <TableCell align="right">{t('common.actions')}</TableCell>
               </TableRow>
             </TableHead>
@@ -253,6 +257,18 @@ export function MembersSection({
                         variant={fila.status === 'active' ? 'filled' : 'outlined'}
                       />
                     </TableCell>
+                    {canManage && (
+                      <TableCell>
+                        {mfaTeam.data?.has(fila.user_id) && (
+                          <Chip
+                            size="small"
+                            variant="outlined"
+                            color={mfaTeam.data.get(fila.user_id) ? 'success' : 'default'}
+                            label={mfaTeam.data.get(fila.user_id) ? t('mfa.team.on') : t('mfa.team.off')}
+                          />
+                        )}
+                      </TableCell>
+                    )}
                     <TableCell align="right">
                       {editable && fila.status === 'active' && (
                         <Button size="small" onClick={() => setMfaReset({ userId: fila.user_id, email: fila.email })}>

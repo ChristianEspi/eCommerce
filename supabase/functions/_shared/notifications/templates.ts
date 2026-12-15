@@ -246,6 +246,39 @@ const COPY: Record<string, Record<Locale, CopyBuilder>> = {
       note: 'If you did not ask for this, tell whoever runs the store right away.',
     }),
   },
+  // 2026-12-15 · MFA-11: la persona vinculó o quitó su app autenticadora.
+  'member.mfa_enabled': {
+    es: () => ({
+      subject: 'Activaste la verificación en dos pasos',
+      title: 'Tu cuenta tiene una app autenticadora nueva',
+      body: 'Se vinculó una app autenticadora a tu cuenta. Desde ahora te pediremos su código al entrar al backoffice.',
+      action: 'Entrar',
+      note: 'Si no fuiste tú, avisa de inmediato a quien administra la tienda.',
+    }),
+    en: () => ({
+      subject: 'You turned on two-step verification',
+      title: 'Your account has a new authenticator app',
+      body: 'An authenticator app was linked to your account. From now on we will ask for its code when you sign in to the back office.',
+      action: 'Sign in',
+      note: 'If this was not you, tell whoever runs the store right away.',
+    }),
+  },
+  'member.mfa_disabled': {
+    es: () => ({
+      subject: 'Se quitó una app autenticadora de tu cuenta',
+      title: 'Cambió tu verificación en dos pasos',
+      body: 'Se quitó una app autenticadora de tu cuenta.',
+      action: 'Entrar',
+      note: 'Si no fuiste tú, avisa de inmediato a quien administra la tienda.',
+    }),
+    en: () => ({
+      subject: 'An authenticator app was removed from your account',
+      title: 'Your two-step verification changed',
+      body: 'An authenticator app was removed from your account.',
+      action: 'Sign in',
+      note: 'If this was not you, tell whoever runs the store right away.',
+    }),
+  },
   'business_account.invited': {
     es: (p, _l, e) => ({
       subject: `Te vincularon a ${text(p, 'account_name')}`,
