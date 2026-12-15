@@ -186,3 +186,37 @@ describe('re-verificación periódica (DOM-09)', () => {
     expect(await expectFailure(() => anon(`select * from public.custom_domains_to_recheck()`))).toMatch(/permission denied/)
   })
 })
+
+describe('subdominios de prueba de la plataforma (solo QAS/DEV, 20261215200000)', () => {
+  const setDomain = (domain: string) => q(`update public.stores set domain = $2 where id = $1`, [storeA, domain])
+  const configurar = (value: unknown) =>
+    q(
+      `insert into ebim.platform_config (key, value) values ('test_domain_suffixes', $1::jsonb)
+       on conflict (key) do update set value = excluded.value`,
+      [JSON.stringify(value)],
+    )
+
+  it('sin configuración (producción) ebim.pe sigue bloqueado', async () => {
+    await q(`delete from ebim.platform_config`)
+    expect(await expectFailure(() => setDomain('tienda1-test.ebim.pe'))).toMatch(/TIENDA_DOMINIO_RESERVADO/)
+  })
+
+  it('con test_domain_suffixes = ["ebim.pe"] se permiten sus subdominios, no el dominio mismo', async () => {
+    await configurar(['ebim.pe'])
+    await setDomain('tienda1-test.ebim.pe')
+    expect((await q(`select domain from public.stores where id = $1`, [storeA]))[0]?.domain).toBe('tienda1-test.ebim.pe')
+    expect(await expectFailure(() => setDomain('ebim.pe'))).toMatch(/TIENDA_DOMINIO_RESERVADO/)
+    await q(`delete from ebim.platform_config`)
+  })
+
+  it('el hosting sigue bloqueado aunque alguien lo configure', async () => {
+    await configurar(['amplifyapp.com', 'supabase.co'])
+    expect(await expectFailure(() => setDomain('x.amplifyapp.com'))).toMatch(/TIENDA_DOMINIO_RESERVADO/)
+    expect(await expectFailure(() => setDomain('y.supabase.co'))).toMatch(/TIENDA_DOMINIO_RESERVADO/)
+    await q(`delete from ebim.platform_config`)
+  })
+
+  it('la configuración no la toca nadie más que el servidor', async () => {
+    expect(await expectFailure(() => anon(`select * from ebim.platform_config`))).toMatch(/permission denied/)
+  })
+})

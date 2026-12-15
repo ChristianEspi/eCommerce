@@ -63,7 +63,12 @@ El script usa `SUPABASE_ACCESS_TOKEN` y `VITE_SUPABASE_URL` del `.env` del ambie
   (`store_domain_take_check_slot`, un intento cada 10 s por tienda).
 - Un dominio verificado no se degrada si después se borra el TXT.
 - **Lista negra:** nadie declara un dominio de la plataforma (`ebim.pe`, `amplifyapp.com`, `supabase.co`,
-  `supabase.in`, `cloudfront.net`, `localhost`) → `DOMINIO_RESERVADO`.
+  `supabase.in`, `cloudfront.net`, `localhost`) → `TIENDA_DOMINIO_RESERVADO`.
+  - **Excepción para pruebas, solo QAS/DEV.** Si `ebim.platform_config` tiene
+    `test_domain_suffixes = ["ebim.pe"]`, se permiten SUBDOMINIOS de prueba (`tienda1-test.ebim.pe`), nunca
+    `ebim.pe` mismo. Los dominios del hosting siguen bloqueados aunque se configuren.
+  - **QAS** la tiene cargada desde el 2026-12-15. **En producción NO se carga**: la tabla nace vacía y vacía
+    significa todo bloqueado. Para quitarla: `delete from ebim.platform_config where key = 'test_domain_suffixes'`.
 - **Reservas:**
   - un dominio que otro comercio ya verificó → `DOMINIO_EN_USO`;
   - uno pendiente de otro con menos de 7 días → `DOMINIO_EN_VERIFICACION`, con la fecha en que se libera;

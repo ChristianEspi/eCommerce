@@ -72,9 +72,13 @@ describe('enlaces de correo al dominio de la tienda (DOM-08)', () => {
 
   it('sin dominio, o con uno inválido o de la plataforma, se queda en la URL de la plataforma', () => {
     expect(storeBase(pedido, BASE)).toBe(BASE)
-    for (const store_domain of ['tienda.ebim.pe', 'x.amplifyapp.com', 'javascript:alert(1)', 'evil.com/x', 'a b.pe']) {
+    for (const store_domain of ['x.amplifyapp.com', 'y.cloudfront.net', 'javascript:alert(1)', 'evil.com/x', 'a b.pe']) {
       expect(storeBase({ ...pedido, store_domain }, BASE)).toBe(BASE)
     }
+  })
+
+  it('un subdominio de prueba de la plataforma que la base aprobó (solo QAS/DEV) sí se usa', () => {
+    expect(storeBase({ ...pedido, store_domain: 'tienda1-test.ebim.pe' }, BASE)).toBe('https://tienda1-test.ebim.pe')
   })
 })
 
