@@ -3,7 +3,7 @@
 GUIDELINES_STATUS: VERIFIED (**por lectura directa** en la 2ª pasada de P00-SaaS: contrato v1.15,
 `PROTOCOLO.md`, `BANDEJA.md` y `EBIM-CREW-ROSTER.md`). La unidad montada es `G:`, no `H:`.
 Fuentes: ver `docs/EBIM_GUIDELINES_TRACE.md`.
-Última actualización: 2026-11-24 (contrato de integración ERP v1, aplicado en QAS). Antes: 2026-11-23 (Complementos IA). Antes: 2026-11-22 (reposición predictiva y fichas en lote). Antes: 2026-11-22 (IA visible: chat, copiloto y sustitutos). Antes: 2026-11-20 (correo por MailHub y textos por tienda). Antes: 2026-11-19 (IA diferenciadora, 8 frentes). Antes: 2026-09-26 (Resumen v2 · vitrina B2B). Antes: 2026-08-30 (**P17-SaaS terminada — quality gate final y línea base releaseable**;
+Última actualización: 2026-12-15 (API de campos completos verificada en QAS y función `api` v24). Antes: 2026-11-24 (contrato de integración ERP v1, aplicado en QAS). Antes: 2026-11-23 (Complementos IA). Antes: 2026-11-22 (reposición predictiva y fichas en lote). Antes: 2026-11-22 (IA visible: chat, copiloto y sustitutos). Antes: 2026-11-20 (correo por MailHub y textos por tienda). Antes: 2026-11-19 (IA diferenciadora, 8 frentes). Antes: 2026-09-26 (Resumen v2 · vitrina B2B). Antes: 2026-08-30 (**P17-SaaS terminada — quality gate final y línea base releaseable**;
 el recorrido SaaS P00–P17 queda cerrado)
 
 > **Dos numeraciones de fase.** Lo que sigue como «P00…P12» es el trabajo histórico de este repo. A
@@ -153,7 +153,10 @@ funciones salvo `ebim.webhook_fanout` (cuerpo literal de 20261124190000 + `schem
 «Que la integración tenga todos los campos completos, tanto lo que envía como lo que recibe». Aditivo (contrato v1 §10).
 
 - Migraciones `20261124190000_api_full_fields_read.sql`, `…191000_api_full_fields_write.sql`,
-  `…192000_api_full_fields_catalog.sql`. **Pendiente de aplicar en QAS** y de desplegar la función `api`.
+  `…192000_api_full_fields_catalog.sql`. **Aplicadas en QAS** (verificado 2026-12-15 contra la base: 17/18
+  funciones idénticas; `ebim.webhook_fanout` es la de `20261126100000`, también idéntica; permisos solo
+  `service_role`; sin registrar en `schema_migrations`). Función `api` **v24 desplegada el 2026-12-15**
+  (redespliegue para recoger `_runtime/clients.ts` y `_shared/cors.ts` del 2026-12-10; sin clave → 401).
 - Lectura: `ebim.api_order_json` / `api_product_json` / `api_customer_json` completos; stock por almacén;
   `GET /v1/products/{sku}`, `GET /v1/customers/{code}`; `data.order` en todo webhook de pedido.
 - Escritura: alta de pedido con cuenta de empresa, facturación, OC, entrega y referencias; clientes con direcciones,
