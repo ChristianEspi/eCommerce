@@ -113,7 +113,10 @@ const handler = serveJson(
       }
     }
 
-    const { context } = await requireVerifiedTenantContext(request)
+    // Sin MFA a propósito: solo re-sincroniza desde el hub (fuente de verdad) los
+    // entitlements de la organización del token y no devuelve datos del tenant.
+    // El front lo llama al entrar, antes del reto del código.
+    const { context } = await requireVerifiedTenantContext(request, { mfa: false })
     // Una cuenta @ebim.pe no opera datos de negocio de un tenant (contrato §13),
     // y refrescar entitlements de un cliente lo es.
     assertNotSuiteOperator(context.email)

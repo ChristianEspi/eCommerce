@@ -62,7 +62,35 @@ describe('D-20 · el token se verifica antes de leer el tenant', () => {
   it.each(ENTRADAS.map(rel))('%s: si arma contexto de tenant, lo arma verificado', (archivo) => {
     const src = leer(join(FUNCTIONS, archivo))
     if (!/\btenantContext\s*\(|requireVerifiedTenantContext/.test(src)) return
-    expect(src).toMatch(/await (requireVerifiedTenantContext|verifyHubToken)\(request\)/)
+    expect(src).toMatch(/await (requireVerifiedTenantContext|verifyHubToken)\(request(, \{[^}]*\})?\)/)
+  })
+})
+
+/**
+ * Funciones que arman contexto de tenant SIN exigir MFA, con su motivo. Añadir
+ * una aquí es una decisión de seguridad: va en un PR con la justificación.
+ */
+const SIN_MFA: Record<string, string> = {
+  'platform-context/index.ts':
+    'solo re-sincroniza entitlements desde el hub y no devuelve datos del tenant; el front la llama antes del reto',
+}
+
+describe('MFA en el borde (estándar EBIM, 2026-12-15)', () => {
+  it('requireVerifiedTenantContext exige MFA salvo { mfa: false }', () => {
+    const src = leer(join(FUNCTIONS, '_runtime', 'verify.ts'))
+    expect(src).toMatch(/if \(options\.mfa !== false\) await requireMfa\(request\)/)
+    expect(src).toMatch(/rpc\('my_mfa_status'\)/)
+  })
+
+  it('{ mfa: false } solo en las funciones listadas y justificadas', () => {
+    const usan = ENTRADAS.filter((ruta) => /mfa:\s*false/.test(leer(ruta))).map(rel)
+    expect(usan.sort()).toEqual(Object.keys(SIN_MFA).sort())
+  })
+
+  it.each(ENTRADAS.map(rel))('%s: si verifica el token a mano y usa service_role, exige MFA', (archivo) => {
+    const src = leer(join(FUNCTIONS, archivo))
+    if (!/await verifyHubToken\(request\)/.test(src) || !/\bserviceClient\(/.test(src)) return
+    expect(src).toMatch(/await requireMfa\(request\)/)
   })
 })
 

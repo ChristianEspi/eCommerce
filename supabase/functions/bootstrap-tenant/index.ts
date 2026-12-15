@@ -25,7 +25,7 @@ import { fromDatabaseError } from '../_shared/errors.ts'
 import { parseAllowedOrigins } from '../_shared/cors.ts'
 import { serveJson } from '../_shared/http.ts'
 import { serviceClient } from '../_runtime/clients.ts'
-import { verifyHubToken } from '../_runtime/verify.ts'
+import { requireMfa, verifyHubToken } from '../_runtime/verify.ts'
 
 const handler = serveJson(
   {
@@ -39,6 +39,9 @@ const handler = serveJson(
       payload = buildProvisioningPayload(body)
     } else {
       payload = buildSelfServicePayload(body, await verifyHubToken(request))
+      // Alta de su propio espacio con service_role: quien ya tiene un factor
+      // verificado debe venir en AAL2 (aún no hay sociedad que lo obligue por rol).
+      await requireMfa(request)
     }
 
     const { data, error } = await serviceClient(trace).rpc('bootstrap_tenant', payload)

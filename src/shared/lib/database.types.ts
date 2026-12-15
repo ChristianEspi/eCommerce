@@ -7323,6 +7323,38 @@ export type Database = {
                     }
                 ];
             };
+            mfa_settings: {
+                Row: {
+                    company_id: string;
+                    created_at: string;
+                    id: string;
+                    organization_id: string;
+                    required_roles: (Database["public"]["Enums"]["app_role"])[];
+                    updated_at: string;
+                    updated_by: string | null;
+                };
+                ComputedFields: never;
+                Insert: {
+                    company_id: string;
+                    created_at?: string;
+                    id?: string;
+                    organization_id: string;
+                    required_roles?: (Database["public"]["Enums"]["app_role"])[];
+                    updated_at?: string;
+                    updated_by?: string | null;
+                };
+                Update: {
+                    company_id?: string;
+                    created_at?: string;
+                    id?: string;
+                    organization_id?: string;
+                    required_roles?: (Database["public"]["Enums"]["app_role"])[];
+                    updated_at?: string;
+                    updated_by?: string | null;
+                };
+                Relationships: [
+                ];
+            };
             notification_emails: {
                 Row: {
                     attempts: number;
@@ -19055,6 +19087,19 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            mfa_reset_member: {
+                Args: {
+                    p_reason: string;
+                    p_user_id: string;
+                };
+                Returns: Json;
+            };
+            mfa_settings_set: {
+                Args: {
+                    p_required_roles: (Database["public"]["Enums"]["app_role"])[];
+                };
+                Returns: Json;
+            };
             moderate_product_review: {
                 Args: {
                     p_decision: string;
@@ -19147,6 +19192,10 @@ export type Database = {
                 Args: {
                     p_store_slug: string;
                 };
+                Returns: Json;
+            };
+            my_mfa_status: {
+                Args: Record<PropertyKey, never>;
                 Returns: Json;
             };
             my_order_invoice: {

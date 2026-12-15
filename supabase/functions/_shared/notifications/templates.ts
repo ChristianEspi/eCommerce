@@ -227,6 +227,25 @@ const COPY: Record<string, Record<Locale, CopyBuilder>> = {
       note: 'If you think this is a mistake, tell whoever runs the store.',
     }),
   },
+  // 2026-12-15 · MFA: recuperación por pérdida del dispositivo (`mfa_reset_member`).
+  // Le dice a la persona qué pasó y qué hacer; si no lo pidió, que avise: es la
+  // señal de que alguien suplantó su identidad ante el administrador.
+  'member.mfa_reset': {
+    es: () => ({
+      subject: 'Se restableció tu verificación en dos pasos',
+      title: 'Se quitó tu app autenticadora',
+      body: 'Un administrador quitó el código de tu app autenticadora y cerró todas tus sesiones. Entra con tu contraseña y vuelve a vincular la app.',
+      action: 'Entrar',
+      note: 'Si no pediste este cambio, avisa de inmediato a quien administra la tienda.',
+    }),
+    en: () => ({
+      subject: 'Your two-step verification was reset',
+      title: 'Your authenticator app was removed',
+      body: 'An administrator removed your authenticator app and signed you out everywhere. Sign in with your password and link the app again.',
+      action: 'Sign in',
+      note: 'If you did not ask for this, tell whoever runs the store right away.',
+    }),
+  },
   'business_account.invited': {
     es: (p, _l, e) => ({
       subject: `Te vincularon a ${text(p, 'account_name')}`,
