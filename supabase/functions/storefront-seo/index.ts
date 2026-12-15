@@ -74,14 +74,14 @@ Deno.serve(async (request: Request) => {
   // `x-forwarded-host` es lo que ve el visitante cuando hay un dominio del
   // tenant por delante; la URL de la función es el fallback. Los dos pasan por
   // el mismo validador.
-  const forwarded = request.headers.get('x-forwarded-host')
-  const proto = request.headers.get('x-forwarded-proto') ?? 'https'
-  const origin =
-    normalizeOrigin(forwarded ? `${proto}://${forwarded}` : null) ??
-    normalizeOrigin(request.headers.get('origin')) ??
-    normalizeOrigin(url.origin)
+  //
+  // 2026-12-15 (DOM-08): `x-forwarded-host` ya no se usa. Lo manda quien quiera,
+  // y con `s-maxage` de 6 h se podía dejar cacheado un sitemap con un dominio
+  // ajeno. El dominio del comercio sale ahora de la BASE (`store_public_origin`,
+  // solo verificado y conectado), más abajo.
+  const fallbackOrigin = normalizeOrigin(request.headers.get('origin')) ?? normalizeOrigin(url.origin)
 
-  if (!origin) return textResponse('Bad Request', 'text/plain; charset=utf-8', 400, cors)
+  if (!fallbackOrigin) return textResponse('Bad Request', 'text/plain; charset=utf-8', 400, cors)
 
   const match = url.pathname.match(/\/s\/([^/]+)\/(sitemap\.xml|robots\.txt)$/)
   if (!match) return textResponse('Not Found', 'text/plain; charset=utf-8', 404, cors)
@@ -101,6 +101,10 @@ Deno.serve(async (request: Request) => {
     .maybeSingle()
 
   if (error || !store) return textResponse('Not Found', 'text/plain; charset=utf-8', 404, cors)
+
+  // El dominio propio de la tienda, si ya sirve su vitrina; si no, el de siempre.
+  const { data: canonical } = await supabase.rpc('store_public_origin', { p_store_slug: store.slug })
+  const origin = normalizeOrigin(typeof canonical === 'string' ? canonical : null) ?? fallbackOrigin
 
   if (what === 'robots.txt') {
     return textResponse(

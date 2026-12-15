@@ -48,33 +48,49 @@ Muestra todos los dominios. Primero aparecen los verificados que faltan conectar
 
 El script usa `SUPABASE_ACCESS_TOKEN` y `VITE_SUPABASE_URL` del `.env` del ambiente que corresponda.
 
-## Pendientes de la revisión de seguridad (2026-12-15)
+## Pendiente
 
-- **Login y recuperación desde el dominio propio (DOM-07).** Hace falta un handoff seguro: el redirect de
-  Auth siempre al dominio de la plataforma y de ahí al del comercio, nunca el dominio del comercio en la
-  lista de Auth.
-- **Reserva de un dominio ajeno (baja).** `stores.domain` es único y se escribe sin prueba de propiedad,
-  así que un tenant puede dejar «pendiente» el dominio de otro y bloquearlo. Propuesta: unicidad solo entre
-  dominios verificados, o caducar las reservas sin verificar.
-- **Límite de frecuencia atómico (baja).** `domain-verify` ya limita también los dominios verificados,
-  pero solo durante los 10 s posteriores a la última comprobación guardada, y la lectura no es atómica.
-  Propuesta: un `update … where checked_at < now() - interval` que devuelva la fila, o el limitador público
-  existente.
+- **Login y recuperación desde el dominio propio (DOM-07).** Falta un handoff seguro: el redirect de Auth
+  siempre al dominio de la plataforma y de ahí al del comercio. Nunca el dominio del comercio en la lista de
+  Auth. Diseño propuesto en el ADR 026.
+- **Alta automática en Amplify (DOM-05).** Depende de un usuario IAM de mínimo privilegio (DOM-02).
 
 ## Reglas que hace cumplir la base
 
 - Solo el servidor pasa un dominio a `verified`: `store_domain_record_check` no tiene EXECUTE para
   `anon` ni `authenticated`.
-- La comprobación se descarta si el dominio o el token cambiaron mientras se hacía.
+- La comprobación se descarta si el dominio o el token cambiaron mientras se hacía, y pide turno atómico
+  (`store_domain_take_check_slot`, un intento cada 10 s por tienda).
 - Un dominio verificado no se degrada si después se borra el TXT.
+- **Lista negra:** nadie declara un dominio de la plataforma (`ebim.pe`, `amplifyapp.com`, `supabase.co`,
+  `supabase.in`, `cloudfront.net`, `localhost`) → `DOMINIO_RESERVADO`.
+- **Reservas:**
+  - un dominio que otro comercio ya verificó → `DOMINIO_EN_USO`;
+  - uno pendiente de otro con menos de 7 días → `DOMINIO_EN_VERIFICACION`, con la fecha en que se libera;
+  - uno pendiente con más de 7 días se libera para quien lo pide (`store.domain_released` y
+    `store.domain_claimed_released` en la bitácora de ambos).
 - Cambiar el dominio en Tiendas, o retirar el módulo, reinicia la verificación, los registros y la conexión.
 - No se puede conectar un dominio sin verificar.
-- Todo queda en la bitácora: `store.domain_verified`, `store.domain_records_set`, `store.domain_connected`.
+- **Verificado y conectado:** abre la vitrina, vale para CORS de las funciones de la vitrina, aparece en el
+  sitemap y en los enlaces de los correos de la tienda.
+- **Re-verificación diaria** (`domain-reverify`, 08:00 UTC): comprueba los registros de conexión.
+  - Perdidos → aviso `store.domain_lost`.
+  - 7 días perdidos → `failed` y aviso `store.domain_disabled`.
+  - Vuelven → aviso `store.domain_restored`.
+- Todo queda en la bitácora: `store.domain_verified`, `store.domain_records_set`, `store.domain_connected` y los
+  de arriba.
 
 ## Despliegue
 
-1. Migración `20261215150000_custom_domain_verification`.
-2. Función `domain-verify` (`verify_jwt = true`, exige MFA si la sociedad lo pide).
-3. La aplicación.
+1. Migraciones `20261215150000_custom_domain_verification` y `20261215180000_custom_domain_hardening`.
+2. Funciones:
+   - `domain-verify` (`verify_jwt = true`, exige MFA si la sociedad lo pide);
+   - `domain-reverify` (`verify_jwt = false`, clave de trabajador);
+   - las de la vitrina, por la CORS: `checkout`, `create-order`, `invoice-pdf`, `order-intake`,
+     `shopping-assistant` y `shopping-chat`;
+   - `storefront-seo` y `notifications-dispatch`.
+3. En Vault, `domain_reverify_url` = `https://<proyecto>.supabase.co/functions/v1/domain-reverify`. La clave
+   `integration_worker_key` ya existe.
+4. La aplicación.
 
-Los enlaces de los correos siguen usando la dirección general de la plataforma.
+Guía para el comercio: [DOMINIO_PROPIO_COMERCIO.md](DOMINIO_PROPIO_COMERCIO.md).

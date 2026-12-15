@@ -60,6 +60,7 @@ import {
   type HitCatalogo,
   type ResultadoBusqueda,
 } from '../_shared/aiIntake.ts'
+import { isStoreDomainOrigin } from '../_runtime/storeOrigins.ts'
 
 const FEATURE = 'assistant'
 const ALLOWED_FIELDS = ['store_slug', 'locale', 'messages'] as const
@@ -117,6 +118,8 @@ function hit(it: Record<string, unknown>): HitCatalogo {
 const handler = serveJson(
   {
     allowedOrigins: parseAllowedOrigins(Deno.env.get('EBIM_STOREFRONT_ORIGINS')),
+    // DOM-06: también el dominio propio verificado y conectado de una tienda.
+    isAllowedOrigin: isStoreDomainOrigin,
     service: 'shopping-chat',
   },
   async ({ request, body, trace, logger }) => {

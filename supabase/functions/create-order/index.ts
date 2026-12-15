@@ -28,6 +28,7 @@ import {
   requireText,
 } from '../_shared/validation.ts'
 import { serviceClient } from '../_runtime/clients.ts'
+import { isStoreDomainOrigin } from '../_runtime/storeOrigins.ts'
 
 const ALLOWED_FIELDS = [
   'store_slug',
@@ -43,6 +44,8 @@ const handler = serveJson(
   // Storefront público: cualquier origen. No viaja `Authorization`.
   {
     allowedOrigins: parseAllowedOrigins(Deno.env.get('EBIM_STOREFRONT_ORIGINS')),
+    // DOM-06: también el dominio propio verificado y conectado de una tienda.
+    isAllowedOrigin: isStoreDomainOrigin,
     service: 'create-order',
   },
   async ({ body, trace }) => {

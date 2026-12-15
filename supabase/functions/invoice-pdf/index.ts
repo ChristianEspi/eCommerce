@@ -24,6 +24,7 @@ import { AppError, badRequest, fromDatabaseError } from '../_shared/errors.ts'
 import { serveJson } from '../_shared/http.ts'
 import { rejectUnknownFields, requireUuid } from '../_shared/validation.ts'
 import { userClient } from '../_runtime/clients.ts'
+import { isStoreDomainOrigin } from '../_runtime/storeOrigins.ts'
 
 const MAX_BYTES = 5_000_000
 const PDF_URL = /^https:\/\/((www\.)?nubefact\.com|[a-z0-9-]+\.pse\.pe)\/[A-Za-z0-9/_.-]+\.pdf$/
@@ -43,6 +44,8 @@ const handler = serveJson(
       ...parseAllowedOrigins(Deno.env.get('EBIM_ADMIN_ORIGINS')),
       ...parseAllowedOrigins(Deno.env.get('EBIM_STOREFRONT_ORIGINS')),
     ],
+    // DOM-06: el comprobante también se abre desde el dominio propio de la tienda.
+    isAllowedOrigin: isStoreDomainOrigin,
     service: 'invoice-pdf',
   },
   async ({ request, body, trace }) => {

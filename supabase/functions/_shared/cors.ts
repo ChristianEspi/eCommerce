@@ -29,6 +29,43 @@ export type CorsOptions = {
   /** Orígenes permitidos. Vacío o ausente = ningún navegador. `PUBLIC_ORIGINS` = público. */
   allowedOrigins?: readonly string[]
   methods?: string[]
+  /**
+   * DOM-06 (2026-12-15): comprobación ADICIONAL para un origen que no está en la
+   * lista fija. Las funciones de la vitrina la usan para aceptar el dominio
+   * propio de una tienda (verificado y conectado), que la lista fija no puede
+   * conocer. Un origen que no pasa ninguna de las dos sigue sin Allow-Origin.
+   */
+  isAllowedOrigin?: (origin: string) => Promise<boolean>
+}
+
+/**
+ * Envuelve una comprobación de origen con una caché en memoria por instancia:
+ * el preflight y la petición de un mismo visitante no consultan dos veces.
+ * Un sí dura más que un no, para que un dominio recién conectado no espere
+ * demasiado y uno recién desactivado deje de valer pronto.
+ */
+export function cachedOriginCheck(
+  check: (origin: string) => Promise<boolean>,
+  options: { okMs?: number; denyMs?: number; now?: () => number; max?: number } = {},
+): (origin: string) => Promise<boolean> {
+  const okMs = options.okMs ?? 5 * 60_000
+  const denyMs = options.denyMs ?? 60_000
+  const now = options.now ?? Date.now
+  const max = options.max ?? 500
+  const cache = new Map<string, { ok: boolean; until: number }>()
+  return async (origin: string) => {
+    const hit = cache.get(origin)
+    if (hit && hit.until > now()) return hit.ok
+    let ok = false
+    try {
+      ok = await check(origin)
+    } catch {
+      ok = false
+    }
+    if (cache.size >= max) cache.clear()
+    cache.set(origin, { ok, until: now() + (ok ? okMs : denyMs) })
+    return ok
+  }
 }
 
 export function resolveAllowedOrigin(
