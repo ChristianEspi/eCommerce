@@ -14580,6 +14580,10 @@ export type Database = {
                     contact_address: string | null;
                     contact_phone: string | null;
                     created_at: string;
+                    custom_domain_check_result: string | null;
+                    custom_domain_checked_at: string | null;
+                    custom_domain_connected_at: string | null;
+                    custom_domain_dns_records: NonNullable<Json>;
                     custom_domain_status: string;
                     custom_domain_token: string | null;
                     custom_domain_verified_at: string | null;
@@ -14639,6 +14643,10 @@ export type Database = {
                     contact_address?: string | null;
                     contact_phone?: string | null;
                     created_at?: string;
+                    custom_domain_check_result?: string | null;
+                    custom_domain_checked_at?: string | null;
+                    custom_domain_connected_at?: string | null;
+                    custom_domain_dns_records?: NonNullable<Json>;
                     custom_domain_status?: string;
                     custom_domain_token?: string | null;
                     custom_domain_verified_at?: string | null;
@@ -14697,6 +14705,10 @@ export type Database = {
                     contact_address?: string | null;
                     contact_phone?: string | null;
                     created_at?: string;
+                    custom_domain_check_result?: string | null;
+                    custom_domain_checked_at?: string | null;
+                    custom_domain_connected_at?: string | null;
+                    custom_domain_dns_records?: NonNullable<Json>;
                     custom_domain_status?: string;
                     custom_domain_token?: string | null;
                     custom_domain_verified_at?: string | null;
@@ -20150,6 +20162,22 @@ export type Database = {
             store_domain_claim: {
                 Args: {
                     p_store_id: string;
+                };
+                Returns: Json;
+            };
+            store_domain_overview: {
+                Args: {
+                    p_store_id: string;
+                };
+                Returns: Json;
+            };
+            store_domain_record_check: {
+                Args: {
+                    p_domain: string;
+                    p_requested_by?: string;
+                    p_result: string;
+                    p_store_id: string;
+                    p_token: string;
                 };
                 Returns: Json;
             };

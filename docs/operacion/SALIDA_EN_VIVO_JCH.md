@@ -31,11 +31,14 @@ Aplicar en orden, comparando antes las funciones compartidas con las del ambient
 
 ## 4. Dominio propio
 
-1. En Amplify, agregar el dominio y crear en el DNS los registros que indique.
-2. Escribir el dominio en **Tiendas**.
-3. Comprobar que el dominio es de JCH. Solo entonces, desde el servidor, poner `custom_domain_status = 'verified'`
-   y `custom_domain_verified_at = now()` en `store_settings`. El comercio no puede hacerlo.
-4. Agregar el dominio a las URL permitidas de Supabase Auth.
+Desde el 2026-12-15 ya no se verifica a mano por SQL. Seguir [DOMINIO_PROPIO.md](DOMINIO_PROPIO.md):
+
+1. JCH escribe el dominio en **Tiendas**, publica el TXT y lo verifica en **Configuración › Dominio**.
+2. El operador agrega el dominio en Amplify y carga sus registros con `scripts/dominio-propio.mjs registros`.
+3. JCH publica esos registros. Cuando Amplify da el dominio por disponible, el operador corre
+   `scripts/dominio-propio.mjs conectar`, que también agrega el dominio a las URL permitidas de Auth.
+
+Hace falta la migración `20261215150000_custom_domain_verification` y la función `domain-verify`.
 
 Los enlaces de los correos siguen usando la dirección general de la plataforma.
 

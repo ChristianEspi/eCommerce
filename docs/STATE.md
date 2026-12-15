@@ -11,6 +11,20 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
+## Dominio propio: guía, verificación DNS y conexión (2026-12-15) — EN LA RAMA QAS, SIN APLICAR EN LA BASE DE QAS
+Pestaña **Configuración › Dominio** (con `content.white_label`): guía en tres pasos con el estado real. El comercio
+genera el TXT (`store_domain_claim`, ya existía) y pulsa «Verificar ahora». La Edge Function **`domain-verify`**
+autoriza con el token de quien llama (`store_domain_overview`: owner/admin, sociedad activa) y consulta el DNS
+público por DNS sobre HTTPS (Cloudflare y Google). Después registra el resultado con
+`store_domain_record_check`, que solo puede ejecutar `service_role` y es el único camino a `verified`.
+La conexión del sitio es un paso aparte y la hace el operador: Amplify asigna registros distintos a cada
+dominio. Se gestiona con `scripts/dominio-propio.mjs` (listar, cargar registros, conectar y agregar la URL a Auth).
+Runbook: `docs/operacion/DOMINIO_PROPIO.md`. Migración `20261215150000_custom_domain_verification.sql`.
+Tests: `custom-domain-verification.test.ts` (18, incluye aislamiento), `domain-dns-verify.test.ts` (9),
+`domain-section.test.tsx` (10) y `scripts/dominio-propio.test.mjs` (4). Tipos regenerados desde un Postgres
+local con todas las migraciones (`db:types --check` al día).
+**Falta**: aplicar la migración en QAS, desplegar `domain-verify` y la aplicación.
+
 ## MFA con app autenticadora (TOTP), fases 1 a 4 (2026-12-15) — EN QAS, LISTO PARA ACTIVAR POR GRUPOS
 Estándar EBIM «Autenticación multifactor» (02-dic-2026). Migraciones `20261215100000_mfa_aal2.sql` (fase 1,
 la base exige AAL2) y `20261215110000_mfa_sessions_recovery.sql` (fase 2).

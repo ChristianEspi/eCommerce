@@ -90,6 +90,12 @@ const DB_CODE_STATUS: Record<string, ErrorStatus> = {
   MFA_RESET_OTRA_ORGANIZACION: 403,
   MOTIVO_REQUERIDO: 400,
   MIEMBRO_NO_ENCONTRADO: 404,
+  // 2026-12-15 · Dominio propio (migración 20261215150000, función domain-verify).
+  TIENDA_NO_ENCONTRADA: 404,
+  TIENDA_FUERA_DE_SOCIEDAD_ACTIVA: 403,
+  MODULO_NO_CONTRATADO: 403,
+  DOMINIO_NO_DECLARADO: 400,
+  DOMINIO_VERIFICACION_OBSOLETA: 409,
 }
 
 /** Lo que levanta `ebim.enforce_tenant_lifecycle` (lifecycle.v1). */
