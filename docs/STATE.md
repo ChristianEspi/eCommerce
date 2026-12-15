@@ -26,6 +26,12 @@ Migración `20261215180000_custom_domain_hardening.sql`, ADR 026 y guía para el
 - **DOM-08:** los enlaces de los correos de la tienda van al dominio propio (`store_domain` en los parámetros de
   correo, `storeBase` en las plantillas). El sitemap usa `store_public_origin` y deja de confiar en
   `x-forwarded-host`, que permitía cachear un dominio ajeno.
+  En la vitrina (2026-12-15), con `features/storefront/liveDomain.ts` y `shared/seo/canonical-origin.ts`:
+  - el canonical y el `og:url` van al dominio propio;
+  - desde la URL de la plataforma, redirección a la misma página en el dominio. Es en el navegador: el hosting
+    no da un 301 por tienda. Se salta con `?sin_redireccion=1` y en la vista previa del taller.
+
+  Pruebas: `liveDomain.test.ts` (2) y 2 casos en `useDocumentMeta.test.tsx`.
 - **DOM-09:** la Edge Function `domain-reverify` (diaria, pg_cron, clave de trabajador) comprueba los registros de
   conexión. Si se pierden avisa; a los 7 días pasa a `failed`; si vuelven, avisa. Hay 3 plantillas de correo
   nuevas.

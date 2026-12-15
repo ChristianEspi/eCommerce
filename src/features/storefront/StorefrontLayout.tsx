@@ -33,6 +33,8 @@ import { StoreNotificationBell } from '@/features/notifications/StoreNotificatio
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { formatMoney } from '@/features/storefront/displayMoney'
 import { useDocumentMeta } from '@/shared/seo/useDocumentMeta'
+import { CanonicalOriginContext } from '@/shared/seo/canonical-origin'
+import { useRedirectToLiveDomain, useStoreLiveOrigin } from './liveDomain'
 import { EmptyState, ErrorState, LoadingState } from '@/shared/ui/states'
 import { SkipToContentLink, CONTENT_ANCHOR } from '@/shared/ui/SkipToContentLink'
 import { AppearanceProvider } from '@/theme/AppearanceProvider'
@@ -138,6 +140,9 @@ export function StorefrontLayout() {
   // Resumen v2 · Abierta como vista previa del taller de diseño, la tienda se
   // pinta con lo que el backoffice tenga SIN GUARDAR. Fuera de ahí, tal cual.
   const store = useStorePreview(storeDeLaBase)
+  // DOM-08: con dominio propio verificado y conectado, canonical y visita van a él.
+  const liveOrigin = useStoreLiveOrigin(storeSlug)
+  useRedirectToLiveDomain(liveOrigin)
 
   // Antes de cualquier retorno temprano: el orden de los hooks no puede
   // depender de si la tienda cargo.
@@ -272,7 +277,9 @@ export function StorefrontLayout() {
             <StoreUnavailableNotice storeSlug={storeSlug as string} />
             <ErrorBoundary>
               {/* La clave repinta la página entera al cambiar de moneda. */}
-              <Outlet key={moneda.current} context={context} />
+              <CanonicalOriginContext.Provider value={liveOrigin}>
+                <Outlet key={moneda.current} context={context} />
+              </CanonicalOriginContext.Provider>
             </ErrorBoundary>
           </StoreMain>
 

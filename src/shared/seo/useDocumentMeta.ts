@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useCanonicalOrigin } from './canonical-origin'
 import { absoluteUrl, type PageMeta } from './meta'
 
 /**
@@ -56,6 +57,8 @@ export function useDocumentMeta(pageMeta: PageMeta | null): void {
   // `PageMeta` en el render y una identidad nueva por render reescribiría el
   // `<head>` en bucle. Comparar por VALOR es lo que se quiere aquí.
   const fingerprint = pageMeta ? JSON.stringify(pageMeta) : null
+  // DOM-08: el dominio propio de la tienda, si lo tiene verificado y conectado.
+  const canonicalOrigin = useCanonicalOrigin()
 
   useEffect(() => {
     if (!fingerprint) return
@@ -64,7 +67,7 @@ export function useDocumentMeta(pageMeta: PageMeta | null): void {
     const previousTitle = document.title
     document.title = value.title
 
-    const origin = typeof window === 'undefined' ? '' : window.location.origin
+    const origin = canonicalOrigin ?? (typeof window === 'undefined' ? '' : window.location.origin)
     const canonical = absoluteUrl(origin, value.canonicalPath)
 
     upsert(
@@ -106,5 +109,5 @@ export function useDocumentMeta(pageMeta: PageMeta | null): void {
       document.title = previousTitle
       for (const element of document.head.querySelectorAll(`[${MARK}]`)) element.remove()
     }
-  }, [fingerprint])
+  }, [fingerprint, canonicalOrigin])
 }

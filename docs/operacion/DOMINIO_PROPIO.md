@@ -76,8 +76,15 @@ El script usa `SUPABASE_ACCESS_TOKEN` y `VITE_SUPABASE_URL` del `.env` del ambie
     `store.domain_claimed_released` en la bitácora de ambos).
 - Cambiar el dominio en Tiendas, o retirar el módulo, reinicia la verificación, los registros y la conexión.
 - No se puede conectar un dominio sin verificar.
-- **Verificado y conectado:** abre la vitrina, vale para CORS de las funciones de la vitrina, aparece en el
-  sitemap y en los enlaces de los correos de la tienda.
+- **Verificado y conectado:**
+  - abre la vitrina;
+  - vale para CORS de las funciones de la vitrina;
+  - aparece en el sitemap y en los enlaces de los correos de la tienda;
+  - es el **canonical** y el `og:url` de todas las páginas de la tienda;
+  - quien abre la tienda en la URL de la plataforma es **llevado a la misma página en el dominio**. Es una
+    redirección en el navegador, porque el hosting estático no puede dar un 301 por tienda.
+  - Para ver la tienda en la URL de la plataforma sin que redirija: `?sin_redireccion=1`. La vista previa del
+    taller de diseño nunca redirige.
 - **Re-verificación diaria** (`domain-reverify`, 08:00 UTC): comprueba los registros de conexión.
   - Perdidos → aviso `store.domain_lost`.
   - 7 días perdidos → `failed` y aviso `store.domain_disabled`.
