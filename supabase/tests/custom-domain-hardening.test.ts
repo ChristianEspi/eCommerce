@@ -60,7 +60,7 @@ describe('lista negra (DOM-03)', () => {
     '%s no se puede declarar',
     async (domain) => {
       expect(await expectFailure(() => q(`update public.stores set domain = $2 where id = $1`, [storeA, domain]))).toMatch(
-        /DOMINIO_RESERVADO/,
+        /TIENDA_DOMINIO_RESERVADO/,
       )
     },
   )
@@ -76,14 +76,14 @@ describe('reservas ajenas (revisión QA-01)', () => {
   it('un dominio que otro ya verificó no se puede tomar', async () => {
     await live(storeB, 'marca-b.pe')
     expect(await expectFailure(() => q(`update public.stores set domain = 'marca-b.pe' where id = $1`, [storeA]))).toMatch(
-      /DOMINIO_EN_USO/,
+      /TIENDA_DOMINIO_DUPLICADO: otro comercio ya verificó/,
     )
   })
 
   it('uno pendiente y reciente tampoco: dice cuándo quedará libre', async () => {
     await q(`update public.stores set domain = 'marca-b.pe' where id = $1`, [storeB])
     expect(await expectFailure(() => q(`update public.stores set domain = 'marca-b.pe' where id = $1`, [storeA]))).toMatch(
-      /DOMINIO_EN_VERIFICACION: .*quedará libre el \d{2}\/\d{2}\/\d{4}/,
+      /TIENDA_DOMINIO_DUPLICADO: .*quedará libre el \d{2}\/\d{2}\/\d{4}/,
     )
   })
 

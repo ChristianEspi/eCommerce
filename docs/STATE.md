@@ -11,7 +11,7 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
-## Dominio propio: lo que faltaba (2026-12-15, en dev) — SIN APLICAR EN QAS
+## Dominio propio: lo que faltaba (2026-12-15) — APLICADO Y DESPLEGADO EN QAS
 Migración `20261215180000_custom_domain_hardening.sql`, ADR 026 y guía para el comercio
 `docs/operacion/DOMINIO_PROPIO_COMERCIO.md`.
 - **DOM-03 / revisión QA-01:**
@@ -35,6 +35,16 @@ Migración `20261215180000_custom_domain_hardening.sql`, ADR 026 y guía para el
 Pruebas: `custom-domain-hardening.test.ts` (16) y `domain-edge.test.ts` (10).
 **Pendientes:** DOM-05 (necesita las credenciales de AWS, DOM-02), DOM-07 (aprobar el handoff), y la prueba
 manual con un dominio real (DOM-11/13). Para desplegar hace falta en Vault `domain_reverify_url`.
+**En QAS el 2026-12-15:**
+- Migraciones `20261215180000` y `20261215190000` aplicadas y registradas (historial 328/328).
+  - La `190000` restituye el código del contrato `TIENDA_DOMINIO_DUPLICADO`: la `180000` lo había cambiado, y la
+    suite completa lo detectó en `store-management.test.ts`. También agrega `TIENDA_DOMINIO_RESERVADO`.
+  - Usa errcode 22023 para que `create_store` no la confunda con un slug duplicado.
+- 11 Edge Functions desplegadas y activas, con `verify_jwt` según `config.toml`. Tres de ellas se subieron con
+  `--use-api`, porque el Docker local se quedó sin memoria.
+- **Falta** el secreto de Vault `domain_reverify_url`: sin él, la re-verificación diaria no llama a nada.
+- La superficie anónima pasa a 40 funciones: se agregan `store_origin_allowed` y `store_public_origin`, y
+  `SECURITY_BASELINE` §1.6 queda al día.
 
 ## Dominio propio: guía, verificación DNS y conexión (2026-12-15) — APLICADO EN QAS
 Pestaña **Configuración › Dominio** (con `content.white_label`): guía en tres pasos con el estado real. El comercio

@@ -21,6 +21,8 @@ export function mapStoreCode(code: string): MessageKey {
       return 'storesAdmin.error.slugTaken'
     case 'TIENDA_DOMINIO_DUPLICADO':
       return 'storesAdmin.error.domainTaken'
+    case 'TIENDA_DOMINIO_RESERVADO':
+      return 'storesAdmin.error.domainReserved'
     case 'TIENDA_SLUG_INVALIDO':
       return 'storesAdmin.error.slugFormat'
     case 'TIENDA_DOMINIO_INVALIDO':
