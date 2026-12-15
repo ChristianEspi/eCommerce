@@ -1,4 +1,5 @@
-import { Link, Stack, Typography } from '@mui/material'
+import { Alert, Link, Stack, Typography } from '@mui/material'
+import { formatCalendarDate } from '@/shared/lib/format'
 import type { ReactNode } from 'react'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { ErrorState, LoadingState } from '@/shared/ui/states'
@@ -26,11 +27,25 @@ import { useInvalidateMfaStatus, useMfaStatus } from './mfaApi'
 export function MfaGate({ children }: { children: ReactNode }) {
   const status = useMfaStatus()
   const refresh = useInvalidateMfaStatus()
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
 
   if (status.isPending) return <LoadingState />
   if (status.isError) return <ErrorState error={status.error} onRetry={() => void status.refetch()} />
-  if (status.data.satisfied) return <>{children}</>
+  if (status.data.satisfied) {
+    // MFA-04: su rol lo exigirá pronto y aún no tiene app. Se avisa sin cortar.
+    const grace = status.data.grace_until
+    if (grace && !status.data.has_factor) {
+      return (
+        <>
+          <Alert severity="warning" role="status" sx={{ borderRadius: 0 }}>
+            {t('mfa.grace.banner').replace('{date}', formatCalendarDate(grace.slice(0, 10), 'day', locale))}
+          </Alert>
+          {children}
+        </>
+      )
+    }
+    return <>{children}</>
+  }
 
   if (status.data.has_factor) {
     return (

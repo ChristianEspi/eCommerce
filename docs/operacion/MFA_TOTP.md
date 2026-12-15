@@ -31,6 +31,19 @@ administrador, marcando los roles obligados. Las reglas:
 - **Tu propio rol.** Para obligarlo, primero activa tu app y verifícala. El servidor rechaza el cambio con
   `MFA_ACTIVA_TU_FACTOR` si lo intentas en AAL1, para que no te quedes fuera.
 - **Auditoría.** Cada cambio queda registrado como `mfa.policy_updated`, con la lista anterior y la nueva.
+- **Días de gracia.** Al marcar un rol nuevo se elige un plazo: sin plazo, o 3, 7, 14 o 30 días.
+  - Mientras dura, esas personas entran sin el código y ven un aviso con la fecha desde la que se les exigirá.
+  - Vencido el plazo, se exige solo, sin ningún proceso aparte.
+  - Volver a guardar no alarga un plazo ni le da plazo a un rol que ya se exigía.
+  - Con plazo se puede incluir el propio rol aunque todavía no tengas la app.
+- **Estado del equipo.** En Configuración → Usuarios, la columna «Verificación» muestra quién la tiene
+  activada y quién no. Solo la ven el propietario y los administradores.
+
+Cada persona puede vincular **varios dispositivos con nombre**, por ejemplo un celular de respaldo, desde el
+menú de su cuenta. Para quitar uno pide el código de otro dispositivo que siga activo; si su rol está
+obligado, no deja quitar el último. Vincular o quitar una app queda en la bitácora (`mfa.factor_added` /
+`mfa.factor_removed`) y se avisa por correo a la persona. En la pantalla del código, después de 5 códigos
+incorrectos seguidos el formulario se pausa 60 segundos; además rige el límite de Supabase en el servidor.
 
 Orden recomendado (primera etapa del estándar: cuentas privilegiadas):
 1. **Propietario y Administrador.** Primero activan su propia verificación y luego marcan sus roles.
@@ -98,8 +111,12 @@ Sin hallazgos en: la exigencia de AAL2 (RLS, RPC, Storage), `my_mfa_status` (no 
 
 ```
 npx vitest run supabase/tests/mfa-aal2.test.ts supabase/tests/mfa-recovery.test.ts \
-  supabase/tests/edge-mfa.test.ts supabase/tests/edge-auth-verify.test.ts src/features/auth/mfa
+  supabase/tests/mfa-team-events-grace.test.ts supabase/tests/edge-mfa.test.ts \
+  supabase/tests/edge-auth-verify.test.ts src/features/auth/mfa e2e/totp.test.ts
 npm test            # suite completa
+
+# E2E en navegador (MFA-12): cuenta con MFA activo y la clave manual de su app, por entorno
+E2E_MFA_EMAIL=… E2E_MFA_PASSWORD=… E2E_MFA_SECRET=… npm run e2e -- mfa
 ```
 
 **Piloto en QAS (2026-12-15).** Se probó contra la base real dentro de una transacción que siempre vuelve atrás,

@@ -5,7 +5,7 @@ import { useI18n } from '@/shared/i18n/i18n-context'
 import { GhostButton } from '@/shared/ui/buttons'
 import { LoadingState } from '@/shared/ui/states'
 import { MfaCodeForm } from './MfaCodeForm'
-import { mfaErrorKey, removeTotpFactor, startTotpEnrollment, type EnrollmentStart } from './mfaApi'
+import { mfaErrorKey, recordMfaEvent, removeTotpFactor, startTotpEnrollment, type EnrollmentStart } from './mfaApi'
 
 /**
  * Alta del factor: QR (o clave para escribir a mano) y primer código.
@@ -20,9 +20,12 @@ import { mfaErrorKey, removeTotpFactor, startTotpEnrollment, type EnrollmentStar
 export function MfaEnrollPanel({
   onDone,
   onCancel,
+  deviceName,
 }: {
   onDone: () => void | Promise<void>
   onCancel?: () => void
+  /** Nombre del dispositivo (MFA-05). Sin él, el nombre de la app. */
+  deviceName?: string
 }) {
   const { t } = useI18n()
   const [enrollment, setEnrollment] = useState<EnrollmentStart | null>(null)
@@ -33,9 +36,11 @@ export function MfaEnrollPanel({
   useEffect(() => {
     if (started.current) return
     started.current = true
-    startTotpEnrollment(t('mfa.factorName'))
+    startTotpEnrollment(deviceName?.trim() || t('mfa.factorName'))
       .then(setEnrollment)
       .catch((cause: unknown) => setError(t(mfaErrorKey(cause))))
+    // El nombre se fija al abrir el panel: cambiarlo después no reinicia el alta.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t])
 
   const cancel = async () => {
@@ -105,7 +110,15 @@ export function MfaEnrollPanel({
 
       <Stack spacing={0.75}>
         <Typography sx={{ fontWeight: 700 }}>{t('mfa.enroll.step2')}</Typography>
-        <MfaCodeForm factorId={enrollment.factorId} submitLabel={t('mfa.enroll.submit')} onVerified={onDone} autoFocus={false} />
+        <MfaCodeForm
+          factorId={enrollment.factorId}
+          submitLabel={t('mfa.enroll.submit')}
+          onVerified={async () => {
+            await recordMfaEvent('factor_added')
+            await onDone()
+          }}
+          autoFocus={false}
+        />
       </Stack>
 
       {onCancel && <GhostButton onClick={() => void cancel()}>{t('common.cancel')}</GhostButton>}

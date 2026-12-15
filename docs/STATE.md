@@ -70,6 +70,24 @@ token → 401. **Falta** probar con una sesión real (las cuentas E2E del `.env`
   obligado AAL2 = 702. Tras el piloto: 0 factores y 0 políticas en QAS. Guía de operación, activación por grupos,
   recuperación y retroalimentación en el formato del estándar: `docs/operacion/MFA_TOTP.md`.
   **Falta**: probar con una sesión REAL en QAS (vincular la app y entrar) antes de obligar roles.
+- **Lo que faltaba del MFA (2026-12-15, en dev, SIN APLICAR EN QAS).** Migración
+  `20261215170000_mfa_team_events_grace.sql`:
+  - **MFA-04, días de gracia por rol** (`mfa_settings.pending`, {rol: fecha}). Mientras dura, la persona entra
+    con un aviso; vencido, se exige solo. `mfa_settings_set(roles, grace_days)` reemplaza a la firma de un
+    argumento.
+  - **MFA-10, `mfa_team_status()`.** La columna «Verificación» en Usuarios, solo para owner y admin.
+  - **MFA-11, `mfa_record_event()`.** Bitácora `mfa.factor_added`/`removed` y correos `member.mfa_enabled`/
+    `disabled` a la cuenta de Auth; el alta se valida contra `auth.mfa_factors`.
+
+  En el front:
+  - **MFA-05:** varios dispositivos con nombre. Para quitar uno pide el código de otro que siga activo, y no
+    deja quitar el último si el rol está obligado.
+  - **MFA-06:** pausa de 60 s tras 5 códigos malos.
+  - **MFA-12:** `e2e/mfa.e2e.ts`, que corre con `E2E_MFA_*` y si no se salta. El generador TOTP se prueba
+    contra la RFC 6238 en `e2e/totp.test.ts`.
+
+  Pruebas: `mfa-team-events-grace.test.ts` (12) y `mfa.test.tsx` (27). Tipos regenerados desde un Postgres
+  local con las 326 migraciones.
 - **Revisión de seguridad independiente y gate (QA-01 / QA-02, 2026-12-15).** La hizo un revisor aparte,
   solo con el código, sobre MFA y dominio propio. Corregido:
   - en `20261215160000_mfa_hardening.sql`: la recuperación ya no alcanza a `@ebim.pe`, a quien tiene otra

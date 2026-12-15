@@ -7327,8 +7327,10 @@ export type Database = {
                 Row: {
                     company_id: string;
                     created_at: string;
+                    grace_days: number;
                     id: string;
                     organization_id: string;
+                    pending: NonNullable<Json>;
                     required_roles: (Database["public"]["Enums"]["app_role"])[];
                     updated_at: string;
                     updated_by: string | null;
@@ -7337,8 +7339,10 @@ export type Database = {
                 Insert: {
                     company_id: string;
                     created_at?: string;
+                    grace_days?: number;
                     id?: string;
                     organization_id: string;
+                    pending?: NonNullable<Json>;
                     required_roles?: (Database["public"]["Enums"]["app_role"])[];
                     updated_at?: string;
                     updated_by?: string | null;
@@ -7346,8 +7350,10 @@ export type Database = {
                 Update: {
                     company_id?: string;
                     created_at?: string;
+                    grace_days?: number;
                     id?: string;
                     organization_id?: string;
+                    pending?: NonNullable<Json>;
                     required_roles?: (Database["public"]["Enums"]["app_role"])[];
                     updated_at?: string;
                     updated_by?: string | null;
@@ -19099,6 +19105,12 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            mfa_record_event: {
+                Args: {
+                    p_event: string;
+                };
+                Returns: undefined;
+            };
             mfa_reset_member: {
                 Args: {
                     p_reason: string;
@@ -19108,9 +19120,18 @@ export type Database = {
             };
             mfa_settings_set: {
                 Args: {
+                    p_grace_days?: number;
                     p_required_roles: (Database["public"]["Enums"]["app_role"])[];
                 };
                 Returns: Json;
+            };
+            mfa_team_status: {
+                Args: Record<PropertyKey, never>;
+                Returns: {
+                    factors: number;
+                    has_factor: boolean;
+                    user_id: string;
+                }[];
             };
             moderate_product_review: {
                 Args: {

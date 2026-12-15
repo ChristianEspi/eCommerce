@@ -104,7 +104,7 @@ describe('plantillas', () => {
   it('hay plantilla para cada aviso por correo que genera la base', () => {
     const DE_LA_BASE = [
       'order.confirmed', 'order.approval_requested', 'order.approved', 'order.rejected',
-      'order.shipped', 'member.access_granted', 'member.role_changed', 'member.access_revoked', 'member.mfa_reset',
+      'order.shipped', 'member.access_granted', 'member.role_changed', 'member.access_revoked', 'member.mfa_reset', 'member.mfa_enabled', 'member.mfa_disabled',
       'business_account.invited', 'business_account.activated', 'integration.circuit_opened',
       'suggestion.sent',
     ]

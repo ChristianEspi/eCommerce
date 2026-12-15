@@ -23,6 +23,7 @@ const { TwoFactorDialog } = await import('./TwoFactorDialog')
 const { mfaErrorKey } = await import('./mfaApi')
 const { MfaPolicySection } = await import('@/features/admin/settings/MfaPolicySection')
 const { MemberMfaResetDialog } = await import('@/features/admin/settings/MemberMfaResetDialog')
+const { MembersSection } = await import('@/features/admin/settings/MembersSection')
 
 type Fake = ReturnType<typeof createFakeSupabase>
 
@@ -32,7 +33,9 @@ function setup(options: Parameters<typeof createFakeSupabase>[0] = {}): Fake {
   return fake
 }
 
-const withFactor = { factors: [{ id: 'factor-1', factor_type: 'totp' as const, status: 'verified' as const }] }
+const withFactor = {
+  factors: [{ id: 'factor-1', factor_type: 'totp' as const, status: 'verified' as const, friendly_name: 'Celular de trabajo' }],
+}
 const protegido = <p>Backoffice protegido</p>
 
 async function typeCode(code: string) {
@@ -129,7 +132,7 @@ describe('MfaGate · la puerta del segundo factor', () => {
 })
 
 describe('TwoFactorDialog · desde el menú de la cuenta', () => {
-  it('activarla: QR, primer código y queda activada', async () => {
+  it('activarla: nombre del dispositivo, QR, primer código; queda activada y se registra', async () => {
     const fake = setup()
     renderWithProviders(<TwoFactorDialog open onClose={() => {}} />, { liveSession: true })
     const dialog = await screen.findByRole('dialog')
@@ -137,31 +140,38 @@ describe('TwoFactorDialog · desde el menú de la cuenta', () => {
 
     const user = userEvent.setup()
     await user.click(within(dialog).getByRole('button', { name: 'Activar' }))
+    const nombre = within(dialog).getByLabelText('Nombre del dispositivo')
+    await user.clear(nombre)
+    await user.type(nombre, 'Celular personal')
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar' }))
     await typeCode(fake.state.mfa.code)
     await user.click(within(dialog).getByRole('button', { name: 'Activar verificación' }))
 
     expect(await within(dialog).findByText('Activada')).toBeInTheDocument()
+    expect(within(dialog).getByText('Celular personal')).toBeInTheDocument()
+    expect(fake.state.rpcCalls.find((c) => c.name === 'mfa_record_event')?.args).toEqual({ p_event: 'factor_added' })
   })
 
-  it('desactivarla pide el código antes de quitar el factor', async () => {
+  it('quitar un dispositivo pide el código antes y deja registro', async () => {
     const fake = setup({ mfa: withFactor, session: makeSession({ claims: { aal: 'aal2' } }) })
     renderWithProviders(<TwoFactorDialog open onClose={() => {}} />, { liveSession: true })
     const dialog = await screen.findByRole('dialog')
     const user = userEvent.setup()
-    await user.click(await within(dialog).findByRole('button', { name: 'Desactivar' }))
+    await user.click(await within(dialog).findByRole('button', { name: 'Quitar Celular de trabajo' }))
 
     expect(fake.state.mfa.factors).toHaveLength(1)
     await typeCode(fake.state.mfa.code)
-    await user.click(within(dialog).getByRole('button', { name: 'Desactivar' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Quitar' }))
     await waitFor(() => expect(fake.state.mfa.factors).toHaveLength(0))
+    expect(fake.state.rpcCalls.find((c) => c.name === 'mfa_record_event')?.args).toEqual({ p_event: 'factor_removed' })
   })
 
-  it('si su rol la exige, puede cambiar de app pero no desactivarla', async () => {
+  it('si su rol la exige, puede agregar otro dispositivo pero no quitar el último', async () => {
     setup({ mfa: { ...withFactor, roleRequired: true }, session: makeSession({ claims: { aal: 'aal2' } }) })
     renderWithProviders(<TwoFactorDialog open onClose={() => {}} />, { liveSession: true })
     const dialog = await screen.findByRole('dialog')
-    expect(await within(dialog).findByRole('button', { name: 'Cambiar de celular o app' })).toBeInTheDocument()
-    expect(within(dialog).queryByRole('button', { name: 'Desactivar' })).not.toBeInTheDocument()
+    expect(await within(dialog).findByRole('button', { name: 'Agregar otro dispositivo' })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: /^Quitar/ })).not.toBeInTheDocument()
     expect(within(dialog).getByText(/Tu rol la exige/)).toBeInTheDocument()
   })
 })
@@ -182,6 +192,7 @@ describe('MfaPolicySection · roles obligados por sociedad', () => {
     await waitFor(() =>
       expect(fake.state.rpcCalls.find((c) => c.name === 'mfa_settings_set')?.args).toEqual({
         p_required_roles: ['owner', 'admin'],
+        p_grace_days: 0,
       }),
     )
   })
@@ -206,6 +217,98 @@ describe('MfaPolicySection · roles obligados por sociedad', () => {
     renderWithProviders(<MfaPolicySection companyId={COMPANY_A} canManage={false} />, { liveSession: true })
     expect(await screen.findByRole('checkbox', { name: 'Propietario' })).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Guardar política' })).not.toBeInTheDocument()
+  })
+})
+
+describe('MFA-04 · días de gracia', () => {
+  it('la política manda el plazo elegido y muestra desde cuándo se exige cada rol pendiente', async () => {
+    const fake = setup({
+      tables: {
+        mfa_settings: [
+          { organization_id: ORG, company_id: COMPANY_A, required_roles: [], pending: { viewer: '2099-01-20T00:00:00Z' }, grace_days: 7 },
+        ],
+      },
+      rpc: { mfa_settings_set: () => null },
+    })
+    renderWithProviders(<MfaPolicySection companyId={COMPANY_A} canManage />, { liveSession: true })
+    expect(await screen.findByRole('checkbox', { name: /Solo lectura — se exige desde el/ })).toBeChecked()
+
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('checkbox', { name: 'Catálogo' }))
+    await user.click(screen.getByRole('button', { name: 'Guardar política' }))
+    await waitFor(() =>
+      expect(fake.state.rpcCalls.find((c) => c.name === 'mfa_settings_set')?.args).toEqual({
+        p_required_roles: ['viewer', 'catalog'],
+        p_grace_days: 7,
+      }),
+    )
+  })
+
+  it('con plazo vigente y sin app: entra, pero ve el aviso con la fecha', async () => {
+    setup({
+      rpc: {
+        my_mfa_status: () => ({
+          aal: 'aal1', has_factor: false, role: 'viewer', role_required: false,
+          grace_until: '2099-01-20T00:00:00Z', required: false, satisfied: true,
+        }),
+      },
+    })
+    renderWithProviders(<MfaGate>{protegido}</MfaGate>, { liveSession: true })
+    expect(await screen.findByText('Backoffice protegido')).toBeInTheDocument()
+    expect(screen.getByText(/Tu rol exigirá la verificación en dos pasos desde el/)).toBeInTheDocument()
+  })
+})
+
+describe('MFA-10 · quién tiene la verificación', () => {
+  const miembro = (id: string, email: string, role: string) => ({
+    // El esquema de miembros exige uuid también en `id`.
+    id: id.replace(/^6/, '7'), organization_id: ORG, company_id: COMPANY_A, user_id: id, email, role, status: 'active',
+    created_at: '2026-12-01T00:00:00Z',
+  })
+  const CON = '66666666-6666-4666-8666-666666666661'
+  const SIN = '66666666-6666-4666-8666-666666666662'
+
+  it('quien administra ve en Usuarios quién la tiene activada y quién no', async () => {
+    setup({
+      tables: { tenant_members: [miembro(CON, 'con@negocio.com', 'catalog'), miembro(SIN, 'sin@negocio.com', 'viewer')] },
+      rpc: {
+        mfa_team_status: () => [
+          { user_id: CON, has_factor: true, factors: 1 },
+          { user_id: SIN, has_factor: false, factors: 0 },
+        ],
+      },
+    })
+    renderWithProviders(<MembersSection organizationId={ORG} companyId={COMPANY_A} canManage currentUserId={null} />, {
+      liveSession: true,
+    })
+    const fila = async (email: string) => (await screen.findByText(email)).closest('tr') as HTMLElement
+    expect(within(await fila('con@negocio.com')).getByText('Activada')).toBeInTheDocument()
+    expect(within(await fila('sin@negocio.com')).getByText('Sin activar')).toBeInTheDocument()
+  })
+
+  it('sin permiso de administrar, la columna no aparece ni se consulta', async () => {
+    const fake = setup({ tables: { tenant_members: [miembro(CON, 'con@negocio.com', 'catalog')] } })
+    renderWithProviders(<MembersSection organizationId={ORG} companyId={COMPANY_A} canManage={false} currentUserId={null} />, {
+      liveSession: true,
+    })
+    await screen.findByText('con@negocio.com')
+    expect(screen.queryByText('Verificación')).not.toBeInTheDocument()
+    expect(fake.state.rpcCalls.some((c) => c.name === 'mfa_team_status')).toBe(false)
+  })
+})
+
+describe('MFA-06 · límite de intentos', () => {
+  it('tras 5 códigos malos seguidos pausa el formulario y lo dice', async () => {
+    setup({ mfa: withFactor })
+    renderWithProviders(<MfaGate>{protegido}</MfaGate>, { liveSession: true })
+    for (let i = 0; i < 5; i += 1) {
+      const user = await typeCode('000000')
+      await user.click(screen.getByRole('button', { name: 'Verificar y entrar' }))
+      await screen.findByRole('alert')
+    }
+    expect(await screen.findByText(/Demasiados códigos incorrectos/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Código de 6 dígitos')).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Espera [0-9]+ s/ })).toBeDisabled()
   })
 })
 

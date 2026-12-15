@@ -183,6 +183,7 @@ describe('obligación por rol y por sociedad', () => {
       has_factor: false,
       role: 'owner',
       role_required: true,
+      grace_until: null,
       required: true,
       satisfied: false,
     })
@@ -227,13 +228,13 @@ describe('mfa_settings_set', () => {
     await clearFactors()
     await requireRoles([])
     const res = await as(owner('aal1'), `select public.mfa_settings_set('{viewer,catalog,viewer}') as r`)
-    expect(res[0]?.r).toEqual({ required_roles: ['catalog', 'viewer'] })
+    expect(res[0]?.r).toMatchObject({ required_roles: ['catalog', 'viewer'], pending: {}, grace_days: 0 })
     const audit = await svc(
       `select action, changes from public.audit_log
         where organization_id = $1 and action = 'mfa.policy_updated' order by occurred_at desc limit 1`,
       [TENANT_A.organizationId],
     )
-    expect(audit[0]?.changes).toEqual({ required_roles: { from: [], to: ['catalog', 'viewer'] } })
+    expect(audit[0]?.changes).toMatchObject({ required_roles: { from: [], to: ['catalog', 'viewer'] } })
     expect(await canAccess(viewer('aal1'))).toBe(false)
   })
 
@@ -241,7 +242,7 @@ describe('mfa_settings_set', () => {
     await clearFactors()
     await requireRoles([])
     const res = await as(owner('aal2'), `select public.mfa_settings_set('{owner,admin}') as r`)
-    expect(res[0]?.r).toEqual({ required_roles: ['owner', 'admin'] })
+    expect(res[0]?.r).toMatchObject({ required_roles: ['owner', 'admin'] })
     expect(await canAccess(owner('aal1'))).toBe(false)
   })
 
