@@ -585,9 +585,15 @@ const STOREFRONT_KINDS = new Set([
 
 const STORE_SLUG = /^[a-z0-9][a-z0-9-]*$/
 
-/** Dominio de la tienda tal como lo valida la base; nunca uno de la plataforma (DOM-08). */
+/**
+ * Dominio de la tienda tal como lo valida la base; nunca uno del HOSTING (DOM-08).
+ *
+ * `ebim.pe` no está aquí a propósito: la base ya decide si un subdominio de la
+ * plataforma vale (solo QAS/DEV, `ebim.platform_config.test_domain_suffixes`) y
+ * solo manda `store_domain` verificado y conectado. En producción nunca llega uno.
+ */
 const STORE_DOMAIN = /^(?=.{4,253}$)[a-z0-9-]+(\.[a-z0-9-]+)+$/
-const PLATFORM_DOMAIN = /(^|\.)(ebim\.pe|amplifyapp\.com|supabase\.co|supabase\.in|cloudfront\.net|localhost)$/
+const PLATFORM_DOMAIN = /(^|\.)(amplifyapp\.com|supabase\.co|supabase\.in|cloudfront\.net|localhost)$/
 
 /**
  * Base de los enlaces de la TIENDA: su dominio propio si ya sirve la vitrina
