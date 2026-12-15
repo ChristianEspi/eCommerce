@@ -1,6 +1,7 @@
 import { AppError, type AppErrorKind } from '@/domain/errors'
 import type { BoundaryId } from '@/domain/boundaries'
 import type { MessageKey } from '@/shared/i18n/messages'
+import { commonErrorKey } from './commonErrors'
 
 /**
  * Lectura del CÓDIGO de un error que viene de la base, y error de UI.
@@ -40,11 +41,24 @@ export function dbErrorMentions(error: PostgrestLike, pattern: RegExp): boolean 
 export const TENANT_SUSPENDED_CODE = 'TENANT_SUSPENDED'
 const TENANT_SUSPENDED_SQLSTATE = 'PT423'
 
+/** La petición no llegó a la base (sin red o bloqueada por el navegador). */
+export const NETWORK_CODE = 'SIN_CONEXION'
+/** PostgREST rechazó el token: vencido o inválido. */
+export const SESSION_CODE = 'NO_AUTENTICADO'
+const NETWORK_MESSAGE = /failed to fetch|networkerror|load failed|fetch failed|network request failed/i
+const SESSION_SQLSTATES = new Set(['PGRST301', 'PGRST302', 'PGRST303'])
+
 export function codeFromDbError(error: PostgrestLike): string {
   const raw = (error?.message ?? '').trim()
   const business = /(?:^|[:\s])([A-Z][A-Z0-9_]{3,60}):\s/.exec(raw)?.[1]
-  if (!business && error?.code === TENANT_SUSPENDED_SQLSTATE) return TENANT_SUSPENDED_CODE
-  return business ?? error?.code ?? INTERNAL_DB_CODE
+  if (business) return business
+  if (error?.code === TENANT_SUSPENDED_SQLSTATE) return TENANT_SUSPENDED_CODE
+  // 2026-12-15: sin red, `supabase-js` devuelve «Failed to fetch» con el código
+  // VACÍO, y la pantalla lo pintaba como un fallo genérico. Y un token vencido
+  // llega como PGRST301/303, que ninguna pantalla traducía.
+  if (NETWORK_MESSAGE.test(raw)) return NETWORK_CODE
+  if (error?.code && SESSION_SQLSTATES.has(error.code)) return SESSION_CODE
+  return error?.code || INTERNAL_DB_CODE
 }
 
 /**
@@ -79,10 +93,18 @@ export class UiError extends AppError {
     // Cuenta suspendida (lifecycle.v1): el mismo aviso claro en TODAS las
     // pantallas, sin que cada feature tenga que conocer el código. Una feature
     // que ya eligió un texto propio de lifecycle (la vitrina) lo conserva.
+    //
+    // 2026-12-15 · Lo mismo para los fallos que no son de ninguna pantalla: sin
+    // conexión, sesión vencida, segundo factor, servidor, límite de tasa. Antes
+    // cada feature los mandaba a su «No se pudo… Inténtalo de nuevo», que no dice
+    // qué pasó ni qué hacer. Los códigos de negocio de cada pantalla no cambian.
+    const common = commonErrorKey(input.code)
     this.key =
       input.code === TENANT_SUSPENDED_CODE && !input.key.startsWith('tenantLifecycle.')
         ? 'tenantLifecycle.error'
-        : input.key
+        : common && input.code !== TENANT_SUSPENDED_CODE
+          ? common
+          : input.key
   }
 }
 

@@ -21,6 +21,11 @@ const COMMON: Record<string, MessageKey> = {
   LIMITE_DE_TASA: 'errors.rateLimited',
 }
 
+/** La clave común de un código transversal, o null si es un código de negocio de la pantalla. */
+export function commonErrorKey(code: string | null | undefined): MessageKey | null {
+  return (code && COMMON[code]) || null
+}
+
 type Translate = (key: MessageKey) => string
 
 /** Texto para un código que la pantalla no tradujo por su cuenta. */
