@@ -731,6 +731,9 @@ export const CATALOG_SUGGEST_PUBLIC_RPC = 'catalog_suggest_for_slug'
 export const CONTENT_PREVIEW_RPC = 'content_preview'
 export const CATALOG_SEARCH_RPC = 'catalog_search'
 export const STORE_DOMAIN_CLAIM_RPC = 'store_domain_claim'
+/** 2026-12-15 · Dominio propio: estado para la pantalla y comprobación DNS (migración 20261215150000). */
+export const STORE_DOMAIN_OVERVIEW_RPC = 'store_domain_overview'
+export const DOMAIN_VERIFY_FUNCTION = 'domain-verify'
 
 // Fulfillment y devoluciones (P12-SaaS). `delivery_options_for_slug` es la
 // puerta ANÓNIMA de la vitrina —hermana de `price_quote_for_slug` y de

@@ -34,7 +34,7 @@ import { useMemo, type ReactNode } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { CapabilityFeature } from '@/features/capabilities/CapabilityGate'
 import { useCapabilities } from '@/features/capabilities/capabilities-context'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
 import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
@@ -61,6 +61,7 @@ import { StorefrontDesignSection } from './settings/StorefrontDesignSection'
 import { TaxesSection } from './settings/TaxesSection'
 import { StoreIdentitySection } from './settings/StoreIdentitySection'
 import { HelpContactSection } from './settings/HelpContactSection'
+import { DomainSection } from './settings/DomainSection'
 import { ReferenceRateSection } from './settings/ReferenceRateSection'
 import CurrencyExchangeRoundedIcon from '@mui/icons-material/CurrencyExchangeRounded'
 import { InstallmentsSection } from './settings/InstallmentsSection'
@@ -965,6 +966,19 @@ export function SettingsPage() {
                     </CapabilityFeature>
                   </Stack>
                 )}
+              </ManagedSection>
+            ),
+          },
+          // 2026-12-15 · Dominio propio: guía, verificación DNS y conexión.
+          // Con el addon de marca blanca; la base vuelve a exigir owner/admin.
+          {
+            id: 'dominio',
+            label: t('admin.settings.tab.domain'),
+            content: (
+              <ManagedSection>
+                <CapabilityGate capability="content.white_label">
+                  <DomainSection storeId={storeId} canManage={canManage} />
+                </CapabilityGate>
               </ManagedSection>
             ),
           },

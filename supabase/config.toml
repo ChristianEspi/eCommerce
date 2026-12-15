@@ -247,6 +247,10 @@ verify_jwt = false
 [functions.invoicing-test]
 verify_jwt = true
 
+# 2026-12-15 · Botón «Verificar ahora» de Configuración › Dominio. Owner/admin, con MFA.
+[functions.domain-verify]
+verify_jwt = true
+
 # 2026-11-20 · PDF del comprobante para el visor de la web. Backoffice y tienda, con sesión.
 [functions.invoice-pdf]
 verify_jwt = true
