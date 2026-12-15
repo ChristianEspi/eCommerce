@@ -16,6 +16,7 @@ import { StatusChip, type StatusTone } from '@/shared/ui/StatusChip'
 import { PrimaryButton, SecondaryButton } from '@/shared/ui/buttons'
 import { useFeedback } from '@/shared/ui/feedback-context'
 import { ErrorState, LoadingState } from '@/shared/ui/states'
+import { commonErrorText } from '@/shared/lib/commonErrors'
 import {
   domainPhase,
   isApexDomain,
@@ -193,8 +194,13 @@ export function DomainSection({ storeId, canManage }: { storeId: string | null; 
   const verify = useVerifyDomain(storeId)
   const [lastVerify, setLastVerify] = useState<DomainVerifyResult | null>(null)
 
-  const errorText = (e: DomainError | null) =>
-    e ? t(ERROR_KEY[e.code] ?? 'customDomain.error.generic') : null
+  // Lo propio del dominio con su texto; lo común (sin conexión, sesión,
+  // servidor, código desconocido) con el texto compartido, que dice qué hacer.
+  const errorText = (e: DomainError | null) => {
+    if (!e) return null
+    const own = ERROR_KEY[e.code]
+    return own ? t(own) : commonErrorText(e.code, t)
+  }
 
   if (overview.isPending) return <LoadingState />
   if (overview.isError) return <ErrorState error={overview.error} onRetry={() => void overview.refetch()} />
