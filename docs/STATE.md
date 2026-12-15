@@ -81,7 +81,10 @@ token → 401. **Falta** probar con una sesión real (las cuentas E2E del `.env`
     verificado.
   Siguen pendientes (en `DOMINIO_PROPIO.md`): el handoff de Auth para el dominio, la reserva de dominios
   ajenos y un límite atómico. Gate: typecheck, lint, build, check:migrations, check:edge y scan:secrets en
-  verde. **La migración 160000 y `domain-verify` aún no están aplicadas ni desplegadas en QAS.**
+  verde. **En QAS el 2026-12-15:** migración 160000 aplicada y registrada (historial 325/325; 4/4 funciones
+  idénticas; `authenticated` ya no edita `email`, sí `role`/`status`; CHECK `tenant_members_not_suite`) y
+  `domain-verify` v2 desplegada (sin token → 401). Piloto en transacción revertida con la sesión real de
+  `emoreno` (MFA activo, AAL2): sesión abierta = 702 productos; sesión cerrada = 0.
 - **Propuesta al buzón y ADR (MFA-01, 2026-12-15):** `docs/propuestas/2026-12-15-mfa-totp-local-transitorio.md`
   (`ecommerce-003`) y `docs/adr/025-mfa-totp-local-transitorio.md`. Se avisa con transparencia que el MFA ya
   está hecho y se pide aceptarlo como transitorio, más 5 decisiones a GMAO (`aal` en el JWT del hub, `aal` en el
