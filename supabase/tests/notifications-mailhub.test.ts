@@ -70,7 +70,7 @@ describe('plantilla pedido-recibido', () => {
       variables: {
         pedido: 'EC-20261120-00001',
         fecha: '20/11/2026',
-        total: 'S/ 1,250.40',
+        total: 'S/\u00a01,250.40',
         tienda: { nombre: 'Quimica Suiza' },
         enlace: 'https://tienda.ebim.pe/s/miquimica/account?pedido=EC-20261120-00001#pedidos',
       },
@@ -85,8 +85,8 @@ describe('plantilla pedido-recibido', () => {
   })
 
   it('formatos de total, fecha de Lima y referencia', () => {
-    expect(formatTotal('715.2', 'PEN')).toBe('S/ 715.20')
-    expect(formatTotal('10', 'usd')).toBe('US$ 10.00')
+    expect(formatTotal('715.2', 'PEN')).toBe('S/\u00a0715.20')
+    expect(formatTotal('10', 'usd')).toBe('USD\u00a010.00')
     expect(formatTotal('', 'PEN')).toBeNull()
     // 02:00 UTC del 21 todavía es el 20 en Lima.
     expect(fechaLima(new Date('2026-11-21T02:00:00Z'))).toBe('20/11/2026')

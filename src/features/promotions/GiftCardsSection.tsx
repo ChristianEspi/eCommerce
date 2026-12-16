@@ -24,7 +24,7 @@ import { useCan } from '@/features/tenant/useCan'
 import { DetailHeading } from '@/shared/ui/DetailBlocks'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
-import { formatDate, formatDateTime } from '@/shared/lib/format'
+import { formatDate, formatDateTime, formatMoney } from '@/shared/lib/format'
 import { FormDrawer } from '@/shared/ui/FormDrawer'
 import { SearchField } from '@/shared/ui/SearchField'
 import { TableSkeleton } from '@/shared/ui/TableSkeleton'
@@ -189,7 +189,7 @@ export function GiftCardsSection() {
             {formatGiftCardCode(issued.code)}
           </Typography>
           <Typography sx={{ fontSize: 13 }}>
-            {issued.balance} {issued.currency}
+            {formatMoney(issued.balance, issued.currency, locale)}
           </Typography>
         </Alert>
       )}
@@ -236,10 +236,10 @@ export function GiftCardsSection() {
                   <TableCell sx={{ fontFamily: 'monospace' }}>••••{card.code_last4}</TableCell>
                   <TableCell>{card.issued_to_email ?? '—'}</TableCell>
                   <TableCell align="right">
-                    {card.initial_amount} {card.currency}
+                    {formatMoney(card.initial_amount, card.currency, locale)}
                   </TableCell>
                   <TableCell align="right">
-                    {card.balance} {card.currency}
+                    {formatMoney(card.balance, card.currency, locale)}
                   </TableCell>
                   <TableCell>{formatDate(card.expires_at, locale)}</TableCell>
                   <TableCell>
@@ -343,7 +343,7 @@ export function GiftCardsSection() {
             <Stack spacing={0.5}>
               <DetailHeading>{t('promotions.field.balance')}</DetailHeading>
               <Typography sx={{ fontSize: 24, fontWeight: 800 }}>
-                {selected.balance} {selected.currency}
+                {formatMoney(selected.balance, selected.currency, locale)}
               </Typography>
               <Typography sx={{ color: 'var(--muted)', fontSize: 13 }}>
                 {t('promotions.field.issued')}: {selected.initial_amount} ·{' '}

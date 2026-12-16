@@ -1,4 +1,5 @@
-import type { MessageKey } from '@/shared/i18n/messages'
+import type { Locale, MessageKey } from '@/shared/i18n/messages'
+import { formatMoney } from '@/shared/lib/format'
 import type { AppNotification } from './api'
 import { storeHref } from '@/features/storefront/storeHref'
 
@@ -51,6 +52,7 @@ const ROLE_KEY: Record<string, MessageKey> = {
 export function notificationText(
   notification: Pick<AppNotification, 'kind' | 'params'>,
   t: (key: MessageKey) => string,
+  locale: Locale = 'es',
 ): string {
   const key = KIND_KEY[notification.kind]
   if (!key) return t('notifications.kind.unknown')
@@ -65,8 +67,8 @@ export function notificationText(
   return t(key)
     .replace('{order_number}', valor('order_number'))
     .replace('{quote_number}', valor('quote_number'))
-    .replace('{grand_total}', valor('grand_total'))
-    .replace('{currency}', valor('currency'))
+    // El importe con el formateador único (F-10), nunca «715.2 PEN» pegado a mano.
+    .replace('{amount}', formatMoney(valor('grand_total'), valor('currency'), locale))
     .replace('{account_name}', valor('account_name'))
     .replace('{customer_name}', valor('customer_name'))
     .replace('{provider_code}', valor('provider_code'))

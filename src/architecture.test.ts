@@ -425,6 +425,24 @@ describe('un solo formateador de dinero (EBIM-STD-FE-001 · F-10)', () => {
     expect(offenders).toEqual([])
   })
 
+  it('ningún importe pegado a mano a su moneda («715.2 PEN»)', () => {
+    // JSX `{x.amount} {x.currency}` o plantilla `${x.total} ${x.currency}`, en
+    // cualquier orden: sin Intl, sin símbolo y sin redondeo a dos decimales.
+    const IMPORTE = '[\\w.?]*(?:amount|total|price|balance|granted|subtotal)'
+    const MONEDA = '[\\w.?]*(?:currency|moneda)'
+    const pegado = new RegExp(
+      [
+        `\\{${IMPORTE}\\}\\s*\\{${MONEDA}\\}`,
+        `\\{${MONEDA}\\}\\s*\\{${IMPORTE}\\}`,
+        `\\$\\{${IMPORTE}\\}\\s*\\$\\{${MONEDA}\\}`,
+        `\\$\\{${MONEDA}\\}\\s*\\$\\{${IMPORTE}\\}`,
+      ].join('|'),
+      'i',
+    )
+    const offenders = PRODUCTION.filter((file) => pegado.test(file.code)).map((file) => file.path)
+    expect(offenders).toEqual([])
+  })
+
   it('ningún símbolo de moneda cableado delante de un toFixed', () => {
     const offenders = PRODUCTION.filter((file) => /(S\/|US\$|\$|€)\s*\$\{[^}]*toFixed\(/.test(file.code))
       .map((file) => file.path)

@@ -3655,7 +3655,7 @@ export const en: Readonly<Record<MessageKey, string>> = {
     'notifications.unread': 'unread',
     'notifications.storeHint': 'Important notifications also reach you by email when the store has email enabled.',
     'notifications.kind.unknown': 'You have a new notification',
-    'notifications.kind.orderReceived': 'New order {order_number} for {grand_total} {currency}',
+    'notifications.kind.orderReceived': 'New order {order_number} for {amount}',
     'notifications.kind.orderApprovalRequested': 'Order {order_number} awaits approval',
     'notifications.kind.orderPaymentFailed': 'Payment failed for order {order_number}',
     'notifications.kind.returnRequested': 'A return was requested for order {order_number}',

@@ -183,7 +183,7 @@ describe('resumen diario', () => {
       'https://qas.example.com',
     )
     expect(r?.subject).toContain('Botica <b>')
-    expect(r?.html).toContain('120.50 PEN')
+    expect(r?.html).toContain('S/\u00a0120.50')
     expect(r?.html).toContain('Botica &lt;b&gt;')
     expect(r?.html).toContain('https://qas.example.com/app')
   })

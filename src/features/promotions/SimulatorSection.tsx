@@ -28,6 +28,7 @@ import { PromotionsError } from './errors'
 import { useCustomerOptions } from '@/features/customers/hooks'
 import { useScopeTargets, useSimulate } from './hooks'
 import type { Simulation } from './types'
+import { formatMoney } from '@/shared/lib/format'
 
 /**
  * El producto de una línea, BUSCÁNDOLO por nombre o código.
@@ -149,7 +150,7 @@ function agruparPorMotivo(
  * cupón no hace nada?»).
  */
 export function SimulatorSection() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { notify } = useFeedback()
   const { activeStore } = useTenant()
 
@@ -394,15 +395,15 @@ export function SimulatorSection() {
             <Divider />
 
             <Stack spacing={0.5} sx={{ alignSelf: 'flex-end', minWidth: 260 }}>
-              <Row label={t('promotions.field.subtotal')} value={`${result.subtotal} ${result.currency}`} />
+              <Row label={t('promotions.field.subtotal')} value={formatMoney(result.subtotal, result.currency, locale)} />
               <Row
                 label={t('promotions.field.discount')}
-                value={`−${result.discount_total} ${result.currency}`}
+                value={`−${formatMoney(result.discount_total, result.currency, locale)}`}
               />
-              <Row label={t('promotions.field.tax')} value={`${result.tax_total} ${result.currency}`} />
+              <Row label={t('promotions.field.tax')} value={formatMoney(result.tax_total, result.currency, locale)} />
               <Row
                 label={t('common.total')}
-                value={`${result.grand_total} ${result.currency}`}
+                value={formatMoney(result.grand_total, result.currency, locale)}
                 strong
               />
             </Stack>

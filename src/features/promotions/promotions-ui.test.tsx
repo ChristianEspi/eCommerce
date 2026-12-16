@@ -316,7 +316,7 @@ describe('Campañas — el listado responde las preguntas del encargo', () => {
     expect(celdas.getByText('−1')).toBeInTheDocument()
     expect(celdas.getByText('300')).toBeInTheDocument()
     expect(celdas.getByText('Se suma')).toBeInTheDocument()
-    expect(celdas.getByText('340.50 PEN')).toBeInTheDocument()
+    expect(celdas.getByText('S/ 340.50')).toBeInTheDocument()
     expect(celdas.getByText('Descontando')).toBeInTheDocument()
   })
 
@@ -533,7 +533,7 @@ describe('Tarjetas regalo', () => {
     await usuario.click(await screen.findByRole('tab', { name: 'Tarjetas regalo' }))
 
     expect(await screen.findByText('••••9821')).toBeInTheDocument()
-    expect(screen.getByText('40.00 PEN')).toBeInTheDocument()
+    expect(screen.getByText('S/ 40.00')).toBeInTheDocument()
     expect(screen.getByText('regalo@compradora.com')).toBeInTheDocument()
   })
 
@@ -628,10 +628,10 @@ describe('Simulador', () => {
     await elegirProducto(usuario)
     await usuario.click(screen.getByRole('button', { name: 'Simular' }))
 
-    expect(await screen.findByText('100.00 PEN', {}, { timeout: 15_000 })).toBeInTheDocument()
-    expect(screen.getByText('−15.00 PEN')).toBeInTheDocument()
-    expect(screen.getByText('15.30 PEN')).toBeInTheDocument()
-    expect(screen.getByText('100.30 PEN')).toBeInTheDocument()
+    expect(await screen.findByText('S/ 100.00', {}, { timeout: 15_000 })).toBeInTheDocument()
+    expect(screen.getByText('−S/ 15.00')).toBeInTheDocument()
+    expect(screen.getByText('S/ 15.30')).toBeInTheDocument()
+    expect(screen.getByText('S/ 100.30')).toBeInTheDocument()
   })
 })
 

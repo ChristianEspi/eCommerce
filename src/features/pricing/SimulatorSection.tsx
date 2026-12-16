@@ -24,6 +24,7 @@ import { useChannels, useProductSearch, useProductVariants, useSegments } from '
 import type { PriceQuoteResult, PricedProduct } from './types'
 import { Field } from '@/shared/ui/Field'
 import { SelectField } from '@/shared/ui/SelectField'
+import { formatMoney } from '@/shared/lib/format'
 
 /**
  * Simulador: «¿cuánto le costaría esto a este cliente, por este canal?».
@@ -38,7 +39,7 @@ import { SelectField } from '@/shared/ui/SelectField'
  * sorprende.
  */
 export function SimulatorSection() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { activeStore } = useTenant()
 
   const [term, setTerm] = useState('')
@@ -231,7 +232,7 @@ export function SimulatorSection() {
         <Card sx={{ p: 2 }}>
           <Stack spacing={1}>
             <Typography sx={{ fontSize: T.cardTitle, fontWeight: 800 }}>
-              {line.unit_price} {result.currency}
+              {formatMoney(line.unit_price, result.currency, locale)}
               {line.compare_at_price && (
                 <Typography
                   component="span"
@@ -258,7 +259,7 @@ export function SimulatorSection() {
             <Box sx={{ pt: 1 }}>
               <Typography sx={{ fontSize: T.label, color: 'var(--muted)' }}>
                 {t('pricing.simulator.totals')}: {result.subtotal} + {result.tax_total} ={' '}
-                {result.grand_total} {result.currency}
+                {formatMoney(result.grand_total, result.currency, locale)}
               </Typography>
             </Box>
           </Stack>

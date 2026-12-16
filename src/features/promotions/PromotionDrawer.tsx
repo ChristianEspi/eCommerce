@@ -52,6 +52,7 @@ import {
   type ScopeKind,
 } from './types'
 import { SelectField } from '@/shared/ui/SelectField'
+import { formatMoneyOrDash } from '@/shared/lib/format'
 
 /** Una campaña nueva nace en BORRADOR. Encenderla es una decisión, no el efecto
  *  secundario de crearla — la misma regla que P09 aplicó a los medios de pago. */
@@ -159,7 +160,7 @@ export function PromotionDrawer({
   onArchive: (promotion: Promotion) => void
   onDelete: (promotion: Promotion) => void
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { notify } = useFeedback()
   const [values, setValues] = useState<PromotionFormValues>(EMPTY)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -896,7 +897,7 @@ export function PromotionDrawer({
                   label={`≥ ${trimDecimals(tier.min_quantity)} → ${
                     tier.discount_percent
                       ? `${trimDecimals(tier.discount_percent)} %`
-                      : `${tier.discount_amount} ${currency}`
+                      : formatMoneyOrDash(tier.discount_amount, currency, locale)
                   }`}
                   onDelete={() => void removeTier.mutateAsync(tier.id)}
                   deleteIcon={<DeleteRoundedIcon />}

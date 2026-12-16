@@ -3129,7 +3129,7 @@ export const es = {
     'notifications.unread': 'sin leer',
     'notifications.storeHint': 'Los avisos importantes también te llegan por correo cuando la tienda tiene el correo activado.',
     'notifications.kind.unknown': 'Tienes un aviso nuevo',
-    'notifications.kind.orderReceived': 'Nuevo pedido {order_number} por {grand_total} {currency}',
+    'notifications.kind.orderReceived': 'Nuevo pedido {order_number} por {amount}',
     'notifications.kind.orderApprovalRequested': 'El pedido {order_number} espera aprobación',
     'notifications.kind.orderPaymentFailed': 'Falló el cobro del pedido {order_number}',
     'notifications.kind.returnRequested': 'Piden una devolución del pedido {order_number}',

@@ -37,6 +37,7 @@ import { PaymentsError } from './errors'
 import { useImportReconciliation, usePaymentProviders, useReconciliation } from './hooks'
 import { statementImportColumns, statementTemplateBook, statementText } from './statementTemplate'
 import { SelectField } from '@/shared/ui/SelectField'
+import { formatMoney } from '@/shared/lib/format'
 
 const RECONCILIATION_STATUSES = ['unmatched', 'matched', 'discrepancy', 'ignored'] as const
 
@@ -60,7 +61,7 @@ const RECONCILIATION_STATUSES = ['unmatched', 'matched', 'discrepancy', 'ignored
  * la segunda carga sale como «repetidas», no como un cuadre doble.
  */
 export function ReconciliationSection() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { notify } = useFeedback()
   const can = useCan()
   const canImport = can('tenant.manage')
@@ -270,7 +271,7 @@ export function ReconciliationSection() {
                   <TableCell>{record.settlement_date}</TableCell>
                   <TableCell>{record.external_reference}</TableCell>
                   <TableCell align="right">
-                    {record.gross_amount} {record.currency}
+                    {formatMoney(record.gross_amount, record.currency, locale)}
                   </TableCell>
                   <TableCell align="right">{record.fee_amount}</TableCell>
                   <TableCell>
