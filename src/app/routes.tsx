@@ -8,6 +8,7 @@ import { LoadingState } from '@/shared/ui/states'
 import { lazyPage } from './lazyPage'
 import { NotFoundPage } from './NotFoundPage'
 import { RootErrorRoute } from './RootErrorRoute'
+import { LegacyStoreRedirect, PlatformRedirect } from '@/features/storefront/DomainRedirects'
 
 /**
  * Dos áreas separadas que comparten design system pero no rutas ni guards:
@@ -206,6 +207,44 @@ function gated(capability: CapabilityId, node: ReactNode): ReactNode {
   return <CapabilityGate capability={capability}>{withSuspense(node)}</CapabilityGate>
 }
 
+/** Páginas de la vitrina: bajo `/s/:storeSlug` en la plataforma y bajo `/` en el dominio propio. */
+const storefrontChildren: RouteObject[] = [
+  { index: true, element: withSuspense(<StoreHomePage />) },
+  { path: 'product/:productSlug', element: withSuspense(<StoreProductPage />) },
+  // Página administrable del CMS (P11-SaaS). El slug va en la URL y no el
+  // uuid porque una campaña se comparte por mensajería, y un uuid no se
+  // comparte. NO se gatea por capacidad en el router: la vitrina es pública
+  // y quien decide si hay algo que enseñar es la función de la base, que
+  // sin `content.cms` devuelve «no hay página» — no «no contratado», que
+  // sería contarle al comprador el plan de la tienda.
+  { path: 'p/:pageSlug', element: withSuspense(<StoreContentPage />) },
+  { path: 'favoritos', element: withSuspense(<StoreFavoritesPage />) },
+  { path: 'cart', element: withSuspense(<StoreCartPage />) },
+  { path: 'checkout', element: withSuspense(<StoreCheckoutPage />) },
+  // Área de cuenta del comprador B2B. NO cuelga del guard del backoffice:
+  // quien entra aquí es un comprador de un cliente, no un miembro del
+  // tenant, y su contexto lo resuelve el servidor a partir del vínculo.
+  { path: 'account', element: withSuspense(<StoreAccountPage />) },
+  // Pedido rápido y CSV (cierre). Exige sesión dentro de la pantalla, no con
+  // un guard del backoffice: quien entra es un comprador. Termina en el
+  // carrito; el pedido lo sigue creando solo el checkout oficial.
+  { path: 'pedido-rapido', element: withSuspense(<QuickOrderPage />) },
+  // Alta de CONSUMIDOR dentro de la tienda (N02). No crea tenant: eso es `/onboarding`.
+  { path: 'register', element: withSuspense(<StoreRegisterPage />) },
+  // Libro de Reclamaciones (2026-10-02). Sin sesión: reclamar es un derecho.
+  { path: 'libro-de-reclamaciones', element: withSuspense(<StoreComplaintsPage />) },
+  // Baja de un clic de los recordatorios de carrito (cierre, ítem 8). Sin
+  // sesión: el secreto del enlace es la autorización, y la página pide
+  // confirmar antes de llamar para que un filtro de correo no dé de baja a
+  // nadie al abrir el enlace.
+  { path: 'newsletter', element: withSuspense(<StoreNewsletterPage />) },
+  { path: 'unsubscribe', element: withSuspense(<StoreUnsubscribePage />) },
+  // Confirmación del pedido. El número va en la URL para que el comprador
+  // pueda guardarla o compartirla; el detalle llega por estado de
+  // navegación, porque un comprador anónimo no puede releer el pedido.
+  { path: 'order/:orderNumber', element: withSuspense(<StoreOrderPage />) },
+]
+
 export const routes: RouteObject[] = [
   { path: '/', element: withSuspense(<LandingPage />), errorElement: <RootErrorRoute /> },
   { path: '/login', element: withSuspense(<LoginPage />), errorElement: <RootErrorRoute /> },
@@ -329,44 +368,37 @@ export const routes: RouteObject[] = [
     path: '/s/:storeSlug',
     element: withSuspense(<StorefrontLayout />),
     errorElement: <RootErrorRoute />,
-    children: [
-      { index: true, element: withSuspense(<StoreHomePage />) },
-      { path: 'product/:productSlug', element: withSuspense(<StoreProductPage />) },
-      // Página administrable del CMS (P11-SaaS). El slug va en la URL y no el
-      // uuid porque una campaña se comparte por mensajería, y un uuid no se
-      // comparte. NO se gatea por capacidad en el router: la vitrina es pública
-      // y quien decide si hay algo que enseñar es la función de la base, que
-      // sin `content.cms` devuelve «no hay página» — no «no contratado», que
-      // sería contarle al comprador el plan de la tienda.
-      { path: 'p/:pageSlug', element: withSuspense(<StoreContentPage />) },
-      { path: 'favoritos', element: withSuspense(<StoreFavoritesPage />) },
-      { path: 'cart', element: withSuspense(<StoreCartPage />) },
-      { path: 'checkout', element: withSuspense(<StoreCheckoutPage />) },
-      // Área de cuenta del comprador B2B. NO cuelga del guard del backoffice:
-      // quien entra aquí es un comprador de un cliente, no un miembro del
-      // tenant, y su contexto lo resuelve el servidor a partir del vínculo.
-      { path: 'account', element: withSuspense(<StoreAccountPage />) },
-      // Pedido rápido y CSV (cierre). Exige sesión dentro de la pantalla, no con
-      // un guard del backoffice: quien entra es un comprador. Termina en el
-      // carrito; el pedido lo sigue creando solo el checkout oficial.
-      { path: 'pedido-rapido', element: withSuspense(<QuickOrderPage />) },
-      // Alta de CONSUMIDOR dentro de la tienda (N02). No crea tenant: eso es `/onboarding`.
-      { path: 'register', element: withSuspense(<StoreRegisterPage />) },
-      // Libro de Reclamaciones (2026-10-02). Sin sesión: reclamar es un derecho.
-      { path: 'libro-de-reclamaciones', element: withSuspense(<StoreComplaintsPage />) },
-      // Baja de un clic de los recordatorios de carrito (cierre, ítem 8). Sin
-      // sesión: el secreto del enlace es la autorización, y la página pide
-      // confirmar antes de llamar para que un filtro de correo no dé de baja a
-      // nadie al abrir el enlace.
-      { path: 'newsletter', element: withSuspense(<StoreNewsletterPage />) },
-      { path: 'unsubscribe', element: withSuspense(<StoreUnsubscribePage />) },
-      // Confirmación del pedido. El número va en la URL para que el comprador
-      // pueda guardarla o compartirla; el detalle llega por estado de
-      // navegación, porque un comprador anónimo no puede releer el pedido.
-      { path: 'order/:orderNumber', element: withSuspense(<StoreOrderPage />) },
-    ],
+    children: storefrontChildren,
   },
   { path: '*', element: <NotFoundPage /> },
 ]
 
-export const router = createBrowserRouter(routes)
+/**
+ * Rutas en el dominio propio de un comercio (2026-12-16). La tienda ES el sitio:
+ * sus páginas cuelgan de `/`, sin `/s/:slug`. Siguen el login y la recuperación
+ * de clave, que son de sus compradores. El panel no se sirve aquí: `/admin`,
+ * `/app`, `/onboarding` y `/api` llevan a la plataforma (`PlatformRedirect`).
+ */
+export const domainRoutes: RouteObject[] = [
+  { path: '/login', element: withSuspense(<LoginPage />), errorElement: <RootErrorRoute /> },
+  { path: '/recuperar', element: withSuspense(<ForgotPasswordPage />), errorElement: <RootErrorRoute /> },
+  { path: '/nueva-clave', element: withSuspense(<ResetPasswordPage />), errorElement: <RootErrorRoute /> },
+  ...['/admin', '/admin/*', '/app', '/app/*', '/onboarding', '/api', '/api/*'].map((path) => ({
+    path,
+    element: <PlatformRedirect />,
+    errorElement: <RootErrorRoute />,
+  })),
+  { path: '/s/:storeSlug/*', element: <LegacyStoreRedirect />, errorElement: <RootErrorRoute /> },
+  {
+    path: '/',
+    element: withSuspense(<StorefrontLayout />),
+    errorElement: <RootErrorRoute />,
+    children: storefrontChildren,
+  },
+  { path: '*', element: <NotFoundPage /> },
+]
+
+/** El router de la app: el de la plataforma, o el del dominio de un comercio. */
+export function createAppRouter(domainSlug: string | null) {
+  return createBrowserRouter(domainSlug ? domainRoutes : routes)
+}

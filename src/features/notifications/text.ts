@@ -1,5 +1,6 @@
 import type { MessageKey } from '@/shared/i18n/messages'
 import type { AppNotification } from './api'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * De un aviso guardado al texto que se lee.
@@ -96,7 +97,7 @@ export function notificationHref(
     return typeof v === 'string' && v !== '' ? encodeURIComponent(v) : ''
   }
   const tienda = texto('store_slug')
-  const cuenta = tienda ? `/s/${tienda}/account` : ''
+  const cuenta = tienda ? storeHref(tienda, '/account') : ''
 
   switch (notification.kind) {
     case 'order.received':

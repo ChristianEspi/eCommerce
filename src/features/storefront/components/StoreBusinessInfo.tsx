@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { TS } from '@/theme/tokens'
 import { resolveStoreDescription } from '../identity'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * La sección `business-info` de la portada: quién es este comercio y cómo se
@@ -178,7 +179,7 @@ export function StoreBusinessInfo({
               <MuiLink
                 key={pagina.slug}
                 component={Link}
-                to={`/s/${storeSlug}/p/${pagina.slug}`}
+                to={storeHref(storeSlug, `/p/${pagina.slug}`)}
                 sx={{
                   display: 'inline-flex',
                   alignItems: 'center',

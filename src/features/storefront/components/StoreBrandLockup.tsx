@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { R, TS } from '@/theme/tokens'
 import { initials } from '../branding'
 import { resolveBrandLockup } from '../identity'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * La marca de la tienda en la cabecera (Storefront V3 · P03).
@@ -65,7 +66,7 @@ export function StoreBrandLockup({
 
   return (
     <Box
-      {...(storeSlug ? { component: Link, to: `/s/${storeSlug}` } : {})}
+      {...(storeSlug ? { component: Link, to: storeHref(storeSlug) } : {})}
       data-brand-lockup={lockup}
       sx={{
         display: 'flex',

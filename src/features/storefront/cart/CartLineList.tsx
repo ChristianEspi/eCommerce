@@ -18,6 +18,7 @@ import { esAcuerdoDelComprador } from './agreement'
 import { MAX_LINE_QUANTITY, lineKey, type Cart, type CartLine } from './cart'
 import { useCart } from './cart-context'
 import { useAssortmentBlocked } from '../commerce/assortment'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Líneas del carrito. Se usa igual en el panel lateral y en la página del
@@ -161,7 +162,7 @@ function CartLineRow({
     >
       <Box
         component={Link}
-        to={`/s/${storeSlug}/product/${line.slug}`}
+        to={storeHref(storeSlug, `/product/${line.slug}`)}
         onClick={onNavigate}
         aria-label={line.name}
         className="sf-cart-thumb"
@@ -184,7 +185,7 @@ function CartLineRow({
       <Stack sx={{ flex: 1, minWidth: 0, gap: 0.5 }}>
         <Box
           component={Link}
-          to={`/s/${storeSlug}/product/${line.slug}`}
+          to={storeHref(storeSlug, `/product/${line.slug}`)}
           onClick={onNavigate}
           sx={{ textDecoration: 'none', color: 'inherit' }}
         >

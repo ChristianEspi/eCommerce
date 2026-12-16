@@ -18,6 +18,7 @@ import { useQuotedCart } from './cart/useQuotedCart'
 import { useStorefront } from './hooks'
 import { privateMeta } from './seo'
 import { ReferenceTotal } from './components/ReferencePrice'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Carrito a página completa: revisar con calma lo que el panel lateral enseña
@@ -43,7 +44,7 @@ export function StoreCartPage() {
   // lleva el token del pedido en la URL. `robots.txt` pide que no se rastreen;
   // esto impide que se indexen si alguien las enlaza desde fuera.
   useDocumentMeta(
-    privateMeta({ store, storeSlug, locale, pathname: `/s/${storeSlug}` }, t('store.cart.title'), '/cart'),
+    privateMeta({ store, storeSlug, locale, pathname: storeHref(storeSlug) }, t('store.cart.title'), '/cart'),
   )
 
   const { quote, quoted, discounted } = useQuotedCart(storeSlug)
@@ -58,7 +59,7 @@ export function StoreCartPage() {
             description={t('store.cart.emptyBody')}
             icon={<ShoppingCartRoundedIcon fontSize="small" />}
             action={
-              <Button component={Link} to={`/s/${storeSlug}`} variant="contained">
+              <Button component={Link} to={storeHref(storeSlug)} variant="contained">
                 {t('store.cart.continue')}
               </Button>
             }
@@ -186,7 +187,7 @@ export function StoreCartPage() {
           <Stack sx={{ gap: 1 }}>
             <Button
               component={Link}
-              to={`/s/${storeSlug}/checkout`}
+              to={storeHref(storeSlug, '/checkout')}
               variant="contained"
               fullWidth
               className="sf-cart-checkout"
@@ -198,7 +199,7 @@ export function StoreCartPage() {
             <RequestQuoteButton storeSlug={storeSlug} lines={cart.lines} />
             {/* Cierre 4: igual, solo para cuentas de empresa. */}
             <ScheduleCartButton storeSlug={storeSlug} lines={cart.lines} />
-            <Button component={Link} to={`/s/${storeSlug}`} fullWidth>
+            <Button component={Link} to={storeHref(storeSlug)} fullWidth>
               {t('store.cart.continue')}
             </Button>
           </Stack>

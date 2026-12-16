@@ -1,4 +1,5 @@
 import { isSafeHref } from '@/domain/href'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Portada personalizada: la lista de bloques que arma el comercio.
@@ -91,7 +92,7 @@ export function isBlockHref(valor: unknown): valor is string {
 /** El destino listo para pintar, o `null`. */
 export function blockHref(valor: string | undefined, storeSlug: string): string | null {
   if (!isBlockHref(valor)) return null
-  return valor.startsWith('?') ? `/s/${storeSlug}${valor}` : valor
+  return valor.startsWith('?') ? storeHref(storeSlug, valor) : valor
 }
 
 const texto = (valor: unknown, max: number): string | undefined => {

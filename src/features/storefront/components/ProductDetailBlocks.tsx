@@ -14,6 +14,7 @@ import { TS } from '@/theme/tokens'
 import { useAddToCart } from '../cart/useAddToCart'
 import type { ProductDetail, StoreStock } from '../productDetail'
 import type { PublicProduct, PublicVariant } from '../types'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Los bloques de la ficha completa (lámina de ficha universal, 2026-10-13).
@@ -325,7 +326,7 @@ export function FrequentlyBoughtTogether({
               ) : null}
               <Box
                 component={index === 0 ? 'div' : Link}
-                {...(index === 0 ? {} : { to: `/s/${storeSlug}/product/${pieza.item.slug}` })}
+                {...(index === 0 ? {} : { to: storeHref(storeSlug, `/product/${pieza.item.slug}`) })}
                 sx={{
                   width: 64,
                   height: 64,

@@ -19,6 +19,7 @@ import {
   type StoreFormValues,
 } from './types'
 import { SelectField } from '@/shared/ui/SelectField'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Alta y edición de una tienda.
@@ -114,7 +115,7 @@ export function StoreFormDrawer({
     <FormDrawer
       open={open}
       title={store ? store.name : t('storesAdmin.new')}
-      subtitle={store ? `/s/${store.slug}` : companyLabel}
+      subtitle={store ? storeHref(store.slug) : companyLabel}
       onClose={onClose}
       busy={isSubmitting}
       width={560}

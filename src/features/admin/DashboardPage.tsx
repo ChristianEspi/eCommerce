@@ -19,6 +19,7 @@ import { StoreHealth } from './dashboard/StoreHealth'
 import { TopProducts } from './dashboard/TopProducts'
 import { useDashboardKpis, useRecentOrders, type DashboardKpis } from './useDashboardKpis'
 import { DEFAULT_SALES_PERIOD, useSalesTrend, type SalesPeriod } from './useSalesTrend'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /** Dos columnas en escritorio: la ancha para leer, la estrecha para actuar. */
 const ROW_SX = {
@@ -63,7 +64,7 @@ export function DashboardPage() {
   const subtitle = [tenant?.name, activeStore?.name].filter(Boolean).join(' · ')
   // 2026-11-20 · «Ver la tienda» vive en Inicio (antes en Configuración): es lo
   // primero que se ve al entrar y desde donde se quiere echar un vistazo.
-  const storeUrl = activeStore ? `/s/${activeStore.slug}` : null
+  const storeUrl = activeStore ? storeHref(activeStore.slug) : null
   const header = (
     <PageHeader
       icon={<SpaceDashboardRoundedIcon />}

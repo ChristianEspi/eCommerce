@@ -6,6 +6,7 @@ import { useI18n } from '@/shared/i18n/i18n-context'
 import { TS } from '@/theme/tokens'
 import type { PublicStore } from '../types'
 import { StoreBrandLockup } from './StoreBrandLockup'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * La cabecera del pago: la marca, «pago seguro» y la vuelta al carrito.
@@ -46,7 +47,7 @@ export function CheckoutHeader({ store, storeSlug }: { store: PublicStore; store
           </Stack>
           <Button
             component={Link}
-            to={`/s/${storeSlug}/cart`}
+            to={storeHref(storeSlug, '/cart')}
             size="small"
             startIcon={<ArrowBackRoundedIcon />}
             sx={{ textTransform: 'none', fontWeight: 700 }}

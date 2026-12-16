@@ -1,3 +1,4 @@
+import { domainStoreSlug, storeRelativePath } from './storeHref'
 /**
  * Píxeles de Meta y Google en la vitrina (2026-12-07).
  *
@@ -43,7 +44,9 @@ let gaReady: string | null = null
 
 /** Portada, producto, página del comercio, carrito y checkout. Lo demás no se mide. */
 export function isMeasurablePath(pathname: string): boolean {
-  return /^\/s\/[^/]+(?:\/?|\/product\/[^/]+|\/p\/[^/]+|\/cart|\/checkout)$/.test(pathname)
+  // `/s/:slug/...` en la plataforma, o la misma ruta sin prefijo en el dominio propio.
+  if (!/^\/s\/[^/]+/.test(pathname) && domainStoreSlug() === null) return false
+  return /^(?:\/?|\/product\/[^/]+|\/p\/[^/]+|\/cart|\/checkout)$/.test(storeRelativePath(pathname))
 }
 
 const win = () => window as unknown as PixelWindow

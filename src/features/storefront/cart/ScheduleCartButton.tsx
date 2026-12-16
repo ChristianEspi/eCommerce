@@ -19,6 +19,7 @@ import {
   type ScheduleLine,
 } from '../scheduledOrders'
 import type { CartLine } from './cart'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * «Programar este pedido» desde el carrito (cierre, item 4).
@@ -91,7 +92,7 @@ export function ScheduleCartButton({ storeSlug, lines }: { storeSlug: string; li
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: myOrderSchedulesKey(storeSlug) })
       notify(t('store.cart.schedule.done'), 'success')
-      navigate(`/s/${storeSlug}/account#programados`)
+      navigate(storeHref(storeSlug, '/account#programados'))
     },
     onError: (error) => notify(t(mapScheduleCode(scheduleErrorCode(error))), 'error'),
   })

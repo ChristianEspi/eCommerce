@@ -1,7 +1,7 @@
 import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded'
 import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded'
 import { Card, FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
-import { useParams } from 'react-router-dom'
+import { useStoreSlug } from '@/features/storefront/storeHref'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { useFeedback } from '@/shared/ui/feedback-context'
 import { useAppearance } from '@/theme/appearance-context'
@@ -19,7 +19,7 @@ import { useCartReminderPreference, useSetCartReminderPreference } from './cartR
  *    campanita de la cabecera—.
  */
 export function StorePreferencesSection({ showThemeOption }: { showThemeOption: boolean }) {
-  const { storeSlug } = useParams<{ storeSlug: string }>()
+  const storeSlug = useStoreSlug()
   const { t } = useI18n()
   const { appearance, setMode } = useAppearance()
 

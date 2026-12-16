@@ -13,6 +13,7 @@ import { fetchPublicProductsByIds } from '../api'
 import { useSignedStoreAssets, useThumbnails } from '../hooks'
 import type { HomeVideo } from '../homeVideos'
 import { ProductMedia } from './ProductMedia'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Carrusel de videos de la portada, formato Reels (2026-10-04).
@@ -285,7 +286,7 @@ export function VideoCarousel({
       {producto ? (
         <Box
           component={Link}
-          to={`/s/${storeSlug}/product/${producto.slug}`}
+          to={storeHref(storeSlug, `/product/${producto.slug}`)}
           data-video-product
           sx={{
             display: 'flex',

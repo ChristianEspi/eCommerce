@@ -18,6 +18,7 @@ import { hitToPublicProduct } from '../search'
 import { discountPercent } from '../types'
 import { blockHref, inkOver, type BlockSettings, type HomeBlock } from '../theme/blocks'
 import type { HomeSectionData } from './types'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * La portada personalizada: pinta los bloques del comercio, en su orden.
@@ -190,7 +191,7 @@ function BloqueCategorias({ s, data }: BlockProps) {
         {familias.map((familia) => {
           const Icono = iconoDe(familia.name)
           return (
-            <Link key={familia.category_id} to={`/s/${data.storeSlug}?c=${encodeURIComponent(familia.slug)}`} className="cx-cat">
+            <Link key={familia.category_id} to={storeHref(data.storeSlug, `?c=${encodeURIComponent(familia.slug)}`)} className="cx-cat">
               <span className="cx-cat-media" aria-hidden data-fit={familia.imageFit ?? 'cover'}>
                 {familia.imageUrl && s.layout !== 'icons' ? <img src={familia.imageUrl} alt="" loading="lazy" /> : <Icono />}
               </span>
@@ -256,7 +257,7 @@ function BloqueProductos({ s, data }: BlockProps) {
   const visibles = destaca
     ? productos.slice(0, Math.floor((productos.length + 3) / columnas) * columnas - 3)
     : productos
-  const enlace = `/s/${data.storeSlug}${verTodo}`
+  const enlace = storeHref(data.storeSlug, verTodo)
 
   if (!cargando && productos.length === 0) return null
 

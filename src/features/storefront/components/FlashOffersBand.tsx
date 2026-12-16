@@ -7,6 +7,7 @@ import { useCatalogCommercialPrices } from '../commerce/catalogPrices'
 import type { PublicProduct } from '../types'
 import { Countdown } from './Countdown'
 import { ProductCard } from './ProductCard'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * La banda «OFERTAS RELÁMPAGO» (Resumen v2 · contrato V5, `offers: 'flash'`).
@@ -106,7 +107,7 @@ export function FlashOffersBand({
         ) : null}
         <Box
           component={Link}
-          to={`/s/${storeSlug}?ver=todo&oferta=1`}
+          to={storeHref(storeSlug, '?ver=todo&oferta=1')}
           sx={{
             ml: 'auto',
             fontSize: 13.5,

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { tintFor } from '../tint'
 import { BrandLogo } from './BrandLogo'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Las marcas del catálogo, al cierre de la portada.
@@ -67,7 +68,7 @@ export function BrandTrustStrip({
           <Box
             key={brand.code}
             component={Link}
-            to={`/s/${storeSlug}?b=${encodeURIComponent(brand.code)}`}
+            to={storeHref(storeSlug, `?b=${encodeURIComponent(brand.code)}`)}
             sx={{
               display: 'flex',
               alignItems: 'center',

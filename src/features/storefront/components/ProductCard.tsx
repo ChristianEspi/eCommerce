@@ -30,6 +30,7 @@ import { ProductMedia } from './ProductMedia'
 import { isLightSwatch } from '../colorSwatch'
 import { useProductSwatches } from '../swatches'
 import { QuantityStepper } from './QuantityStepper'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Tarjeta de catálogo: foto, categoría, nombre, precio, disponibilidad y compra.
@@ -180,7 +181,7 @@ export function ProductCard({
   const available = product.in_stock !== false
   const hasVariants = product.kind === 'variant'
   const colores = useProductSwatches(product.product_id, hasVariants).data ?? []
-  const to = `/s/${storeSlug}/product/${product.slug}`
+  const to = storeHref(storeSlug, `/product/${product.slug}`)
   /**
    * Rediseño v3 · En RETAIL la compra rápida es un «+» sobre la foto y no un
    * botón ancho bajo el precio (lámina «R · Tarjeta producto»): la tarjeta de

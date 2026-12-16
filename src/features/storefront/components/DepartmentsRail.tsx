@@ -5,6 +5,7 @@ import { iconoDe } from '../categoryIcon'
 import { AutoRail } from './AutoRail'
 import { BrandLogo } from './BrandLogo'
 import { ScrollRow } from './ScrollRow'
+import { storeHref } from '@/features/storefront/storeHref'
 
 export interface RailCategory {
   readonly slug: string
@@ -49,7 +50,7 @@ export function DepartmentsRail({
           {categories.map((c) => {
             const Icono = iconoDe(c.name)
             return (
-              <Link key={c.slug} to={`/s/${storeSlug}?c=${encodeURIComponent(c.slug)}`} className="sf-dep-chip">
+              <Link key={c.slug} to={storeHref(storeSlug, `?c=${encodeURIComponent(c.slug)}`)} className="sf-dep-chip">
                 <span className="sf-dep-chip-disc" aria-hidden>
                   {c.imageUrl ? <img src={c.imageUrl} alt="" loading="lazy" /> : <Icono />}
                 </span>

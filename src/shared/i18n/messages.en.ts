@@ -297,6 +297,10 @@ export const en: Readonly<Record<MessageKey, string>> = {
     'landing.visit': 'View the store',
     'landing.visitNamed': 'View {store}',
     'landing.hint': 'The public store needs no account; the backoffice does.',
+    'domain.admin.title': 'The admin panel lives on the platform',
+    'domain.admin.body': 'This address is the store. To manage it, sign in from your EBIM platform address.',
+    'domain.admin.go': 'Go to the panel',
+    'domain.admin.redirecting': 'Taking you to the admin panel…',
     'auth.title': 'Sign in',
     'auth.subtitle':
       'Use the EBIM account your company administrator created for you. If you do not have one, ask them for it.',
