@@ -66,7 +66,7 @@ export function NotificationList({
               />
               <Box sx={{ minWidth: 0, flex: 1 }}>
                 <Typography variant="body2" sx={{ fontWeight: unread ? 600 : 400 }}>
-                  {notificationText(item, t)}
+                  {notificationText(item, t, locale)}
                 </Typography>
                 <Typography variant="caption" sx={{ color: 'var(--muted)' }}>
                   {formatRelative(item.created_at, locale)}

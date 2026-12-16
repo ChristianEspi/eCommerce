@@ -75,7 +75,7 @@ describe('armado', () => {
     expect(r).toEqual({
       subject: 'Pedido EC-1 - Mi Tienda',
       title: 'Gracias Ana <b>Torres</b>',
-      bodyHtml: '<strong>S/ 715.20</strong> el <strong>20/11/2026</strong>',
+      bodyHtml: '<strong>S/\u00a0715.20</strong> el <strong>20/11/2026</strong>',
     })
     // El título se escapa al pintarse en renderEmail.
     const correo = renderEmail('order.confirmed', 'es', PARAMS, 'https://t.pe', r)!

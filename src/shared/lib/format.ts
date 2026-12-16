@@ -3,71 +3,21 @@ import type { Locale } from '@/shared/i18n/messages'
 const LOCALE_TAG: Record<Locale, string> = { es: 'es-PE', en: 'en-US' }
 
 /**
- * EL formateador de dinero de la app (EBIM-STD-FE-001 · F-10): moneda del dato,
- * nunca cableada, y siempre `Intl.NumberFormat`. Acepta el importe como texto
- * porque así llega de la base (`numeric::text`). Ningún otro archivo formatea
- * dinero por su cuenta: lo comprueba `src/architecture.test.ts`.
+ * Dinero: la implementación ÚNICA de la suite está en
+ * `supabase/functions/_shared/money.ts` (EBIM-STD-FE-001 · F-10), que también
+ * usan los correos del servidor. Aquí solo se reexporta para que las pantallas
+ * la importen desde `@/shared/lib/format`. Ningún otro archivo formatea dinero
+ * por su cuenta: lo comprueba `src/architecture.test.ts`.
  *
- * `storefront/displayMoney.ts` lo envuelve para la moneda que el comprador
+ * `storefront/displayMoney.ts` la envuelve para la moneda que el comprador
  * elige ver en la vitrina; no es una copia.
  */
-export function formatMoney(amount: number | string, currency: string, locale: Locale = 'es'): string {
-  const value = typeof amount === 'string' ? Number(amount) : amount
-  try {
-    return new Intl.NumberFormat(LOCALE_TAG[locale], {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: 2,
-    }).format(value)
-  } catch {
-    // Código de moneda que Intl no conoce: el número igual sale localizado.
-    const number = new Intl.NumberFormat(LOCALE_TAG[locale], {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(value)
-    return `${currency} ${number}`
-  }
-}
-
-/**
- * Importe de cartel: «S/ 20», no «S/ 20.00». Los céntimos de un precio son
- * obligatorios; los de un descuento redondo alargan el medallón. Con céntimos,
- * igual que `formatMoney`.
- */
-export function formatMoneyRound(amount: number, currency: string, locale: Locale = 'es'): string {
-  if (!Number.isInteger(amount)) return formatMoney(amount, currency, locale)
-  try {
-    return new Intl.NumberFormat(LOCALE_TAG[locale], {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    }).format(amount)
-  } catch {
-    return formatMoney(amount, currency, locale)
-  }
-}
-
-/** Solo el símbolo de la moneda («S/», «US$»), o vacío si Intl no la conoce. */
-export function currencySymbol(currency: string, locale: Locale = 'es'): string {
-  try {
-    return (
-      new Intl.NumberFormat(LOCALE_TAG[locale], { style: 'currency', currency })
-        .formatToParts(0)
-        .find((part) => part.type === 'currency')?.value ?? ''
-    )
-  } catch {
-    return ''
-  }
-}
-
-/**
- * Importe en texto o raya cuando no hay importe. Un precio que no existe se
- * pinta «—», nunca «S/ 0.00»: un cero en una columna de precios se lee como
- * «gratis».
- */
-export function formatMoneyOrDash(amount: string | null, currency: string, locale: Locale = 'es'): string {
-  return amount === null ? '—' : formatMoney(Number(amount), currency, locale)
-}
+export {
+  currencySymbol,
+  formatMoney,
+  formatMoneyOrDash,
+  formatMoneyRound,
+} from '../../../supabase/functions/_shared/money.ts'
 
 /**
  * Fecha de CALENDARIO (`2026-09-23`), sin hora ni zona: la base ya cortó el día

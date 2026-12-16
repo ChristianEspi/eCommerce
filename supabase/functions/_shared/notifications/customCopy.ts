@@ -19,6 +19,7 @@
  * escapan antes de ir al HTML. El formato es mínimo y seguro: párrafos por
  * línea en blanco y salto de línea simple. Nada de HTML del usuario.
  */
+import { formatMoney, NO_AMOUNT } from '../money.ts'
 import { escapeHtml } from './templates.ts'
 
 export type CopyLocale = 'es' | 'en'
@@ -42,15 +43,13 @@ const str = (params: Readonly<Record<string, unknown>>, key: string): string => 
   return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''
 }
 
-const SIMBOLO: Record<string, string> = { PEN: 'S/', USD: 'US$', EUR: '€' }
-
-/** `715.2` + `PEN` → `S/ 715.20`. */
+/**
+ * `715.2` + `PEN` → `S/ 715.20`, con el formateador único de la suite (F-10).
+ * `null` si no hay importe: la variable no se rellena con «—» en un correo.
+ */
 export function formatTotal(amount: string, currency: string): string | null {
-  const value = Number(amount)
-  if (!amount || !Number.isFinite(value)) return null
-  const cifra = value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-  const code = currency.toUpperCase()
-  return `${SIMBOLO[code] ?? code} ${cifra}`.trim()
+  const texto = formatMoney(amount, currency, 'es')
+  return texto === NO_AMOUNT ? null : texto
 }
 
 /** Fecha de Lima, `dd/mm/aaaa`: el aviso sale al minuto del hecho. */

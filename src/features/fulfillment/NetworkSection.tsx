@@ -23,6 +23,7 @@ import {
 import { useEffect, useState } from 'react'
 import { useTenant } from '@/features/tenant/tenant-context'
 import { useCan } from '@/features/tenant/useCan'
+import { formatMoney } from '@/shared/lib/format'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { FormDrawer } from '@/shared/ui/FormDrawer'
@@ -117,7 +118,7 @@ const EMPTY_RATE: RateFormValues = {
  *    descubra en el checkout.
  */
 export function NetworkSection() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { notify } = useFeedback()
   const { tenant, activeCompanyId, activeStore } = useTenant()
   const can = useCan()
@@ -513,7 +514,7 @@ export function NetworkSection() {
                           : (zoneList.find((z) => z.id === rate.zone_id)?.name ?? rate.zone_id)}
                       </TableCell>
                       <TableCell align="right">
-                        {rate.currency} {rate.base_amount}
+                        {formatMoney(rate.base_amount, rate.currency, locale)}
                       </TableCell>
                       <TableCell align="right">
                         {rate.free_over_subtotal === null ? '—' : rate.free_over_subtotal}

@@ -111,7 +111,7 @@ describe('textos de los avisos', () => {
   it('rellena los datos del aviso, y el rol se lee en palabras', () => {
     const t = (key: Parameters<typeof translate>[1]) => translate('es', key)
     expect(notificationText({ kind: 'order.received', params: { order_number: 'EC-1', grand_total: '10.00', currency: 'PEN' } }, t))
-      .toBe('Nuevo pedido EC-1 por 10.00 PEN')
+      .toBe('Nuevo pedido EC-1 por S/\u00a010.00')
     expect(notificationText({ kind: 'member.role_changed', params: { role: 'orders' } }, t))
       .toBe('Tu rol ahora es Pedidos')
     expect(notificationText({ kind: 'quote.requested', params: { quote_number: 'SOL-1', account_name: 'Botica Sol' } }, t))
@@ -187,7 +187,7 @@ describe('la campanita', () => {
     pintar(backend([aviso({})]))
 
     await user.click(await screen.findByRole('button', { name: /Abrir avisos/ }))
-    expect(await screen.findByText('Nuevo pedido EC-00042 por 120.00 PEN')).toBeInTheDocument()
+    expect(await screen.findByText('Nuevo pedido EC-00042 por S/ 120.00')).toBeInTheDocument()
   })
 
   it('marcar todo como leído apaga el contador', async () => {

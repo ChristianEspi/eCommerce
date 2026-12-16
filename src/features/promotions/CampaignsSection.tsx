@@ -21,7 +21,7 @@ import { useTenant } from '@/features/tenant/tenant-context'
 import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
-import { formatDate } from '@/shared/lib/format'
+import { formatDate, formatMoney } from '@/shared/lib/format'
 import { SearchField } from '@/shared/ui/SearchField'
 import { TableSkeleton } from '@/shared/ui/TableSkeleton'
 import { useFeedback } from '@/shared/ui/feedback-context'
@@ -259,7 +259,7 @@ export function CampaignsSection() {
                     <TableCell align="right">{promotion.priority}</TableCell>
                     <TableCell>{t(combinationLabel(promotion) as MessageKey)}</TableCell>
                     <TableCell align="right">
-                      {promotion.discount_granted} {activeStore?.currency}
+                      {formatMoney(promotion.discount_granted, activeStore?.currency ?? '', locale)}
                     </TableCell>
                     <TableCell>
                       {/* «Descontando» sin alcance era mentira: el motor no la
