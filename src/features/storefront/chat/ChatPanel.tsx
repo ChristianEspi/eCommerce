@@ -32,6 +32,7 @@ import { offersPresentation, preselected, resolveChoice, type IntakeLine } from 
 import { PresentationPicker } from '../quick-order/PresentationPicker'
 import { restockNote } from '../restockText'
 import { CHAT_MAX_TEXT, ChatError, sendChat, type ChatCompareRow, type ChatCredit, type ChatData, type ChatDelivery, type ChatMyCartLine, type ChatOrder, type ChatReply, type ChatTurn } from './chat'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /** Lo que se puede pedir sin saber qué pedir. */
 const EJEMPLOS = ['store.chat.example.1', 'store.chat.example.5', 'store.chat.example.2', 'store.chat.example.3', 'store.chat.example.4', 'store.chat.example.6', 'store.chat.example.7'] as const
@@ -330,7 +331,7 @@ function ChatMyCart({ lines, currency, storeSlug }: { lines: readonly ChatMyCart
         <Button size="small" onClick={() => cart?.openCart()} disabled={!cart}>
           {t('store.chat.cart.open')}
         </Button>
-        <Button size="small" variant="contained" component={Link} to={`/s/${storeSlug}/checkout`}>
+        <Button size="small" variant="contained" component={Link} to={storeHref(storeSlug, '/checkout')}>
           {t('store.chat.myCart.checkout')}
         </Button>
       </Stack>
@@ -465,7 +466,7 @@ function ChatOrderCard({
         <EstadoChip valor={order.status} clave="orders.status" />
         <EstadoChip valor={order.payment_status} clave="orders.payment" />
         {order.fulfillment_status && <EstadoChip valor={camel(order.fulfillment_status)} clave="orders.fulfillment" />}
-        <Button size="small" component={Link} to={`/s/${storeSlug}/account#pedidos`} sx={{ ml: 'auto' }}>
+        <Button size="small" component={Link} to={storeHref(storeSlug, '/account#pedidos')} sx={{ ml: 'auto' }}>
           {t('store.chat.seeOrder')}
         </Button>
       </Stack>
@@ -498,7 +499,7 @@ function ChatCreditCard({ credit, storeSlug }: { credit: ChatCredit; storeSlug: 
           )}
       </Stack>
       {vencido && <Alert severity="warning" sx={{ mt: 1 }}>{t('store.chat.credit.overdueNote')}</Alert>}
-      <Button size="small" component={Link} to={`/s/${storeSlug}/account#estado`} sx={{ mt: 1 }}>
+      <Button size="small" component={Link} to={storeHref(storeSlug, '/account#estado')} sx={{ mt: 1 }}>
         {t('store.chat.credit.statement')}
       </Button>
     </Box>

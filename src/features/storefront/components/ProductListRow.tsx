@@ -16,6 +16,7 @@ import { B2BProductMeta } from './B2BProductMeta'
 import { ProductMedia } from './ProductMedia'
 import { QuantityStepper } from './QuantityStepper'
 import { useStorefrontTheme } from '../theme/useStorefrontTheme'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Una fila de la vista de LISTA del catálogo.
@@ -66,7 +67,7 @@ export function ProductListRow({
   const available = product.in_stock !== false
   const hasVariants = product.kind === 'variant'
   const textoStock = available ? t('store.availability.inStock') : t('store.availability.outOfStock')
-  const to = `/s/${storeSlug}/product/${product.slug}`
+  const to = storeHref(storeSlug, `/product/${product.slug}`)
   const precio = commercialPrice ? commercialPrice.amount : Number(product.price)
   const tachado = commercialPrice
     ? Number(product.price)

@@ -6,6 +6,7 @@ import { useI18n } from '@/shared/i18n/i18n-context'
 import { BrandLockup } from '@/shared/ui/BrandLockup'
 import { TS } from '@/theme/tokens'
 import { useDefaultStoreSlug, useDomainStoreSlug } from './default-store'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Pantallas sueltas fuera de la vitrina de una tienda.
@@ -48,7 +49,7 @@ export function LandingPage() {
   // En el dominio de un comercio, la raíz ES su tienda.
   const domain = useDomainStoreSlug()
   if (domain.isLoading) return null
-  if (domain.slug) return <Navigate to={`/s/${domain.slug}`} replace />
+  if (domain.slug) return <Navigate to={storeHref(domain.slug)} replace />
 
   return (
     <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '100dvh', p: { xs: 2, md: 6 } }}>
@@ -87,7 +88,7 @@ export function LandingPage() {
               <Button
                 variant="outlined"
                 component={Link}
-                to={`/s/${slug}`}
+                to={storeHref(slug)}
                 size="large"
                 startIcon={<StorefrontRoundedIcon />}
               >

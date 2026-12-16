@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { STORE_PROMOTIONS_PUBLIC_RPC } from '@/shared/lib/db-schema'
 import { storefrontClient } from './api'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Las campañas vigentes de la tienda, como DATO.
@@ -86,11 +87,11 @@ export interface StorePromotion {
 export function promotionHref(
   promo: Pick<StorePromotion, 'id' | 'categorySlug' | 'brandCode' | 'hasProducts'>,
   storeSlug: string,
-  fallback = `/s/${storeSlug}?ver=todo&oferta=1`,
+  fallback = storeHref(storeSlug, '?ver=todo&oferta=1'),
 ): string {
-  if (promo.categorySlug) return `/s/${storeSlug}?c=${encodeURIComponent(promo.categorySlug)}`
-  if (promo.brandCode) return `/s/${storeSlug}?b=${encodeURIComponent(promo.brandCode)}`
-  if (promo.hasProducts) return `/s/${storeSlug}?ver=todo&campana=${encodeURIComponent(promo.id)}`
+  if (promo.categorySlug) return storeHref(storeSlug, `?c=${encodeURIComponent(promo.categorySlug)}`)
+  if (promo.brandCode) return storeHref(storeSlug, `?b=${encodeURIComponent(promo.brandCode)}`)
+  if (promo.hasProducts) return storeHref(storeSlug, `?ver=todo&campana=${encodeURIComponent(promo.id)}`)
   return fallback
 }
 

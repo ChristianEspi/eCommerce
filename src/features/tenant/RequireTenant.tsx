@@ -6,6 +6,7 @@ import { useDefaultStoreSlug, useMyStores } from '@/features/storefront/default-
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { ErrorState, LoadingState, UnauthorizedState } from '@/shared/ui/states'
 import { useTenant } from './tenant-context'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Guard de tenant. Cada estado tiene su salida y ninguno cae en pantalla
@@ -77,7 +78,7 @@ export function RequireTenant({ children }: { children: ReactNode }) {
     // hay en `/account`. Y desde ahí la tienda está a un clic, en la cabecera
     // y en el botón de seguir comprando.
     if (propias.length === 1 && propias[0]) {
-      return <Navigate to={`/s/${propias[0].slug}/account`} replace />
+      return <Navigate to={storeHref(propias[0].slug, '/account')} replace />
     }
 
     return (
@@ -93,7 +94,7 @@ export function RequireTenant({ children }: { children: ReactNode }) {
                 key={tienda.slug}
                 variant="contained"
                 component={Link}
-                to={`/s/${tienda.slug}/account`}
+                to={storeHref(tienda.slug, '/account')}
               >
                 {t('tenant.buyer.enterStore').replace('{store}', tienda.name)}
               </Button>
@@ -102,7 +103,7 @@ export function RequireTenant({ children }: { children: ReactNode }) {
                 del despliegue, si es que hay una sola y por tanto no hay que
                 elegir por nadie. */}
             {propias.length === 0 && porDefecto.slug && (
-              <Button variant="contained" component={Link} to={`/s/${porDefecto.slug}`}>
+              <Button variant="contained" component={Link} to={storeHref(porDefecto.slug)}>
                 {t('landing.visit')}
               </Button>
             )}

@@ -22,6 +22,7 @@ import { AuthShell, CTA_SX, FieldLabel, ROUNDED_FIELD_SX } from './AuthShell'
 import { AuthActionError, signInWithPassword } from './authApi'
 import { PASSWORD_MAX_LENGTH } from './passwordPolicy'
 import { returnPathFrom, storefrontSlugOf } from './returnTo'
+import { domainStoreSlug, storeHref } from '@/features/storefront/storeHref'
 import { useSessionContext } from './session-context'
 
 const schema = z.object({
@@ -64,7 +65,9 @@ export function LoginPage() {
   // `startsWith('/')` no basta: `/\evil.com` empieza por `/` y el navegador
   // la resuelve a OTRO DOMINIO (P16-SaaS). `returnPathFrom` hace la misma
   // pregunta bien, para el estado y para la URL.
-  const from = returnPathFrom(location.state, location.search)
+  // En el dominio propio de un comercio, `/login` es el de SUS compradores: sin
+  // destino declarado vuelve a la portada de la tienda, nunca al panel.
+  const from = returnPathFrom(location.state, location.search) ?? (domainStoreSlug() ? '/' : null)
   const storeSlug = storefrontSlugOf(from)
   if (status === 'authenticated') return <Navigate to={from ?? '/app'} replace />
 
@@ -90,7 +93,7 @@ export function LoginPage() {
         storeSlug ? (
           <Box
             component={RouterLink}
-            to={`/s/${storeSlug}/register`}
+            to={storeHref(storeSlug, '/register')}
             state={{ from }}
             sx={{ fontWeight: 600, color: 'var(--accent-deep)' }}
           >

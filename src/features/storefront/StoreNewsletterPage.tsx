@@ -1,8 +1,9 @@
 import { Alert, Box, Button, Card, CardContent, Stack, Typography } from '@mui/material'
 import { useMutation } from '@tanstack/react-query'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { answerNewsletter, type NewsletterAction } from './newsletter'
+import { storeHref, useStoreSlug } from '@/features/storefront/storeHref'
 
 /**
  * `/s/:storeSlug/newsletter?action=…&token=…` — confirmar o dejar el boletín.
@@ -10,7 +11,7 @@ import { answerNewsletter, type NewsletterAction } from './newsletter'
  */
 export function StoreNewsletterPage() {
   const { t } = useI18n()
-  const { storeSlug } = useParams<{ storeSlug: string }>()
+  const storeSlug = useStoreSlug()
   const [params] = useSearchParams()
   const token = params.get('token') ?? ''
   const action: NewsletterAction = params.get('action') === 'unsubscribe' ? 'unsubscribe' : 'confirm'
@@ -39,7 +40,7 @@ export function StoreNewsletterPage() {
                 {t(action === 'confirm' ? 'store.newsletter.confirmAction' : 'store.newsletter.leaveAction')}
               </Button>
             )}
-            <Button component={Link} to={`/s/${storeSlug ?? ''}`} variant="text">
+            <Button component={Link} to={storeHref(storeSlug ?? '')} variant="text">
               {t('store.newsletter.back')}
             </Button>
           </Stack>

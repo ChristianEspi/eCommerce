@@ -9,6 +9,7 @@ import {
 } from '@/shared/seo/meta'
 import { resolveStoreDescription } from './identity'
 import type { PublicProduct, PublicStore } from './types'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Metadatos de las pantallas de la VITRINA (P15-SaaS).
@@ -40,7 +41,7 @@ function base(context: StoreSeoContext) {
 
 /** URL de la vitrina relativa al origen. La absoluta la compone el hook. */
 export function storePath(storeSlug: string, rest = ''): string {
-  return `/s/${storeSlug}${rest}`
+  return storeHref(storeSlug, rest)
 }
 
 /**

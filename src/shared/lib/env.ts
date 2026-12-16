@@ -25,6 +25,11 @@ export const APP_NAME = readEnv('VITE_APP_NAME') || 'eCommerce'
  */
 export const STOREFRONT_SLUG = readEnv('VITE_STOREFRONT_SLUG')
 /**
+ * URL de la plataforma (donde vive el panel). En el dominio propio de un
+ * comercio, `/admin` lleva aquí. Vacía: `/admin` explica dónde está el panel.
+ */
+export const PLATFORM_URL = readEnv('VITE_PLATFORM_URL')
+/**
  * Versión del build. La inyecta el despliegue; en local es `dev`.
  *
  * Existe para el área de diagnóstico (P02-SaaS): la primera pregunta de

@@ -88,6 +88,7 @@ import { privateMeta } from './seo'
 import { useCheckoutPrefill } from './useCheckoutPrefill'
 import { forgetPurchaseOrder, recallPurchaseOrder } from './purchaseOrderMemory'
 import { GiftCardField } from './GiftCardField'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Checkout: nombre, correo, teléfono, dirección y una referencia opcional.
@@ -201,7 +202,7 @@ export function StoreCheckoutPage() {
   // rastreen; esto impide que se indexen si alguien las enlaza desde fuera.
   useDocumentMeta(
     privateMeta(
-      { store, storeSlug, locale, pathname: `/s/${storeSlug}` },
+      { store, storeSlug, locale, pathname: storeHref(storeSlug) },
       t('store.checkout.title'),
       '/checkout',
     ),
@@ -910,8 +911,8 @@ export function StoreCheckoutPage() {
       // El token va en la URL, no solo en el state del router: es lo que hace
       // que la confirmacion sobreviva a una recarga y se pueda guardar.
       const permalink = order.access_token
-        ? `/s/${storeSlug}/order/${order.order_number}?t=${order.access_token}`
-        : `/s/${storeSlug}/order/${order.order_number}`
+        ? storeHref(storeSlug, `/order/${order.order_number}?t=${order.access_token}`)
+        : storeHref(storeSlug, `/order/${order.order_number}`)
       // El medio elegido viaja en el estado de navegacion y no en la URL: es
       // una preferencia del comprador, no parte de la direccion del pedido.
       // Al volver por el enlace permanente no estara, y la confirmacion
@@ -1005,7 +1006,7 @@ export function StoreCheckoutPage() {
                 to="/login"
                 // Vuelve AQUÍ al entrar: mandarlo al backoffice después de
                 // pedirle la sesión para comprar sería perderlo.
-                state={{ from: `/s/${storeSlug}/checkout` }}
+                state={{ from: storeHref(storeSlug, '/checkout') }}
                 variant="contained"
               >
                 {t('store.checkout.signIn')}
@@ -1027,7 +1028,7 @@ export function StoreCheckoutPage() {
             description={t('store.cart.emptyBody')}
             icon={<ShoppingCartRoundedIcon fontSize="small" />}
             action={
-              <Button component={Link} to={`/s/${storeSlug}`} variant="contained">
+              <Button component={Link} to={storeHref(storeSlug)} variant="contained">
                 {t('store.cart.continue')}
               </Button>
             }

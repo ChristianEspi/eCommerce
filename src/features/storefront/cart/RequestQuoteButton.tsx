@@ -10,6 +10,7 @@ import { useFeedback } from '@/shared/ui/feedback-context'
 import { useCommerceContext } from '../commerce/context'
 import { mapQuoteRequestCode, myQuotesKey, newRequestKey, quoteErrorCode, requestQuote } from '../quotes'
 import type { CartLine } from './cart'
+import { storeHref } from '@/features/storefront/storeHref'
 
 const MAX_NOTES = 1000
 
@@ -116,7 +117,7 @@ export function RequestQuoteButton({ storeSlug, lines }: { storeSlug: string; li
           {created ? (
             <>
               <Button onClick={() => setOpen(false)}>{t('common.close')}</Button>
-              <Button variant="contained" component={Link} to={`/s/${storeSlug}/account#cotizaciones`}>
+              <Button variant="contained" component={Link} to={storeHref(storeSlug, '/account#cotizaciones')}>
                 {t('store.cart.requestQuote.seeQuotes')}
               </Button>
             </>

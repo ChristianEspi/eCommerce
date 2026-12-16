@@ -15,6 +15,7 @@ import { TS } from '@/theme/tokens'
 import { useStoreAccounts, useSwitchStoreAccount } from './accounts'
 import { useBuyerCredit } from './buyerTerms'
 import { useCommerceContext } from './context'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Para quién se está comprando, dicho una vez y sin estorbar (H05-H06).
@@ -143,7 +144,7 @@ export function CommerceContextBar({ storeSlug }: { storeSlug: string }) {
         {/* El atajo de quien compra por referencia: SKU + cantidad al carrito. */}
         <MuiLink
           component={Link}
-          to={`/s/${storeSlug}/pedido-rapido`}
+          to={storeHref(storeSlug, '/pedido-rapido')}
           sx={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -160,7 +161,7 @@ export function CommerceContextBar({ storeSlug }: { storeSlug: string }) {
 
         <MuiLink
           component={Link}
-          to={`/s/${storeSlug}/account`}
+          to={storeHref(storeSlug, '/account')}
           sx={{ fontSize: TS.label, fontWeight: 700, color: 'var(--accent-deep)', flexShrink: 0 }}
         >
           {t('store.commerce.viewAccount')}

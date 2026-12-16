@@ -1,8 +1,9 @@
 import { Alert, Box, Button, Card, CardContent, Stack, Typography } from '@mui/material'
 import { useMutation } from '@tanstack/react-query'
-import { Link as RouterLink, useParams, useSearchParams } from 'react-router-dom'
+import { Link as RouterLink, useSearchParams } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { isUnsubscribeToken, unsubscribeCartReminders } from './cartRecovery'
+import { storeHref, useStoreSlug } from '@/features/storefront/storeHref'
 
 /**
  * `/s/:storeSlug/unsubscribe?token=…` — la baja de un clic de los recordatorios
@@ -23,7 +24,7 @@ import { isUnsubscribeToken, unsubscribeCartReminders } from './cartRecovery'
  */
 export function StoreUnsubscribePage() {
   const { t } = useI18n()
-  const { storeSlug } = useParams<{ storeSlug: string }>()
+  const storeSlug = useStoreSlug()
   const [params] = useSearchParams()
   const token = params.get('token')
   const valid = isUnsubscribeToken(token)
@@ -65,7 +66,7 @@ export function StoreUnsubscribePage() {
 
             {storeSlug && (
               <Box>
-                <Button component={RouterLink} to={`/s/${storeSlug}`} variant="text">
+                <Button component={RouterLink} to={storeHref(storeSlug)} variant="text">
                   {t('cartRecovery.unsubscribe.back')}
                 </Button>
               </Box>

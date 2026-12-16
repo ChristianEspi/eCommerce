@@ -14,6 +14,7 @@ import type { StorePromotion } from '../promotions'
 import { discountPercent, type PublicProduct } from '../types'
 import { Countdown } from './Countdown'
 import { ProductMedia } from './ProductMedia'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * La portada «FERIA DE OFERTAS» (Resumen v2 · tema Retail, `heroVariant: 'bento'`).
@@ -261,7 +262,7 @@ export function StoreBentoHero({
 
         <Box
           component={Link}
-          to={`/s/${storeSlug}?ver=todo&oferta=1`}
+          to={storeHref(storeSlug, '?ver=todo&oferta=1')}
           className="sf-bento-cta"
           sx={{
             position: 'relative',
@@ -426,7 +427,7 @@ function FeriaOfferCard({
         ) : null}
         <Typography
           component={Link}
-          to={`/s/${storeSlug}/product/${product.slug}`}
+          to={storeHref(storeSlug, `/product/${product.slug}`)}
           sx={{
             fontSize: 14,
             fontWeight: 700,

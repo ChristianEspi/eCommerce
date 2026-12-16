@@ -17,6 +17,7 @@ import { fetchMyOrderDetail, fetchMyOrderToken, myOrderDetailKey } from '../port
 import { useNavigate } from 'react-router-dom'
 import { EstadoChip } from './EstadoChip'
 import { OrderInvoiceBlock } from './OrderInvoiceBlock'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /** De quién son los pedidos que se enseñan: de la empresa o de la persona. */
 export type OrdersSource = 'business' | 'consumer'
@@ -83,7 +84,7 @@ export function MyOrderDrawer({
     mutationFn: () => fetchMyOrderToken(storeSlug, orderNumber ?? ''),
     onSuccess: (token) => {
       onClose()
-      navigate(`/s/${storeSlug}/order/${encodeURIComponent(orderNumber ?? '')}?t=${token}`)
+      navigate(storeHref(storeSlug, `/order/${encodeURIComponent(orderNumber ?? '')}?t=${token}`))
     },
     onError: () => notify(t('account.orders.openError'), 'error'),
   })

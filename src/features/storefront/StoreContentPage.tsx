@@ -7,6 +7,7 @@ import { TS } from '@/theme/tokens'
 import { ContentBlocks } from './components/ContentBlocks'
 import { useContentAssets, useStoreContent, useStorefront } from './hooks'
 import { contentMeta, notFoundMeta } from './seo'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Página administrable con URL propia: `/s/:storeSlug/p/:pageSlug`.
@@ -52,10 +53,10 @@ export function StoreContentPage() {
     content.isPending
       ? null
       : page && content.data?.cms
-        ? contentMeta({ store, storeSlug, locale, pathname: `/s/${storeSlug}` }, page, ogImage)
+        ? contentMeta({ store, storeSlug, locale, pathname: storeHref(storeSlug) }, page, ogImage)
         : notFoundMeta({
             title: t('store.content.notFound'),
-            pathname: `/s/${storeSlug}/p/${pageSlug ?? ''}`,
+            pathname: storeHref(storeSlug, `/p/${pageSlug ?? ''}`),
             siteName: store.name,
             locale,
           }),

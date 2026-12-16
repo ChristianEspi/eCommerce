@@ -62,6 +62,7 @@ import { promotionHref } from './promotions'
 import { homeMeta } from './seo'
 import { findSizeAttributes, formatAttributeParam, parseAttributeParam } from './sizeFinder'
 import { currencySymbol } from '@/shared/lib/format'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * La vista rápida se carga APARTE.
@@ -1330,7 +1331,7 @@ export function StoreHomePage() {
               className="sf-plp-crumbs"
               sx={{ fontSize: TS.label, color: 'var(--muted)', mb: 0.5 }}
             >
-              <MuiLink component={Link} to={`/s/${storeSlug}`} underline="hover" sx={{ fontSize: TS.label, color: 'var(--muted)' }}>
+              <MuiLink component={Link} to={storeHref(storeSlug)} underline="hover" sx={{ fontSize: TS.label, color: 'var(--muted)' }}>
                 {t('store.nav.home')}
               </MuiLink>
               {trail.length === 0 ? (
@@ -1370,7 +1371,7 @@ export function StoreHomePage() {
           ) : (
           <MuiLink
             component={Link}
-            to={`/s/${storeSlug}`}
+            to={storeHref(storeSlug)}
             sx={{
               fontSize: TS.label,
               fontWeight: 700,
@@ -1517,7 +1518,7 @@ export function StoreHomePage() {
               audiencia !== 'consumer' ? (
                 <Button
                   component={Link}
-                  to={`/s/${storeSlug}/pedido-rapido`}
+                  to={storeHref(storeSlug, '/pedido-rapido')}
                   variant="outlined"
                   size="small"
                   startIcon={<BoltRoundedIcon />}

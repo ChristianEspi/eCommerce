@@ -20,6 +20,7 @@ import { themeDataAttributes } from '../theme/theme-context'
 import { useStorefrontTheme } from '../theme/useStorefrontTheme'
 import { useQuotedCart } from './useQuotedCart'
 import { ReferenceTotal } from '../components/ReferencePrice'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Panel lateral del carrito: el mismo carrito que la página, y por tanto el
@@ -272,7 +273,7 @@ export function CartDrawer({ storeSlug }: { storeSlug: string }) {
             <Stack sx={{ gap: 0.5 }} className="sf-drawer-actions">
               <Button
                 component={Link}
-                to={`/s/${storeSlug}/checkout`}
+                to={storeHref(storeSlug, '/checkout')}
                 variant="contained"
                 size="large"
                 onClick={closeCart}
@@ -292,7 +293,7 @@ export function CartDrawer({ storeSlug }: { storeSlug: string }) {
               </Stack>
               <Button
                 component={Link}
-                to={`/s/${storeSlug}/cart`}
+                to={storeHref(storeSlug, '/cart')}
                 onClick={closeCart}
                 fullWidth
                 className="sf-drawer-view"

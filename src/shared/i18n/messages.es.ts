@@ -290,6 +290,10 @@ export const es = {
     'landing.visit': 'Ver la tienda',
     'landing.visitNamed': 'Ver {store}',
     'landing.hint': 'La tienda pública no necesita cuenta; el backoffice sí.',
+    'domain.admin.title': 'El panel de administración está en la plataforma',
+    'domain.admin.body': 'Esta dirección es la de la tienda. Para administrarla entra desde la dirección de tu plataforma EBIM.',
+    'domain.admin.go': 'Ir al panel',
+    'domain.admin.redirecting': 'Te llevamos al panel de administración…',
     'auth.title': 'Inicia sesión',
     'auth.subtitle':
       'Usa la cuenta EBIM que te dio de alta el administrador de tu empresa. Si no la tienes, pídesela.',

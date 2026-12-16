@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { SelectField } from '@/shared/ui/SelectField'
 import type { IntakeLine } from './intake'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * «Flucoxin 150 mg Cápsula · Caja x 2» → «Caja x 2»: el nombre del producto ya
@@ -45,7 +46,7 @@ export function PresentationPicker({
       <Button
         size="small"
         component={Link}
-        to={`/s/${storeSlug}/product/${product.slug}`}
+        to={storeHref(storeSlug, `/product/${product.slug}`)}
         target="_blank"
         rel="noopener"
       >

@@ -6,6 +6,7 @@ interface ImportMetaEnv {
   readonly VITE_EBIM_HUB_URL?: string
   readonly VITE_EBIM_APP_SLUG?: string
   readonly VITE_APP_NAME?: string
+  readonly VITE_PLATFORM_URL?: string
 }
 
 interface ImportMeta {

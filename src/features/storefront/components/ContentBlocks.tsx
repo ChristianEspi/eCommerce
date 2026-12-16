@@ -24,6 +24,7 @@ import { ProductMedia } from './ProductMedia'
 import { LoopingRow } from './LoopingRow'
 import { StoreSectionFrame } from './StoreSectionFrame'
 import { StoreSplitBand } from './StoreSplitBand'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Las puertas de categoría se mudaron a `CategoryDoors.tsx` en Storefront
@@ -1329,7 +1330,7 @@ function CollectionCard({
   return (
     <Card
       component={Link}
-      to={`/s/${storeSlug}/product/${item.slug}`}
+      to={storeHref(storeSlug, `/product/${item.slug}`)}
       data-card-variant={variante}
       sx={{
         p: editorial ? 0 : 1.5,

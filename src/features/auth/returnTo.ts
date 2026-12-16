@@ -1,4 +1,5 @@
 import { internalPathOr, isInternalPath } from '@/domain/href'
+import { storeSlugOfPath } from '@/features/storefront/storeHref'
 
 /**
  * A dónde vuelve alguien después de entrar, registrarse o cambiar la clave (N02).
@@ -26,10 +27,11 @@ export function returnPathOr(state: unknown, search: string, fallback: string, p
   return internalPathOr(returnPathFrom(state, search, param), fallback)
 }
 
-const STOREFRONT_PATH = /^\/s\/([a-z0-9][a-z0-9-]{0,62})(?:[/?#]|$)/
-
-/** El slug de la tienda si el destino es una ruta de vitrina (`/s/:slug/...`), si no `null`. */
+/**
+ * El slug de la tienda si el destino es una ruta de vitrina (`/s/:slug/...`, o
+ * cualquier ruta de la tienda en su dominio propio), si no `null`.
+ */
 export function storefrontSlugOf(path: string | null): string | null {
   if (!isInternalPath(path)) return null
-  return STOREFRONT_PATH.exec(path)?.[1] ?? null
+  return storeSlugOfPath(path)
 }

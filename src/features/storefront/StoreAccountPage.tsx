@@ -38,6 +38,7 @@ import { MyOrdersSection } from './account/MyOrdersSection'
 import { MySuggestionsSection } from './account/MySuggestionsSection'
 import { useStorefrontOptional } from './hooks'
 import { privateMeta } from './seo'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Área de cuenta del comprador B2B (P05-SaaS).
@@ -85,7 +86,7 @@ export function StoreAccountPage() {
             store: storefront.store,
             storeSlug: storefront.storeSlug,
             locale,
-            pathname: `/s/${storefront.storeSlug}`,
+            pathname: storeHref(storefront.storeSlug),
           },
           t('account.title'),
           '/account',
@@ -134,7 +135,7 @@ export function StoreAccountPage() {
             {storefront && (
               <Button
                 component={Link}
-                to={`/s/${storefront.storeSlug}/register`}
+                to={storeHref(storefront.storeSlug, '/register')}
                 state={{ from: location.pathname }}
                 variant="outlined"
                 size="small"
@@ -324,7 +325,7 @@ export function StoreAccountPage() {
               variant="contained"
               size="small"
               component={Link}
-              to={`/s/${storefront.storeSlug}/pedido-rapido`}
+              to={storeHref(storefront.storeSlug, '/pedido-rapido')}
               startIcon={<BoltRoundedIcon fontSize="small" />}
             >
               {t('store.quickOrder.open')}
@@ -333,7 +334,7 @@ export function StoreAccountPage() {
               variant="outlined"
               size="small"
               component={Link}
-              to={`/s/${storefront.storeSlug}`}
+              to={storeHref(storefront.storeSlug)}
               startIcon={<StorefrontRoundedIcon fontSize="small" />}
             >
               {t('account.keepShopping')}

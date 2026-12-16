@@ -8,6 +8,7 @@ import { TS } from '@/theme/tokens'
 import { iconoDe } from '../categoryIcon'
 import { tintFor } from '../tint'
 import type { PublicCategory } from '../types'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Una categoría con lo que cuelga de ella, hasta el fondo.
@@ -155,7 +156,7 @@ export function StoreCategoryNav({
               el estilo (storefront.css). */}
           <Box
             component={Link}
-            to={`/s/${storeSlug}?ver=todo`}
+            to={storeHref(storeSlug, '?ver=todo')}
             className="sf-catnav-all"
             sx={{ display: 'none' }}
           >
@@ -174,7 +175,7 @@ export function StoreCategoryNav({
                 className="sf-catnav-item"
                 component={desplegable ? 'button' : Link}
                 type={desplegable ? 'button' : undefined}
-                to={desplegable ? undefined : `/s/${storeSlug}?c=${encodeURIComponent(category.slug)}`}
+                to={desplegable ? undefined : storeHref(storeSlug, `?c=${encodeURIComponent(category.slug)}`)}
                 aria-expanded={desplegable ? abierta === category.slug : undefined}
                 aria-current={activa ? 'true' : undefined}
                 onClick={
@@ -252,9 +253,9 @@ export function StoreCategoryNav({
               hace la portada para su banda: misma clave de TanStack, cero
               peticiones nuevas. */}
           {showOffers ? (
-            <PuertaFija to={`/s/${storeSlug}?ver=todo&oferta=1`} label={t('store.nav.offers')} door="offers" />
+            <PuertaFija to={storeHref(storeSlug, '?ver=todo&oferta=1')} label={t('store.nav.offers')} door="offers" />
           ) : null}
-          <PuertaFija to={`/s/${storeSlug}?ver=todo#marcas`} label={t('store.nav.brands')} door="brands" />
+          <PuertaFija to={storeHref(storeSlug, '?ver=todo#marcas')} label={t('store.nav.brands')} door="brands" />
         </Stack>
       </Container>
 
@@ -300,7 +301,7 @@ export function StoreCategoryNav({
                     saber cuál. */}
                 <Box
                   component={Link}
-                  to={`/s/${storeSlug}?c=${encodeURIComponent(category.slug)}`}
+                  to={storeHref(storeSlug, `?c=${encodeURIComponent(category.slug)}`)}
                   className="sf-catnav-panel-all"
                   sx={{
                     fontSize: TS.label,
@@ -383,7 +384,7 @@ function RamaDeCategorias({
     >
       <Box
         component={Link}
-        to={`/s/${storeSlug}?c=${encodeURIComponent(rama.category.slug)}`}
+        to={storeHref(storeSlug, `?c=${encodeURIComponent(rama.category.slug)}`)}
         sx={{
           display: 'block',
           py: 0.5,

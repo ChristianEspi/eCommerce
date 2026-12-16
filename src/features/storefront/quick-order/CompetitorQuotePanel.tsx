@@ -59,6 +59,7 @@ import {
 import type { IntakeAcceptedLine } from './IntakePanel'
 import { PresentationPicker } from './PresentationPicker'
 import { SubstituteNote } from './SubstituteNote'
+import { storeHref } from '@/features/storefront/storeHref'
 
 interface Choice {
   readonly checked: boolean
@@ -466,7 +467,7 @@ export function CompetitorQuotePanel({
             {requested && (
               <Alert severity="success">
                 {t('store.compareQuote.requested').replace('{number}', requested)}{' '}
-                <Link to={`/s/${storeSlug}/account#cotizaciones`}>{t('store.cart.requestQuote.seeQuotes')}</Link>
+                <Link to={storeHref(storeSlug, '/account#cotizaciones')}>{t('store.cart.requestQuote.seeQuotes')}</Link>
               </Alert>
             )}
             {askBetter.isError && <Alert severity="error">{t(mapQuoteRequestCode(quoteErrorCode(askBetter.error)))}</Alert>}

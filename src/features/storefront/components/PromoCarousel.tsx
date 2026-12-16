@@ -10,6 +10,7 @@ import { SectionHeading } from './SectionHeading'
 import { moneyCorto, offerBadge, vigenciaTexto } from '../offer'
 import { promotionHref, type StorePromotion } from '../promotions'
 import { PromoBackgroundVideo } from './PromoBackgroundVideo'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /** Cada cuánto pasa sola. Seis segundos: lo que se tarda en leer un cartel. */
 const INTERVALO_MS = 6000
@@ -251,7 +252,7 @@ function PromoSlide({
    * marca—; al catálogo cuando la campaña es de pedido entero. Un botón que
    * lleva a una lista donde no se ve la oferta es peor que no ponerlo.
    */
-  const destino = promotionHref(promo, storeSlug, `/s/${storeSlug}`)
+  const destino = promotionHref(promo, storeSlug, storeHref(storeSlug))
 
   return (
     <Card

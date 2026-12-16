@@ -7,6 +7,7 @@ import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { useCart } from '../cart/cart-context'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Rediseño v3 · La barra inferior del teléfono.
@@ -30,7 +31,7 @@ export function StoreBottomBar({ storeSlug }: { storeSlug: string }) {
   const { pathname, search } = useLocation()
   const { count, openCart } = useCart()
 
-  const base = `/s/${storeSlug}`
+  const base = storeHref(storeSlug)
   const resto = pathname.slice(base.length)
   if (/^\/(product|cart|checkout)(\/|$)/.test(resto)) return null
 

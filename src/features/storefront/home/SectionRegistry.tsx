@@ -37,6 +37,7 @@ import type { ResolvedPresentation } from '../theme/presentation'
 import type { HomeSectionData, HomeSectionRegistry } from './types'
 import { sanitizeHomeVideos } from '../homeVideos'
 import { lazyPage } from '@/app/lazyPage'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * El contenido del CMS llega por `lazy` (Storefront V2 · P14).
@@ -599,7 +600,7 @@ export const HOME_SECTIONS: HomeSectionRegistry = {
               categories={familias}
               storeSlug={data.storeSlug}
               ariaLabel={data.t('store.categories.shopBy')}
-              offersHref={data.hayOfertas ? `/s/${data.storeSlug}?ver=todo&oferta=1` : null}
+              offersHref={data.hayOfertas ? storeHref(data.storeSlug, '?ver=todo&oferta=1') : null}
             />
           ) : circulos ? (
             <CategoryCircles
@@ -673,7 +674,7 @@ export const HOME_SECTIONS: HomeSectionRegistry = {
           brands={marcas}
           selected={data.brandSelected}
           onSelect={data.onSelectBrand}
-          seeAllHref={`/s/${data.storeSlug}?ver=todo`}
+          seeAllHref={storeHref(data.storeSlug, '?ver=todo')}
         />
       )
     }
@@ -704,7 +705,7 @@ export const HOME_SECTIONS: HomeSectionRegistry = {
           brands={marcas}
           selected={data.brandSelected}
           onSelect={data.onSelectBrand}
-          seeAllHref={`/s/${data.storeSlug}?ver=todo`}
+          seeAllHref={storeHref(data.storeSlug, '?ver=todo')}
         />
       )
     }
@@ -714,7 +715,7 @@ export const HOME_SECTIONS: HomeSectionRegistry = {
         brands={marcas}
         selected={data.brandSelected}
         onSelect={data.onSelectBrand}
-        seeAllHref={`/s/${data.storeSlug}?ver=todo`}
+        seeAllHref={storeHref(data.storeSlug, '?ver=todo')}
       />
     )
   },
@@ -738,7 +739,7 @@ export const HOME_SECTIONS: HomeSectionRegistry = {
       loading={data.cargandoNovedades}
       storeSlug={data.storeSlug}
       thumbnails={data.thumbsNovedades}
-      seeAllHref={`/s/${data.storeSlug}?ver=todo&sort=recent`}
+      seeAllHref={storeHref(data.storeSlug, '?ver=todo&sort=recent')}
       onPrefetch={data.onPrefetch}
       onQuickView={data.onQuickView}
       favorites={data.favorites}
@@ -785,7 +786,7 @@ export const HOME_SECTIONS: HomeSectionRegistry = {
         // El ranking puede traer productos que no están en la primera página del
         // catálogo, así que sus miniaturas van en su propio lote.
         thumbnails={real ? data.thumbsMasVendido : data.thumbsCatalogo}
-        seeAllHref={`/s/${data.storeSlug}?ver=todo`}
+        seeAllHref={storeHref(data.storeSlug, '?ver=todo')}
         onPrefetch={data.onPrefetch}
         onQuickView={data.onQuickView}
         favorites={data.favorites}
@@ -817,7 +818,7 @@ export const HOME_SECTIONS: HomeSectionRegistry = {
       loading={data.cargandoCatalogo}
       storeSlug={data.storeSlug}
       thumbnails={data.thumbsCatalogo}
-      seeAllHref={`/s/${data.storeSlug}?ver=todo`}
+      seeAllHref={storeHref(data.storeSlug, '?ver=todo')}
       onPrefetch={data.onPrefetch}
       onQuickView={data.onQuickView}
       favorites={data.favorites}

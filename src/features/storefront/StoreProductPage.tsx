@@ -83,6 +83,7 @@ import {
   type PublicVariant,
 } from './types'
 import { lazyPage } from '@/app/lazyPage'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Ficha de producto: galería, precio, disponibilidad, descripción, cantidad,
@@ -210,11 +211,11 @@ export function StoreProductPage() {
   const heroImage = gallery.data?.find((image) => image.url)?.url ?? null
   useDocumentMeta(
     product.data
-      ? productMeta({ store, storeSlug, locale, pathname: `/s/${storeSlug}` }, product.data, heroImage)
+      ? productMeta({ store, storeSlug, locale, pathname: storeHref(storeSlug) }, product.data, heroImage)
       : product.isError
         ? notFoundMeta({
             title: t('store.product.notFound'),
-            pathname: `/s/${storeSlug}/product/${productSlug ?? ''}`,
+            pathname: storeHref(storeSlug, `/product/${productSlug ?? ''}`),
             siteName: store.name,
             locale,
           })
@@ -234,7 +235,7 @@ export function StoreProductPage() {
             title={t('store.product.notFound')}
             description={t('store.product.notFoundBody')}
             action={
-              <Button component={Link} to={`/s/${storeSlug}`} variant="contained">
+              <Button component={Link} to={storeHref(storeSlug)} variant="contained">
                 {t('store.product.back')}
               </Button>
             }
@@ -316,8 +317,8 @@ export function StoreProductPage() {
   )
 
   const salidaAlCatalogo = item.category_slug
-    ? `/s/${storeSlug}?c=${encodeURIComponent(item.category_slug)}`
-    : `/s/${storeSlug}?ver=todo`
+    ? storeHref(storeSlug, `?c=${encodeURIComponent(item.category_slug)}`)
+    : storeHref(storeSlug, '?ver=todo')
 
   /** La ficha de datos: va en su pestaña y, resumida, junto a la descripción. */
   const fichaDeDatos = (
@@ -482,12 +483,12 @@ export function StoreProductPage() {
         <AppBreadcrumbs
           ariaLabel={t('store.product.breadcrumb')}
           items={[
-            { label: t('store.catalog.title'), to: `/s/${storeSlug}` },
+            { label: t('store.catalog.title'), to: storeHref(storeSlug) },
             ...(item.category_name && item.category_slug
               ? [
                   {
                     label: item.category_name,
-                    to: `/s/${storeSlug}?c=${encodeURIComponent(item.category_slug)}`,
+                    to: storeHref(storeSlug, `?c=${encodeURIComponent(item.category_slug)}`),
                   },
                 ]
               : []),
@@ -1092,7 +1093,7 @@ function AddToCart({
               quantity,
             })
             void agregar(product, quantity, selected).then((ok) => {
-              if (ok) navigate(`/s/${storeSlug}/checkout`)
+              if (ok) navigate(storeHref(storeSlug, '/checkout'))
             })
           }}
           sx={{ minHeight: 46, textTransform: 'none', fontWeight: 700 }}
