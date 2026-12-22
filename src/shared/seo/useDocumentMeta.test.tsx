@@ -130,3 +130,27 @@ describe('useDocumentMeta', () => {
     expect(head().querySelector('link[rel="canonical"]')).toBe(canonical)
   })
 })
+
+describe('useDocumentMeta · dominio propio (DOM-08)', () => {
+  it('con dominio verificado y conectado, canonical y og:url van a ese dominio', async () => {
+    const { CanonicalOriginContext } = await import('./canonical-origin')
+    const view = render(
+      <CanonicalOriginContext.Provider value="https://tienda1-test.ebim.pe">
+        <Page value={meta()} />
+      </CanonicalOriginContext.Provider>,
+    )
+    expect(head().querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://tienda1-test.ebim.pe/product/silla-roble',
+    )
+    expect(content('meta[property="og:url"]')).toBe('https://tienda1-test.ebim.pe/product/silla-roble')
+    view.unmount()
+  })
+
+  it('sin dominio propio, el canonical usa el origen de la página, como siempre', () => {
+    const view = render(<Page value={meta()} />)
+    expect(head().querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      `${window.location.origin}/s/casa-verde/product/silla-roble`,
+    )
+    view.unmount()
+  })
+})

@@ -48,7 +48,9 @@ HTTPS y el otro apunta tu dominio a la tienda. Créalos igual que el TXT.
 - Con **Comprobar registros** ves cuáles ya están publicados.
 
 Cuando el hosting confirme el certificado, tu tienda abre en `https://www.mitienda.pe`. Los correos de pedidos,
-de carrito abandonado y de novedades enlazan a tu dominio, y el sitemap también.
+de carrito abandonado y de novedades enlazan a tu dominio, y el sitemap también. Quien entre por la dirección
+anterior de la plataforma llega a la misma página en tu dominio, y los buscadores indexan tu dominio, no el de
+la plataforma.
 
 ## Cuánto tarda
 
