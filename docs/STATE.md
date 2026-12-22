@@ -11,7 +11,7 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
-## DOM-07 · Acceso de compradores desde el dominio propio (2026-12-22) — EN ORIGIN/DEV, MIGRACIÓN SIN APLICAR
+## DOM-07 · Acceso de compradores desde el dominio propio (2026-12-22) — APLICADO EN QAS, FALTA VITE_PLATFORM_URL
 
 - Opción B aprobada por el operador. Detalle en `docs/propuestas/2026-12-22-dom-07-acceso-desde-dominio-propio.md`
   §10. Los enlaces de correo terminan en la plataforma. Después de la clave nueva se ofrece «Volver a <Tienda>»,
@@ -19,9 +19,9 @@ el recorrido SaaS P00–P17 queda cerrado)
   vínculo B2B que da de alta el comercio no cuenta).
 - **Auth de QAS corregido** (Management API): `site_url` y URL permitidas ya no apuntan a `localhost`. Valores
   anteriores: `site_url = http://localhost:5173` y solo URLs `localhost`.
-- **Falta:**
-  - aplicar en QAS `20261222100000_store_return_origin_for_me.sql`;
-  - `VITE_PLATFORM_URL` en la app de Amplify que sirve dominios propios.
+- Migración `20261222100000_store_return_origin_for_me.sql` aplicada en QAS y registrada (2026-12-22). Solo
+  `authenticated` la ejecuta; sin sesión, 401.
+- **Falta:** `VITE_PLATFORM_URL` en la app de Amplify que sirve dominios propios (consola de AWS).
 - `playwright.config.ts`: el servidor de E2E arranca con `VITE_PLATFORM_URL` = él mismo.
 
 ## E2E de MFA en QAS (MFA-12 / ECOM-16, 2026-12-22) — VERDE
