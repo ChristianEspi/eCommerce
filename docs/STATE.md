@@ -11,6 +11,18 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
+## Pendientes externos para el 2026-12-23 (AWS / Amplify / buzón)
+
+Pausados por el operador el 2026-12-22. Ninguno requiere código:
+1. **Amplify ↔ origin:** la app `d1bk7wlkgx9eqm` despliega QAS desde `upstream/qas`. Reconectarla a
+   `origin/qas` para que lo subido llegue a la URL de QAS.
+2. **`VITE_PLATFORM_URL`** = `https://qas.d1bk7wlkgx9eqm.amplifyapp.com` en las variables de Amplify (DOM-07,
+   ECOM-19), y volver a construir.
+3. **Regla `/sitemap.xml`** (ECOM-22): no se aplica (404 HTML de Amplify, sin llamadas a la función). Revisar que
+   sea la primera regla, que esté en la app correcta y que sea `200 (Rewrite)`.
+4. **IAM de AWS** (DOM-02, ECOM-20) y **buzón** de coordinación: copiar la propuesta ecommerce-003 y autorizar
+   MFA-15 (ECOM-21).
+
 ## DOM-07 · Acceso de compradores desde el dominio propio (2026-12-22) — APLICADO EN QAS, FALTA VITE_PLATFORM_URL
 
 - Opción B aprobada por el operador. Detalle en `docs/propuestas/2026-12-22-dom-07-acceso-desde-dominio-propio.md`
