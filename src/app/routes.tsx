@@ -22,6 +22,9 @@ const LoginPage = lazyPage(() => import('@/features/auth/LoginPage').then((m) =>
 const ForgotPasswordPage = lazyPage(() =>
   import('@/features/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })),
 )
+const AccountConfirmedPage = lazyPage(() =>
+  import('@/features/auth/AccountConfirmedPage').then((m) => ({ default: m.AccountConfirmedPage })),
+)
 const ResetPasswordPage = lazyPage(() =>
   import('@/features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })),
 )
@@ -250,6 +253,8 @@ export const routes: RouteObject[] = [
   { path: '/login', element: withSuspense(<LoginPage />), errorElement: <RootErrorRoute /> },
   { path: '/recuperar', element: withSuspense(<ForgotPasswordPage />), errorElement: <RootErrorRoute /> },
   { path: '/nueva-clave', element: withSuspense(<ResetPasswordPage />), errorElement: <RootErrorRoute /> },
+  // DOM-07: confirmación de una cuenta creada en el dominio propio de una tienda. Solo en la plataforma.
+  { path: '/cuenta-confirmada', element: withSuspense(<AccountConfirmedPage />), errorElement: <RootErrorRoute /> },
   // Pública: la lee el técnico del ERP del cliente, que no tiene cuenta en el
   // panel. `/api/*` cae en la misma guía (`/api/v1`, `/api/docs`…).
   { path: '/api', element: withSuspense(<ApiDocsPage />), errorElement: <RootErrorRoute /> },

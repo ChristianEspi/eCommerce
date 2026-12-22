@@ -86,6 +86,10 @@ magic link. Se propone un handoff:
 Así el dominio del comercio nunca recibe tokens de Auth directamente, y un comercio no puede pedir el flujo de
 un usuario ajeno para su dominio. Falta su diseño detallado y la aprobación.
 
+*2026-12-22:* **aprobada e implementada** la opción B. Diseño detallado en `docs/propuestas/2026-12-22-dom-07-acceso-desde-dominio-propio.md`. Recomienda
+otra variante, sin traspaso de sesión: el flujo termina en la plataforma y la persona vuelve a entrar en el
+dominio, que solo se ofrece si ya es cliente de esa tienda.
+
 ## Consecuencias
 
 - Mientras no exista el handoff, los correos de cuenta de una tienda con dominio propio abren en la URL de la

@@ -67,6 +67,21 @@ quedarse con contraseñas y códigos de MFA de su personal.
 `https://qas.d1bk7wlkgx9eqm.amplifyapp.com`), en Amplify › Variables de entorno, y volver a construir. Sin ella,
 `/admin` explica que el panel está en la plataforma pero no puede llevar a él.
 
+## Correos de cuenta desde el dominio (DOM-07, 2026-12-22)
+
+Recuperar la contraseña y confirmar una cuenta nueva desde `https://www.cliente.pe` funcionan así:
+1. El enlace del correo va a la **plataforma** (`/nueva-clave?tienda=<slug>` o `/cuenta-confirmada?tienda=<slug>`).
+2. La persona termina ahí. La sesión de la plataforma se cierra.
+3. Se ofrece **«Volver a <Tienda>»**, que lleva a `https://www.cliente.pe/login` con un aviso.
+
+Ningún token llega al dominio del comercio. Al recuperar la contraseña, la vuelta al dominio solo se ofrece si
+la cuenta ya es cliente de esa tienda (`store_return_origin_for_me`).
+
+Requisitos:
+- `VITE_PLATFORM_URL` en las variables de Amplify. Sin ella, el formulario lo dice y no envía nada.
+- La URL de la plataforma en las URL permitidas de Auth (`<plataforma>/**`). El dominio del comercio **nunca**
+  va ahí.
+
 ## Sitemap en el dominio (2026-12-22)
 
 `https://www.cliente.pe/sitemap.xml` lo genera la función `storefront-seo` con las URL limpias del dominio.
@@ -99,9 +114,6 @@ tiendas, así que no puede anunciar el sitemap de cada una.
 
 ## Pendiente
 
-- **Login y recuperación desde el dominio propio (DOM-07).** Falta un handoff seguro: el redirect de Auth
-  siempre al dominio de la plataforma y de ahí al del comercio. Nunca el dominio del comercio en la lista de
-  Auth. Diseño propuesto en el ADR 026.
 - **Alta automática en Amplify (DOM-05).** Depende de un usuario IAM de mínimo privilegio (DOM-02).
 
 ## Reglas que hace cumplir la base

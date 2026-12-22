@@ -1338,6 +1338,19 @@ export const es = {
     'auth.reset.confirmRequired': 'Repite la contraseña',
     'auth.reset.mismatch': 'Las dos contraseñas no coinciden',
     'auth.reset.requestAgain': 'Pedir un enlace nuevo',
+    // DOM-07: el enlace del correo de una tienda con dominio propio termina en la
+    // plataforma; desde aquí se vuelve a la tienda, sin sesión, a entrar.
+    'auth.return.passwordDone': 'Tu contraseña se actualizó.',
+    'auth.return.accountDone': 'Tu cuenta está confirmada.',
+    'auth.return.backTo': 'Volver a {store}',
+    'auth.return.backToHint': 'Entra en {domain} con tu correo y la contraseña nueva.',
+    'auth.return.accountHint': 'Entra en {domain} con tu correo y tu contraseña.',
+    'auth.return.noStore': 'Ya puedes entrar con tu correo y la contraseña nueva.',
+    'auth.return.checking': 'Un momento…',
+    'auth.notice.passwordUpdated': 'Tu contraseña se actualizó. Entra con la nueva.',
+    'auth.notice.accountConfirmed': 'Tu cuenta está confirmada. Ya puedes entrar.',
+    'auth.error.platformUrlMissing':
+      'No se puede enviar el enlace desde esta dirección. Escríbenos o entra desde la tienda en la plataforma EBIM.',
     'tenant.unauthorized.title': 'Tu cuenta no está habilitada para eCommerce',
     // Para el comprador que compra en más de una tienda. No se elige por él:
     // son SUS tiendas, no la lista de clientes del SaaS.

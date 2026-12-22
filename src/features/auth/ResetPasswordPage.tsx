@@ -14,7 +14,10 @@ import { R } from '@/theme/tokens'
 import { AuthShell, CTA_SX, FieldLabel, ROUNDED_FIELD_SX } from './AuthShell'
 import { AuthActionError, updatePassword } from './authApi'
 import { MIN_PASSWORD_LENGTH, PASSWORD_MAX_LENGTH } from './passwordPolicy'
-import { returnPathOr } from './returnTo'
+import { returnPathFrom, returnPathOr } from './returnTo'
+import { StoreReturnPanel } from './StoreReturnPanel'
+import { storeParamOf } from './storeReturn'
+import { domainStoreSlug } from '@/features/storefront/storeHref'
 import { useSessionContext } from './session-context'
 
 const schema = z
@@ -38,6 +41,10 @@ type FormValues = z.infer<typeof schema>
  *
  * Al terminar va a `?returnTo=` si es una ruta interna (la cuenta de la tienda
  * de la que se pidió el enlace, N02) y a `/app` si no, como siempre.
+ *
+ * DOM-07: con `?tienda=<slug>` el enlace se pidió desde el DOMINIO PROPIO de esa
+ * tienda y terminó aquí, en la plataforma. Al terminar no se navega: se ofrece
+ * volver a la tienda (`StoreReturnPanel`), que decide la base.
  */
 export function ResetPasswordPage() {
   const { t } = useI18n()
@@ -69,6 +76,16 @@ export function ResetPasswordPage() {
     }
   }
 
+  // Solo en la plataforma: en el dominio propio el enlace nunca llega aquí con `?tienda=`.
+  const tienda = domainStoreSlug() === null ? storeParamOf(location.search) : null
+
+  if (done && tienda) {
+    return (
+      <AuthShell title={t('auth.reset.title')} subtitle={t('auth.reset.subtitle')}>
+        <StoreReturnPanel kind="password" slug={tienda} returnTo={returnPathFrom(null, location.search, 'returnTo')} />
+      </AuthShell>
+    )
+  }
   if (status === 'loading') return <LoadingState />
   if (done) return <Navigate to={returnPathOr(null, location.search, '/app', 'returnTo')} replace />
 
