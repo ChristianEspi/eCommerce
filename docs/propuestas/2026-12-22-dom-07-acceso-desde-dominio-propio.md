@@ -3,7 +3,8 @@
 - **Fecha:** 2026-12-22
 - **De:** ecommerce
 - **Para:** operador de eCommerce (aprobación). No toca el contrato de plataforma: es solo de eCommerce.
-- **Estado:** PROPUESTA — pendiente de aprobación (ECOM-19)
+- **Estado:** APROBADA por el operador el 2026-12-22 (opción B, regla de vuelta y corrección de Auth de QAS).
+  Implementada el mismo día; ver §10.
 - **Relacionado:** ADR 026 (§ «Propuesto: login y recuperación desde el dominio»), QA-01 (el dominio del
   comercio fuera de las URL permitidas de Auth), `docs/operacion/DOMINIO_PROPIO.md`
 
@@ -170,3 +171,28 @@ Sin Edge Functions nuevas. Despliegue: migración en QAS, después el front.
 2. **Regla de vuelta:** solo se ofrece volver al dominio si la cuenta ya es cliente de esa tienda. Si no, la
    persona se queda en la plataforma.
 3. **Corregir la configuración de Auth de QAS** (§6.1) por la Management API.
+
+## 10. Implementación (2026-12-22)
+
+- Auth de QAS corregido por la Management API: `site_url` = URL de QAS y URL permitidas =
+  `https://qas.d1bk7wlkgx9eqm.amplifyapp.com/**` más `localhost`.
+- **Ajuste a §5.2, regla de vuelta.** El vínculo B2B (`business_account_users`) **no** cuenta: lo da de alta el
+  comercio, incluso como `active`, para cualquier correo que ya tenga cuenta. Si contara, un comercio podría
+  «vincular» a un ajeno y saltarse la regla. Cuentan solo filas que escribe la propia persona desde su sesión:
+  - un carrito suyo en esa tienda;
+  - una dirección de consumidor en esa tienda;
+  - haber elegido una cuenta de empresa de esa sociedad (`buyer_account_selections`).
+
+  Los pedidos tampoco cuentan: tienen `customer_email` y no `user_id`, y el comercio puede crearlos.
+- **Ajuste a §5.2, cuenta confirmada.** Usa `store_public_origin`, sin la regla de cliente. La cuenta se creó en
+  esa tienda y su contraseña la eligió quien la creó. Volver a ese dominio no expone una contraseña nueva, como
+  sí pasaría en la recuperación.
+- **Código:**
+  - migración `20261222100000_store_return_origin_for_me.sql`;
+  - `src/features/auth/storeReturn.ts` (armado de enlaces), `StoreReturnPanel.tsx` y `AccountConfirmedPage.tsx`
+    (ruta de plataforma `/cuenta-confirmada`);
+  - cambios en `authApi.ts`, `ResetPasswordPage.tsx` y `LoginPage.tsx`.
+- **Pruebas:**
+  - `supabase/tests/store-return-origin.test.ts` (10);
+  - `src/features/auth/store-return.test.tsx` (14);
+  - `e2e/dominio-propio.e2e.ts`: recuperar en el dominio manda el enlace a la plataforma con `?tienda=`.

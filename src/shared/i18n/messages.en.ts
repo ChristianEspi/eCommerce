@@ -1559,6 +1559,17 @@ export const en: Readonly<Record<MessageKey, string>> = {
     'auth.reset.confirmRequired': 'Repeat the password',
     'auth.reset.mismatch': 'The two passwords do not match',
     'auth.reset.requestAgain': 'Request a new link',
+    'auth.return.passwordDone': 'Your password was updated.',
+    'auth.return.accountDone': 'Your account is confirmed.',
+    'auth.return.backTo': 'Back to {store}',
+    'auth.return.backToHint': 'Sign in at {domain} with your email and the new password.',
+    'auth.return.accountHint': 'Sign in at {domain} with your email and password.',
+    'auth.return.noStore': 'You can now sign in with your email and the new password.',
+    'auth.return.checking': 'One moment…',
+    'auth.notice.passwordUpdated': 'Your password was updated. Sign in with the new one.',
+    'auth.notice.accountConfirmed': 'Your account is confirmed. You can sign in now.',
+    'auth.error.platformUrlMissing':
+      'The link cannot be sent from this address. Contact us or open the store on the EBIM platform.',
     'tenant.unauthorized.title': 'Your account is not enabled for eCommerce',
     // For a buyer who shops in more than one store. Nobody chooses for them:
     // these are THEIR stores, not the SaaS customer list.

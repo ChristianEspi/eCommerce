@@ -1,6 +1,8 @@
 import { internalPathOr } from '@/domain/href'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { tryGetSupabaseClient } from '@/shared/lib/supabase'
+import { domainStoreSlug } from '@/features/storefront/storeHref'
+import { ACCOUNT_CONFIRMED_PATH, PlatformUrlMissingError, authEmailRedirect } from './storeReturn'
 
 /**
  * Error de autenticación traducible.
@@ -84,6 +86,10 @@ export async function signInWithPassword(email: string, password: string): Promi
  * vino), con el origen de esta misma app: el enlace del correo no puede
  * mandar a otro dominio aunque alguien fabrique el `returnTo`.
  *
+ * En el dominio propio de un comercio (DOM-07) el enlace va a la PLATAFORMA
+ * (`/cuenta-confirmada?tienda=<slug>`): el dominio del comercio no está, ni debe
+ * estar, en las URL permitidas de Auth. Sin `VITE_PLATFORM_URL` no se envía nada.
+ *
  * Devuelve si hace falta confirmar el correo: sin sesión en la respuesta, el
  * proyecto exige confirmación y todavía no se ha entrado.
  */
@@ -97,16 +103,35 @@ export async function signUpConsumer(input: {
   const data: Record<string, string> = { full_name: input.fullName.trim() }
   if (input.phone.trim() !== '') data.phone = input.phone.trim()
   const destino = internalPathOr(input.returnTo, '/')
+  const emailRedirectTo = emailRedirect(ACCOUNT_CONFIRMED_PATH, destino, true)
   const { data: result, error } = await client().auth.signUp({
     email: input.email.trim().toLowerCase(),
     password: input.password,
     options: {
       data,
-      ...(typeof window === 'undefined' ? {} : { emailRedirectTo: `${window.location.origin}${destino}` }),
+      ...(emailRedirectTo ? { emailRedirectTo } : {}),
     },
   })
   if (error) throw new AuthActionError(mapAuthError(error), error)
   return { needsConfirmation: !result.session }
+}
+
+/**
+ * La URL de vuelta del correo, o `undefined` fuera del navegador.
+ *
+ * `signupInPlace`: en la PLATAFORMA, la confirmación de una cuenta vuelve a la
+ * propia ruta de la tienda (`destino`), como siempre; en el dominio propio va a
+ * `path` en la plataforma (DOM-07).
+ */
+function emailRedirect(path: string, returnTo: string | null, signupInPlace: boolean): string | undefined {
+  if (typeof window === 'undefined') return undefined
+  try {
+    if (signupInPlace && domainStoreSlug() === null) return `${window.location.origin}${returnTo ?? '/'}`
+    return authEmailRedirect(path, returnTo)
+  } catch (error) {
+    if (error instanceof PlatformUrlMissingError) throw new AuthActionError('auth.error.platformUrlMissing', error)
+    throw error
+  }
 }
 
 /** Ruta a la que apunta el enlace del correo de recuperación. */
@@ -122,10 +147,7 @@ export const RESET_PATH = '/nueva-clave'
  * es el de siempre y la vuelta es `/app`.
  */
 export async function requestPasswordReset(email: string, returnTo: string | null = null): Promise<void> {
-  const vuelta = returnTo === null ? null : internalPathOr(returnTo, '')
-  const query = vuelta ? `?returnTo=${encodeURIComponent(vuelta)}` : ''
-  const redirectTo =
-    typeof window === 'undefined' ? undefined : `${window.location.origin}${RESET_PATH}${query}`
+  const redirectTo = emailRedirect(RESET_PATH, returnTo, false)
   const { error } = await client().auth.resetPasswordForEmail(email.trim().toLowerCase(), {
     ...(redirectTo ? { redirectTo } : {}),
   })

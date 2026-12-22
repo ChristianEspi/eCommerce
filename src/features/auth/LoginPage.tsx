@@ -22,6 +22,7 @@ import { AuthShell, CTA_SX, FieldLabel, ROUNDED_FIELD_SX } from './AuthShell'
 import { AuthActionError, signInWithPassword } from './authApi'
 import { PASSWORD_MAX_LENGTH } from './passwordPolicy'
 import { returnPathFrom, storefrontSlugOf } from './returnTo'
+import { NOTICE_ACCOUNT, NOTICE_PASSWORD } from './storeReturn'
 import { domainStoreSlug, storeHref } from '@/features/storefront/storeHref'
 import { useSessionContext } from './session-context'
 
@@ -69,6 +70,15 @@ export function LoginPage() {
   // destino declarado vuelve a la portada de la tienda, nunca al panel.
   const from = returnPathFrom(location.state, location.search) ?? (domainStoreSlug() ? '/' : null)
   const storeSlug = storefrontSlugOf(from)
+  // DOM-07: se vuelve aquí desde la plataforma después de cambiar la clave o
+  // confirmar la cuenta. Solo un aviso: no trae ni correo ni sesión.
+  const query = new URLSearchParams(location.search)
+  const notice: MessageKey | null =
+    query.get(NOTICE_PASSWORD.name) === NOTICE_PASSWORD.value
+      ? 'auth.notice.passwordUpdated'
+      : query.get(NOTICE_ACCOUNT.name) === NOTICE_ACCOUNT.value
+        ? 'auth.notice.accountConfirmed'
+        : null
   if (status === 'authenticated') return <Navigate to={from ?? '/app'} replace />
 
   async function onSubmit(values: FormValues) {
@@ -107,6 +117,11 @@ export function LoginPage() {
       }
     >
       <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
+        {notice && !serverError && (
+          <Alert severity="success" sx={{ mb: 2, borderRadius: `${R.md}px` }}>
+            {t(notice)}
+          </Alert>
+        )}
         {serverError && (
           <Alert severity="error" sx={{ mb: 2, borderRadius: `${R.md}px` }}>
             {t(serverError)}

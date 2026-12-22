@@ -91,5 +91,10 @@ export default defineConfig({
     url: BASE_URL,
     reuseExistingServer: true,
     timeout: 120_000,
+    // La plataforma es este mismo servidor: en un dominio propio simulado
+    // (`dominio-propio.e2e.ts`), `/admin` y los enlaces de correo de Auth van a
+    // ella (DOM-07). En la propia plataforma no cambia nada: `platformUrl`
+    // descarta el host actual.
+    env: { VITE_PLATFORM_URL: BASE_URL },
   },
 })

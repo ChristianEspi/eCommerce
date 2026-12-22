@@ -126,14 +126,38 @@ test.describe('dominio propio (DOM-10)', () => {
     expect(new URL(page.url()).pathname).toBe('/cart')
   })
 
-  test('el panel no se sirve en el dominio del comercio', async ({ page }) => {
+  test('el panel no se sirve en el dominio del comercio: /admin lleva a la plataforma', async ({ page }) => {
     await page.goto(`${DOMINIO}/admin`)
-    // Sin VITE_PLATFORM_URL explica dónde está el panel; con ella, lleva allí.
-    // En ningún caso aparece el login del backoffice en el dominio del comercio.
-    await expect(
-      page.getByText(/El panel de administración está en la plataforma|Te llevamos al panel de administración/),
-    ).toBeVisible({ timeout: 20_000 })
-    await expect(page.getByLabel('Contraseña', { exact: true })).toHaveCount(0)
+    // `VITE_PLATFORM_URL` es el servidor local (playwright.config.ts): /admin → /app allí.
+    // Encadena /admin → plataforma /app → su login: se mira a dónde acaba, no cada salto.
+    await expect
+      .poll(() => new URL(page.url()).origin, { timeout: 20_000 })
+      .toBe(new URL(LOCAL).origin)
+    expect(new URL(page.url()).pathname).toMatch(/^\/(app|login)/)
+  })
+
+  test('DOM-07: recuperar la contraseña en el dominio manda el enlace a la PLATAFORMA', async ({ context, page }) => {
+    let redirectTo: string | null = null
+    // Ningún correo de verdad: se captura la petición a Auth y se responde bien.
+    await context.route('**/auth/v1/recover*', async (route) => {
+      if (route.request().method() === 'OPTIONS') {
+        await route.fulfill({ status: 204, headers: CORS })
+        return
+      }
+      redirectTo = new URL(route.request().url()).searchParams.get('redirect_to')
+      await route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'application/json' }, body: '{}' })
+    })
+    await page.goto(`${DOMINIO}/recuperar`)
+    await page.getByLabel('Correo corporativo').fill('comprador-e2e@example.com')
+    await page.getByRole('button', { name: 'Enviar enlace' }).click()
+    await expect(page.getByText(/Si ese correo tiene una cuenta/)).toBeVisible({ timeout: 20_000 })
+    expect(redirectTo).not.toBeNull()
+    const destino = new URL(redirectTo as unknown as string)
+    expect(destino.origin).toBe(new URL(LOCAL).origin)
+    expect(destino.pathname).toBe('/nueva-clave')
+    expect(destino.searchParams.get('tienda')).toBe(SLUG)
+    // Y nunca el dominio del comercio.
+    expect(redirectTo).not.toContain('tienda-e2e.pe')
   })
 })
 
