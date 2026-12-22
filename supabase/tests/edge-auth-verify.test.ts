@@ -106,7 +106,7 @@ describe('D-18 · verify_jwt = false siempre justificado', () => {
   })
 
   it.each(abiertas.map(({ linea, i }) => [linea, i] as const))('%s lleva su caso D-18 justo encima', (_, i) => {
-    expect(lineas[i - 1] ?? '').toMatch(/^# D-18 · (webhook firmado|valida sesion propia): \S/)
+    expect(lineas[i - 1] ?? '').toMatch(/^# D-18 · (webhook firmado|valida sesion propia|contenido publico): \S/)
   })
 
   // Qué verificación tiene que estar en el código de cada función abierta. Una
@@ -132,7 +132,24 @@ describe('D-18 · verify_jwt = false siempre justificado', () => {
     'connector-pull': { archivos: ['connector-pull/index.ts'], patrones: [CLAVE_SERVIDOR] },
     'invoicing-worker': { archivos: ['invoicing-worker/index.ts'], patrones: [CLAVE_SERVIDOR] },
     'domain-reverify': { archivos: ['domain-reverify/index.ts'], patrones: [CLAVE_SERVIDOR] },
+    // Contenido público: lee como la vitrina, sin clave de servicio (abajo).
+    'storefront-seo': { archivos: ['storefront-seo/index.ts'], patrones: [/anonClient\(\)/] },
   }
+
+  // `contenido publico` no autentica a nadie: su única defensa es NO tener con
+  // qué saltarse la RLS. Ni service_role ni el cliente de servicio.
+  const publicas = abiertas
+    .filter(({ i }) => /^# D-18 · contenido publico:/.test(lineas[i - 1] ?? ''))
+    .map(({ linea }) => linea.slice('[functions.'.length, -1))
+
+  it('hay al menos una función de contenido público (storefront-seo)', () => {
+    expect(publicas).toContain('storefront-seo')
+  })
+
+  it.each(publicas)('%s (contenido público) no usa service_role', (funcion) => {
+    const src = (VERIFICA[funcion]?.archivos ?? [`${funcion}/index.ts`]).map((a) => leer(join(FUNCTIONS, a))).join('\n')
+    expect(src).not.toMatch(/serviceClient\s*\(|SUPABASE_SERVICE_ROLE_KEY/)
+  })
 
   it.each(abiertas.map(({ linea }) => linea.slice('[functions.'.length, -1)))(
     '%s verifica en su código lo que declara',

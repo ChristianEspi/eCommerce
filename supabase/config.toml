@@ -29,7 +29,7 @@ file_size_limit = "10MiB"
 enabled = true
 
 # --- Edge Functions ---------------------------------------------------------
-# EBIM-STD-DB-001 · D-18: `verify_jwt = true` salvo dos casos, y cada
+# EBIM-STD-DB-001 · D-18: `verify_jwt = true` salvo tres casos, y cada
 # `verify_jwt = false` lleva justo encima la linea `# D-18 · <caso>: <como>`:
 #   - `webhook firmado`: lo llama el servidor de un tercero y la funcion
 #     verifica la firma del cuerpo antes de leer o escribir nada.
@@ -37,6 +37,9 @@ enabled = true
 #     hub, JWT de MasterAdmin, token OAuth de la API, clave de servidor en
 #     cabecera) y la funcion la verifica por su cuenta antes de usar
 #     service_role; sin configuracion, rechaza (fail-closed).
+#   - `contenido publico` (2026-12-22): lo piden buscadores o navegadores sin
+#     clave y devuelve solo lo que la vitrina ya publica, leido con
+#     `anonClient`. NUNCA service_role: el test lo prohibe para este caso.
 # `supabase/tests/edge-auth-verify.test.ts` comprueba la etiqueta y que el
 # codigo de la funcion contenga esa verificacion.
 #
@@ -280,6 +283,13 @@ verify_jwt = true
 # constante antes de usar service_role, igual que integration-worker.
 # D-18 · valida sesion propia: clave de servidor x-ebim-worker-key.
 [functions.domain-reverify]
+verify_jwt = false
+
+# 2026-12-22 · sitemap.xml y robots.txt por tienda (P15 / DOM-08). Lo pide Google en
+# `https://<dominio>/sitemap.xml` por la regla de reescritura de Amplify, sin clave: la
+# pasarela con verificacion respondia 401 y el sitemap no podia publicarse.
+# D-18 · contenido publico: solo anonClient sobre public_stores/public_products.
+[functions.storefront-seo]
 verify_jwt = false
 
 # 2026-11-20 · PDF del comprobante para el visor de la web. Backoffice y tienda, con sesión.

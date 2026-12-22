@@ -23,6 +23,13 @@ Disallow: /s/*/checkout
 Disallow: /s/*/account
 Disallow: /s/*/order/
 
+# Las mismas, en el dominio propio de un comercio, donde la tienda es el sitio y
+# sus rutas van sin /s/<slug> (DOM-08). En la URL de la plataforma no existen.
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /order/
+
 # La ordenación y el término de búsqueda no crean páginas nuevas: crean la
 # misma página en otro orden. Sin esto, el rastreador se gasta el presupuesto
 # en combinaciones. El canonical de la portada solo conserva `c` y `b`.
@@ -32,6 +39,8 @@ Disallow: /s/*?*q=
 Allow: /
 
 # El sitemap es POR TIENDA y se genera desde el catálogo publicado: no hay una
-# lista estática que pueda quedarse vieja. Cada tienda lo publica en
-#   https://<dominio-de-la-tienda>/s/<slug>/sitemap.xml
-# servido por la Edge Function `storefront-seo`. Ver docs/adr/015.
+# lista estática que pueda quedarse vieja. Lo sirve la Edge Function
+# `storefront-seo` (docs/adr/015). En el dominio propio de un comercio vive en
+#   https://<dominio>/sitemap.xml
+# por la regla de reescritura de Amplify (docs/operacion/DOMINIO_PROPIO.md), y
+# se entrega en Google Search Console.

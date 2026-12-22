@@ -220,6 +220,10 @@ del principio en una tienda con hero y bloques.
    es una regla de reescritura del hosting. **Esta fase no despliega**
    (contrato §11). Es configuración del proyecto, igual que el planificador de
    `integration-worker` desde P14.
+   *2026-12-22:* resuelto como `https://<dominio>/sitemap.xml` → `storefront-seo`
+   (una regla de Amplify para toda la app; la tienda sale del dominio verificado
+   y conectado). La función pasa a `verify_jwt = false` con el caso nuevo
+   D-18 · contenido público. Ver `docs/operacion/DOMINIO_PROPIO.md`.
 2. **Medir en un navegador real.** Web Vitals de campo exigen un despliegue con
    tráfico. Hasta entonces, el número que este repo puede defender es el de
    bytes, y está automatizado.

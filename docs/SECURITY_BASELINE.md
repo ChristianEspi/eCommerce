@@ -396,6 +396,10 @@ sesión: un intermediario que las guarde puede servírselas a otro.
   las once funciones del borde construye sus cabeceras sin pasar por el módulo compartido.
 - `storefront-seo` usa la variante `cacheable`: el sitemap trae su propio `Cache-Control` y no puede
   heredar `no-store`.
+- `storefront-seo` es la única función con `verify_jwt = false` por **D-18 · contenido público**
+  (2026-12-22): la piden buscadores sin clave. Solo `anonClient`; `edge-auth-verify.test.ts` falla si usa
+  el cliente de servicio. Su `/sitemap.xml` depende del dominio de la visita y va con
+  `Cache-Control: private`, para que ninguna caché compartida sirva el sitemap de una tienda en otro dominio.
 
 ### 3.4 CORS — PASS
 

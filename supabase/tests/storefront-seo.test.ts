@@ -25,6 +25,7 @@ import {
   escapeXml,
   isSafeSlug,
   normalizeOrigin,
+  forwardedHosts,
   renderRobots,
   renderSitemap,
   storeEntries,
@@ -180,5 +181,52 @@ describe('en el dominio propio la tienda ES el sitio (DOM-08)', () => {
       expect(robots).toContain(`Disallow: /${privada}`)
     }
     expect(robots).not.toContain('Disallow: /s/')
+  })
+})
+
+describe('robots en el dominio propio anuncia /sitemap.xml (regla del hosting)', () => {
+  it('Sitemap: en la raíz del dominio; en la plataforma, bajo /s/<slug>', () => {
+    expect(renderRobots({ origin: 'https://www.casaverde.pe', storeSlug: 'casa-verde', ownDomain: true })).toContain(
+      'Sitemap: https://www.casaverde.pe/sitemap.xml',
+    )
+    expect(renderRobots({ origin: 'https://casaverde.pe', storeSlug: 'casa-verde' })).toContain(
+      'Sitemap: https://casaverde.pe/s/casa-verde/sitemap.xml',
+    )
+  })
+})
+
+describe('forwardedHosts: candidatos del dominio de la visita (solo candidatos)', () => {
+  const h = (init: Record<string, string>) => new Headers(init)
+
+  it('toma X-Forwarded-Host, sin puerto y en minúsculas', () => {
+    expect(forwardedHosts(h({ 'x-forwarded-host': 'Tienda1-Test.EBIM.pe:443' }))).toEqual(['tienda1-test.ebim.pe'])
+  })
+
+  it('con varios saltos, conserva el orden y quita duplicados', () => {
+    expect(forwardedHosts(h({ 'x-forwarded-host': 'www.casaverde.pe, proxy.interno.net, www.casaverde.pe' }))).toEqual([
+      'www.casaverde.pe',
+      'proxy.interno.net',
+    ])
+  })
+
+  it('lee Forwarded: host=', () => {
+    expect(forwardedHosts(h({ forwarded: 'for=1.2.3.4;host="www.casaverde.pe";proto=https' }))).toEqual([
+      'www.casaverde.pe',
+    ])
+  })
+
+  it.each([
+    ['vacío', {}],
+    ['IP', { 'x-forwarded-host': '10.0.0.1' }],
+    ['sin punto', { 'x-forwarded-host': 'localhost' }],
+    ['con ruta', { 'x-forwarded-host': 'casaverde.pe/../x' }],
+    ['con espacios dentro', { 'x-forwarded-host': 'casa verde.pe' }],
+  ])('descarta lo que no es un nombre de host (%s)', (_, init) => {
+    expect(forwardedHosts(h(init as Record<string, string>))).toEqual([])
+  })
+
+  it('a lo sumo tres candidatos: nadie fuerza muchas consultas a la base', () => {
+    const muchos = Array.from({ length: 10 }, (_, i) => `t${i}.casaverde.pe`).join(',')
+    expect(forwardedHosts(h({ 'x-forwarded-host': muchos }))).toHaveLength(3)
   })
 })
