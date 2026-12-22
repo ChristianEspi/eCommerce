@@ -82,7 +82,7 @@ test.describe('la vitrina', () => {
     // cabecera pintada y cero productos es un 200 que no vende nada.
     await expect(page.locator(FICHA).first()).toBeVisible({ timeout: 20_000 })
     // Y que se vea un precio: sin precio no hay tienda, hay catálogo.
-    await expect(page.getByText(/S\/\s?\d/).first()).toBeVisible()
+    await expect(page.getByText(/S\/\s?\d/).filter({ visible: true }).first()).toBeVisible()
 
     expect(vigilante.errores).toEqual([])
   })
@@ -230,6 +230,13 @@ test.describe('el asistente de compra', () => {
     await page.goto(TIENDA)
     await esperarCatalogo(page)
 
+    // Con píxeles de Meta/Google activos la tienda pregunta por las cookies, y en
+    // móvil ese aviso tapa el botón del asistente: como haría una persona, se
+    // contesta primero.
+    const cookies = page.getByRole('region', { name: 'Cookies' })
+    const hayAviso = await cookies.waitFor({ state: 'visible', timeout: 3_000 }).then(() => true, () => false)
+    if (hayAviso) await cookies.getByRole('button', { name: 'Rechazar' }).click()
+
     await page.getByRole('button', { name: /asistente de compra/i }).click()
     await expect(page.getByRole('heading', { name: /asistente de compra/i })).toBeVisible()
 
@@ -237,6 +244,6 @@ test.describe('el asistente de compra', () => {
 
     // Tarjetas de producto reales, con el precio que sale del catálogo y no del
     // asistente.
-    await expect(page.getByText(/S\/\s?\d/).first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByText(/S\/\s?\d/).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 })
   })
 })

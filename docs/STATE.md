@@ -11,6 +11,24 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
+## Dominio propio: E2E y rutas limpias (DOM-10 / DOM-08, 2026-12-22) — EN ORIGIN/DEV
+
+- **DOM-08 con rutas limpias.** Tras traer el modelo «la tienda ES el sitio en su dominio» (`3b9a6c9`), el
+  canonical, `og:url`, la redirección desde la plataforma, `sitemap.xml` y `robots.txt` usan la ruta sin
+  `/s/<slug>` cuando el origen es el dominio propio (`liveDomainPath`). `storefront-seo` **pendiente de
+  desplegar** en QAS.
+- **DOM-10:** `e2e/dominio-propio.e2e.ts` (7 pruebas, escritorio y móvil, verdes). Sin DNS: el navegador cree
+  estar en `https://www.tienda-e2e.pe`, servido por la app local; se simulan solo `store_slug_for_domain` y
+  `store_public_origin`. Cubre redirección con ruta limpia, `?sin_redireccion=1`, portada y enlaces en `/`,
+  canonical, enlaces viejos `/s/<slug>/cart` → `/cart` y `/admin` sin login del panel.
+- **tienda1-test.ebim.pe ya está conectado en QAS** (responde 200; `store_public_origin('miquimica')` lo
+  devuelve). Por eso las E2E de la vitrina en la URL de plataforma simulan «sin dominio conectado»
+  (fixture automático `sinDominioPropio` en `e2e/consola.ts`); si no, DOM-08 las sacaría al dominio.
+- Golden path: precio visible (`filter({ visible: true })`; el primer `S/` era el precio tachado oculto de una
+  oferta) y el asistente contesta antes el aviso de cookies, que en móvil tapa su botón. 30/30 verdes.
+- `playwright.config.ts`: puerto por `E2E_PORT` (por defecto 5173). En esta máquina el 5173 y el 5180 los
+  ocupan otras apps y `reuseExistingServer` se enganchaba a ellas: `E2E_PORT=5197 npm run e2e`.
+
 ## Dominio propio: lo que faltaba (2026-12-15) — APLICADO Y DESPLEGADO EN QAS
 Migración `20261215180000_custom_domain_hardening.sql`, ADR 026 y guía para el comercio
 `docs/operacion/DOMINIO_PROPIO_COMERCIO.md`.
