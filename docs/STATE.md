@@ -11,12 +11,14 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
-## Dominio propio: E2E y rutas limpias (DOM-10 / DOM-08, 2026-12-22) — EN ORIGIN/DEV
+## Dominio propio: E2E y rutas limpias (DOM-10 / DOM-08, 2026-12-22) — EN ORIGIN DEV/QAS, DESPLEGADO EN QAS
 
 - **DOM-08 con rutas limpias.** Tras traer el modelo «la tienda ES el sitio en su dominio» (`3b9a6c9`), el
   canonical, `og:url`, la redirección desde la plataforma, `sitemap.xml` y `robots.txt` usan la ruta sin
-  `/s/<slug>` cuando el origen es el dominio propio (`liveDomainPath`). `storefront-seo` **pendiente de
-  desplegar** en QAS.
+  `/s/<slug>` cuando el origen es el dominio propio (`liveDomainPath`). `storefront-seo` desplegada
+  en QAS (2026-12-22): el sitemap de miquimica lista `https://tienda1-test.ebim.pe/`, `/p/…`, `/product/…`.
+  **Falta** que `https://<dominio>/sitemap.xml` llegue a la función: hoy la línea `Sitemap:` de robots apunta a
+  `/s/<slug>/sitemap.xml`, y esa ruta en el dominio la atiende la SPA (pendiente del ADR 015 §218).
 - **DOM-10:** `e2e/dominio-propio.e2e.ts` (7 pruebas, escritorio y móvil, verdes). Sin DNS: el navegador cree
   estar en `https://www.tienda-e2e.pe`, servido por la app local; se simulan solo `store_slug_for_domain` y
   `store_public_origin`. Cubre redirección con ruta limpia, `?sin_redireccion=1`, portada y enlaces en `/`,
