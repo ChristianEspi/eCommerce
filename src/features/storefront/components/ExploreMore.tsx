@@ -5,6 +5,7 @@ import { TS } from '@/theme/tokens'
 import { iconoDe } from '../categoryIcon'
 import { tintFor } from '../tint'
 import { SectionHeading } from './SectionHeading'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * «También puedes explorar»: qué ofrecerle a quien encontró poco.
@@ -92,7 +93,7 @@ export function ExploreMore({
         <Grupo
           titulo={t('store.categories.title')}
           opciones={familias}
-          hrefDe={(code) => `/s/${storeSlug}?c=${encodeURIComponent(code)}`}
+          hrefDe={(code) => storeHref(storeSlug, `?c=${encodeURIComponent(code)}`)}
           conIcono
         />
       )}
@@ -101,7 +102,7 @@ export function ExploreMore({
         <Grupo
           titulo={t('store.brands.title')}
           opciones={marcas}
-          hrefDe={(code) => `/s/${storeSlug}?b=${encodeURIComponent(code)}`}
+          hrefDe={(code) => storeHref(storeSlug, `?b=${encodeURIComponent(code)}`)}
         />
       )}
     </Stack>

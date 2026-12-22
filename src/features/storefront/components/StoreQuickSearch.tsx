@@ -13,6 +13,7 @@ import { useI18n } from '@/shared/i18n/i18n-context'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { useCatalogSearch, useSignedThumbnails } from '../hooks'
 import { lazyPage } from '@/app/lazyPage'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /** El panel de sugerencias, que no hace falta hasta que se teclea. */
 const QuickSearchPanel = lazyPage(() =>
@@ -84,12 +85,12 @@ export function StoreQuickSearch({ storeSlug }: { storeSlug: string }) {
     const typed = term.trim()
     if (typed === '') return
     setOpen(false)
-    navigate(`/s/${storeSlug}?q=${encodeURIComponent(typed)}`)
+    navigate(storeHref(storeSlug, `?q=${encodeURIComponent(typed)}`))
   }
 
   function goToProduct(slug: string) {
     setOpen(false)
-    navigate(`/s/${storeSlug}/product/${slug}`)
+    navigate(storeHref(storeSlug, `/product/${slug}`))
   }
 
   const showPanel = open && clean.length >= 2

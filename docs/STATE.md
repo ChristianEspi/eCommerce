@@ -216,6 +216,10 @@ Análisis contra el compendio (`scripts/lineamientos/`) y fase 1 del plan:
 - **En QAS (2026-12-10)**: secreto `EBIM_STOREFRONT_ORIGINS` = URL de QAS + `http://localhost:5173` (igual que
   `EBIM_ADMIN_ORIGINS`; ninguna tienda tiene dominio propio). 22 funciones desplegadas. Medido: origen ajeno sin
   `Allow-Origin`, QAS y localhost aceptados, token falso 401, clave publicable como token 401 por `verifyHubToken`.
+- **Evidencia del riesgo alto «JWT sin verificar la firma» (2026-12-16)**: en QAS, firma alterada, payload alterado y
+  `alg=none` → 401 en `bootstrap-tenant` (sin gateway, solo `verify.ts`), `platform-context` y `catalog-product`;
+  token válido → 403 por permisos, no 401. `docs/evidencias/2026-12-16-token-alterado-401-qas.md`, reproducible con
+  `scripts/evidencia-token-alterado.mjs`. PRD no existe aún: repetir al crearlo.
   **Falta** probar el camino feliz con una sesión real del backoffice (las cuentas E2E del `.env` no entran en QAS).
 - `service_role` revisado (20 funciones): todas autorizan antes (clave en cabecera, HMAC, JWT M2M,
   token verificado o RPC por slug). El desvío de `order-intake` y `shopping-chat` (leían

@@ -231,7 +231,7 @@ export function IntentsSection() {
                   </TableCell>
                   <TableCell>{intent.method_name}</TableCell>
                   <TableCell align="right">
-                    {intent.amount} {intent.currency}
+                    {formatMoney(intent.amount, intent.currency, locale)}
                   </TableCell>
                   <TableCell align="right">
                     {intent.attempt_count}

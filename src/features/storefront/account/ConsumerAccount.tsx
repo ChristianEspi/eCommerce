@@ -17,6 +17,7 @@ import { ConsumerProfileSection } from './ConsumerProfileSection'
 import { MyCouponsSection } from './MyCouponsSection'
 import { MyOrdersSection } from './MyOrdersSection'
 import { MyRestockSection } from './MyRestockSection'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * «Mi cuenta» del consumidor registrado (hardening H02).
@@ -125,7 +126,7 @@ export function ConsumerAccount({
               variant="outlined"
               size="small"
               component={Link}
-              to={`/s/${storeSlug}/pedido-rapido`}
+              to={storeHref(storeSlug, '/pedido-rapido')}
               startIcon={<BoltRoundedIcon fontSize="small" />}
             >
               {t('store.quickOrder.open')}
@@ -134,7 +135,7 @@ export function ConsumerAccount({
               variant="outlined"
               size="small"
               component={Link}
-              to={`/s/${storeSlug}`}
+              to={storeHref(storeSlug)}
               startIcon={<StorefrontRoundedIcon fontSize="small" />}
             >
               {t('account.keepShopping')}

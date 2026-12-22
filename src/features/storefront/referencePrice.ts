@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useStoreSlug } from '@/features/storefront/storeHref'
 import { z } from 'zod'
 import { tryGetStorefrontClient } from '@/shared/lib/supabase'
 import { setMoneyView } from './displayMoney'
@@ -32,7 +32,7 @@ function useRateQuery(storeSlug: string) {
 
 /** La tienda sale de la URL: fuera de una vitrina (panel, vista previa) no hay. */
 export function useReferenceRate(): ReferenceRate | null {
-  const { storeSlug = '' } = useParams<{ storeSlug: string }>()
+  const storeSlug = useStoreSlug() ?? ''
   return useRateQuery(storeSlug).data ?? null
 }
 

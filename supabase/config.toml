@@ -29,26 +29,40 @@ file_size_limit = "10MiB"
 enabled = true
 
 # --- Edge Functions ---------------------------------------------------------
-# `verify_jwt = false` en las dos publicas/servidor porque su autorizacion no es
-# SIEMPRE un JWT de usuario: `create-order` lo llama un comprador anonimo y
-# `bootstrap-tenant` admite ademas la clave de aprovisionamiento en cabecera
-# (alta desde el operador, cuando todavia no hay usuario).
-# En el camino de alta de si mismo (P03) `bootstrap-tenant` verifica la firma
-# del token a mano (`_runtime/verify.ts`) antes de usar `service_role`: el flag
-# de la plataforma no puede quedarse como unica defensa de ese camino.
+# EBIM-STD-DB-001 · D-18: `verify_jwt = true` salvo dos casos, y cada
+# `verify_jwt = false` lleva justo encima la linea `# D-18 · <caso>: <como>`:
+#   - `webhook firmado`: lo llama el servidor de un tercero y la funcion
+#     verifica la firma del cuerpo antes de leer o escribir nada.
+#   - `valida sesion propia`: la credencial no es un JWT de Supabase (token del
+#     hub, JWT de MasterAdmin, token OAuth de la API, clave de servidor en
+#     cabecera) y la funcion la verifica por su cuenta antes de usar
+#     service_role; sin configuracion, rechaza (fail-closed).
+# `supabase/tests/edge-auth-verify.test.ts` comprueba la etiqueta y que el
+# codigo de la funcion contenga esa verificacion.
+#
+# `bootstrap-tenant` admite la clave de aprovisionamiento en cabecera (alta
+# desde el operador, cuando todavia no hay usuario) o el token del usuario, cuya
+# firma verifica a mano (`_runtime/verify.ts`) antes de usar `service_role`: el
+# flag de la plataforma no puede quedarse como unica defensa de ese camino.
+# D-18 · valida sesion propia: EBIM_PROVISIONING_KEY o verifyHubToken + MFA.
 [functions.bootstrap-tenant]
 verify_jwt = false
 
-# Checkout del comprador anonimo (ver arriba). Usa service_role solo para llamar
-# a `create_order_for_slug`, que resuelve la tienda por su slug publico y decide.
+# Checkout del comprador anonimo de P02-P06 (la vitrina usa `checkout` desde
+# P07). No valida sesion propia, asi que D-18 la deja CON verificacion
+# (2026-12-16): `functions.invoke` siempre manda `Authorization` (clave
+# publicable o token del usuario), igual que en `checkout`, que corre con el
+# flag desde que existe. Usa service_role solo para `create_order_for_slug`,
+# que resuelve la tienda por su slug publico y decide.
 [functions.create-order]
-verify_jwt = false
+verify_jwt = true
 
 # Alta M2M desde EBIM MasterAdmin (contrato GENERIC v1). La autentica un JWT
 # ES256 de MasterAdmin, no un JWT de Supabase: con el flag puesto el gateway lo
 # rechazaria antes de llegar. La funcion verifica firma, iss, aud, sub, vida y
 # scope ANTES de crear el cliente con service_role, y sin configuracion responde
 # 503 a todo (fail-closed).
+# D-18 · valida sesion propia: JWT ES256 de MasterAdmin (firma, iss, aud, scope).
 [functions.platform-provisioning]
 verify_jwt = false
 
@@ -58,6 +72,7 @@ verify_jwt = false
 # UNAUTHORIZED_NO_AUTH_HEADER / token no es JWT) antes de llegar, y ningun ERP
 # puede ni pedir su token. La funcion verifica el hash del token y el scope en
 # `api_authenticate` en cada ruta salvo /oauth/token y /openapi.json.
+# D-18 · valida sesion propia: token OAuth de la API en `api_authenticate`.
 [functions.api]
 verify_jwt = false
 
@@ -68,11 +83,13 @@ verify_jwt = false
 # FIRMA HMAC-SHA256 del cuerpo crudo con el secreto
 # EBIM_{PAYMENT,SHIPPING}_WEBHOOK_SECRET_<CONECTOR>, que `_shared/*/webhook.ts`
 # verifica ANTES de buscar o escribir nada; sin secreto o sin firma, se rechaza.
+# D-18 · webhook firmado: HMAC-SHA256 del cuerpo crudo.
 [functions.payments-webhook]
 verify_jwt = false
 
 # Mismo motivo que `payments-webhook`: servidor del operador logistico, firma
 # HMAC con EBIM_SHIPPING_WEBHOOK_SECRET_<CONECTOR>.
+# D-18 · webhook firmado: HMAC-SHA256 del cuerpo crudo.
 [functions.fulfillment-webhook]
 verify_jwt = false
 
@@ -117,35 +134,41 @@ verify_jwt = true
 # Vaciar la cola de correo. La llama el planificador de la base cada minuto con
 # una clave dedicada en cabecera (patron de integration-worker): no hay JWT de
 # usuario que verificar.
+# D-18 · valida sesion propia: clave de servidor x-ebim-worker-key.
 [functions.notifications-dispatch]
 verify_jwt = false
 
 # CCP fase 17: entrega del outbox de uso a EBIM MasterAdmin. Mismo patron:
 # servidor a servidor con EBIM_WORKER_KEY en cabecera, sin usuario. Apagado por
 # defecto (USAGE_OUTBOX_SENDER_ENABLED != 'true').
+# D-18 · valida sesion propia: clave de servidor x-ebim-worker-key.
 [functions.usage-outbox-worker]
 verify_jwt = false
 
 # Proceso semanal de prevision (Render). Servidor a servidor: autentica la clave de
 # la tienda en cabecera, sin usuario. Sin tienda habilitada en la base no hace nada.
+# D-18 · valida sesion propia: clave de tienda x-ebim-forecast-key (huella en la base).
 [functions.weekly-forecast]
 verify_jwt = false
 
 # Entrega de webhooks (P14). La llama el planificador cada minuto con
 # EBIM_WORKER_KEY en cabecera, sin usuario. Con verify_jwt el gateway la
 # rechazaba antes de llegar a la clave (2026-11-20).
+# D-18 · valida sesion propia: clave de servidor x-ebim-worker-key.
 [functions.integration-worker]
 verify_jwt = false
 
 # Fuentes de lectura (2026-11-12): consulta la API del ERP. La llama el
 # planificador de la base cada minuto con EBIM_CONNECTOR_PULL_KEY en cabecera,
 # sin usuario: mismo patron que integration-worker.
+# D-18 · valida sesion propia: clave de servidor x-ebim-worker-key.
 [functions.connector-pull]
 verify_jwt = false
 
 # Correos de Supabase Auth por Microsoft Graph (contrato §14). La llama Auth, no
 # un usuario: la autenticacion es la firma Standard Webhooks del hook, y el flag
 # de la plataforma pediria un token que Auth no manda.
+# D-18 · webhook firmado: firma Standard Webhooks del hook de Auth.
 [functions.auth-email-hook]
 verify_jwt = false
 
@@ -240,6 +263,7 @@ verify_jwt = true
 
 # 2026-11-20 · Facturación fase 2: entrega `invoice.issue` a Nubefact. Lo llama
 # el planificador con `x-ebim-worker-key` (EBIM_INVOICING_WORKER_KEY), sin JWT.
+# D-18 · valida sesion propia: clave de servidor x-ebim-worker-key.
 [functions.invoicing-worker]
 verify_jwt = false
 
@@ -254,6 +278,7 @@ verify_jwt = true
 # 2026-12-15 · Re-verificación diaria del dominio propio (DOM-09). La llama pg_cron sin usuario:
 # la autentica la clave de trabajador `x-ebim-worker-key` (EBIM_WORKER_KEY), comparada en tiempo
 # constante antes de usar service_role, igual que integration-worker.
+# D-18 · valida sesion propia: clave de servidor x-ebim-worker-key.
 [functions.domain-reverify]
 verify_jwt = false
 

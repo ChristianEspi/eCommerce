@@ -17,6 +17,7 @@ import { Field } from '@/shared/ui/Field'
 import { LoadingState } from '@/shared/ui/states'
 import { useStorefront } from './hooks'
 import { privateMeta } from './seo'
+import { storeHref } from '@/features/storefront/storeHref'
 
 const schema = z
   .object({
@@ -62,11 +63,11 @@ export function StoreRegisterPage() {
   const [serverError, setServerError] = useState<MessageKey | null>(null)
 
   useDocumentMeta(
-    privateMeta({ store, storeSlug, locale, pathname: `/s/${storeSlug}` }, t('store.register.title'), '/register'),
+    privateMeta({ store, storeSlug, locale, pathname: storeHref(storeSlug) }, t('store.register.title'), '/register'),
   )
 
   const pedido = returnPathFrom(location.state, location.search)
-  const vuelta = pedido !== null && storefrontSlugOf(pedido) === storeSlug ? pedido : `/s/${storeSlug}/account`
+  const vuelta = pedido !== null && storefrontSlugOf(pedido) === storeSlug ? pedido : storeHref(storeSlug, '/account')
 
   const {
     register,

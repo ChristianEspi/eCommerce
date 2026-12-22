@@ -21,12 +21,13 @@ import { usePaymentMethods } from '../payment'
 import type { PublicCategory, PublicStore } from '../types'
 import { StoreBrandLockup } from './StoreBrandLockup'
 import { useIsBusinessBuyer } from '../commerce/businessBuyer'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Entrar desde la tienda VUELVE a la tienda (2026-11-20). Sin `from`, el login
  * se mostraba en modo plataforma («crea tu tienda») y al entrar llevaba al panel.
  */
-const conVuelta = (ruta: string, storeSlug: string) => `${ruta}?from=${encodeURIComponent(`/s/${storeSlug}`)}`
+const conVuelta = (ruta: string, storeSlug: string) => `${ruta}?from=${encodeURIComponent(storeHref(storeSlug))}`
 
 /**
  * El pie de la tienda.
@@ -131,7 +132,7 @@ export function StoreFooter({ store, storeSlug }: { store: PublicStore; storeSlu
   const organizado = legales.length > 0 || hayAyuda
   const paginas = organizado ? empresa : (pages ?? []).slice(0, 6)
   const firmaLegal = store.legal_name?.trim() || nombre
-  const reclamos = `/s/${storeSlug}/libro-de-reclamaciones`
+  const reclamos = storeHref(storeSlug, '/libro-de-reclamaciones')
 
   // Catálogo (lámina B2B, 2026-10-19): una banda del color de la tienda con
   // cuatro columnas de distribuidor. Siempre, haya o no páginas: las columnas
@@ -195,7 +196,7 @@ export function StoreFooter({ store, storeSlug }: { store: PublicStore; storeSlu
             <BloqueDelPie titulo={t('store.footer.company')}>
               <Stack component="nav" aria-label={t('store.footer.company')} sx={{ gap: 0.75 }}>
                 {paginas.map((item) => (
-                  <EnlaceDelPie key={item.slug} to={`/s/${storeSlug}/p/${item.slug}`}>
+                  <EnlaceDelPie key={item.slug} to={storeHref(storeSlug, `/p/${item.slug}`)}>
                     {item.title}
                   </EnlaceDelPie>
                 ))}
@@ -206,8 +207,8 @@ export function StoreFooter({ store, storeSlug }: { store: PublicStore; storeSlu
           <BloqueDelPie titulo={t('store.footer.account')}>
             <Stack component="nav" aria-label={t('store.footer.account')} sx={{ gap: 0.75 }}>
               <EnlaceDelPie to={conVuelta('/login', storeSlug)}>{t('store.footer.signIn')}</EnlaceDelPie>
-              <EnlaceDelPie to={`/s/${storeSlug}/account#pedidos`}>{t('store.footer.orders')}</EnlaceDelPie>
-              <EnlaceDelPie to={`/s/${storeSlug}/register`}>{t('store.footer.register')}</EnlaceDelPie>
+              <EnlaceDelPie to={storeHref(storeSlug, '/account#pedidos')}>{t('store.footer.orders')}</EnlaceDelPie>
+              <EnlaceDelPie to={storeHref(storeSlug, '/register')}>{t('store.footer.register')}</EnlaceDelPie>
               <EnlaceDelPie to={conVuelta('/recuperar', storeSlug)}>{t('store.footer.recover')}</EnlaceDelPie>
             </Stack>
           </BloqueDelPie>
@@ -216,7 +217,7 @@ export function StoreFooter({ store, storeSlug }: { store: PublicStore; storeSlu
             <BloqueDelPie titulo={t('store.footer.legal')}>
               <Stack component="nav" aria-label={t('store.footer.legal')} sx={{ gap: 0.75 }}>
                 {legales.map((item) => (
-                  <EnlaceDelPie key={item.slug} to={`/s/${storeSlug}/p/${item.slug}`}>
+                  <EnlaceDelPie key={item.slug} to={storeHref(storeSlug, `/p/${item.slug}`)}>
                     {item.title}
                   </EnlaceDelPie>
                 ))}
@@ -451,7 +452,7 @@ export function StoreFooter({ store, storeSlug }: { store: PublicStore; storeSlu
               {familias.map((familia) => (
                 <EnlaceDelPie
                   key={familia.category_id}
-                  to={`/s/${storeSlug}?c=${encodeURIComponent(familia.slug)}`}
+                  to={storeHref(storeSlug, `?c=${encodeURIComponent(familia.slug)}`)}
                 >
                   {familia.name}
                 </EnlaceDelPie>
@@ -469,7 +470,7 @@ export function StoreFooter({ store, storeSlug }: { store: PublicStore; storeSlu
                 está incompleta, está incumpliendo. */}
             <Stack component="nav" aria-label={t('store.footer.pages')} sx={{ gap: 0.75 }}>
               {paginas.map((item) => (
-                <EnlaceDelPie key={item.slug} to={`/s/${storeSlug}/p/${item.slug}`}>
+                <EnlaceDelPie key={item.slug} to={storeHref(storeSlug, `/p/${item.slug}`)}>
                   {item.title}
                 </EnlaceDelPie>
               ))}
@@ -576,7 +577,7 @@ function PieUniversal({
           <BloqueDelPie titulo={t('store.footer.departments')}>
             <Stack component="nav" aria-label={t('store.footer.departments')} sx={{ gap: 0.75 }}>
               {familias.slice(0, 5).map((familia) => (
-                <EnlaceDelPie key={familia.category_id} to={`/s/${storeSlug}?c=${encodeURIComponent(familia.slug)}`}>
+                <EnlaceDelPie key={familia.category_id} to={storeHref(storeSlug, `?c=${encodeURIComponent(familia.slug)}`)}>
                   {familia.name}
                 </EnlaceDelPie>
               ))}
@@ -586,10 +587,10 @@ function PieUniversal({
 
         <BloqueDelPie titulo={t('store.footer.shop')}>
           <Stack component="nav" aria-label={t('store.footer.shop')} sx={{ gap: 0.75 }}>
-            <EnlaceDelPie to={`/s/${storeSlug}?ver=todo&oferta=1`}>{t('store.footer.deals')}</EnlaceDelPie>
-            <EnlaceDelPie to={`/s/${storeSlug}?ver=todo#marcas`}>{t('store.nav.brands')}</EnlaceDelPie>
-            <EnlaceDelPie to={`/s/${storeSlug}/account#pedidos`}>{t('store.footer.orders')}</EnlaceDelPie>
-            <EnlaceDelPie to={`/s/${storeSlug}/register`}>{t('store.footer.register')}</EnlaceDelPie>
+            <EnlaceDelPie to={storeHref(storeSlug, '?ver=todo&oferta=1')}>{t('store.footer.deals')}</EnlaceDelPie>
+            <EnlaceDelPie to={storeHref(storeSlug, '?ver=todo#marcas')}>{t('store.nav.brands')}</EnlaceDelPie>
+            <EnlaceDelPie to={storeHref(storeSlug, '/account#pedidos')}>{t('store.footer.orders')}</EnlaceDelPie>
+            <EnlaceDelPie to={storeHref(storeSlug, '/register')}>{t('store.footer.register')}</EnlaceDelPie>
           </Stack>
         </BloqueDelPie>
 
@@ -597,7 +598,7 @@ function PieUniversal({
           <BloqueDelPie titulo={t('store.footer.helpColumn')}>
             <Stack component="nav" aria-label={t('store.footer.helpColumn')} sx={{ gap: 0.75 }}>
               {legales.map((item) => (
-                <EnlaceDelPie key={item.slug} to={`/s/${storeSlug}/p/${item.slug}`}>
+                <EnlaceDelPie key={item.slug} to={storeHref(storeSlug, `/p/${item.slug}`)}>
                   {item.title}
                 </EnlaceDelPie>
               ))}
@@ -608,7 +609,7 @@ function PieUniversal({
         <BloqueDelPie titulo={t('store.footer.company')}>
           <Stack component="nav" aria-label={t('store.footer.company')} sx={{ gap: 0.75 }}>
             {empresa.map((item) => (
-              <EnlaceDelPie key={item.slug} to={`/s/${storeSlug}/p/${item.slug}`}>
+              <EnlaceDelPie key={item.slug} to={storeHref(storeSlug, `/p/${item.slug}`)}>
                 {item.title}
               </EnlaceDelPie>
             ))}
@@ -889,25 +890,25 @@ function PieCatalogo({
           }}
         >
           {columna(t('store.footer.shop'), [
-            { to: `/s/${storeSlug}?ver=todo`, label: t('store.catalog.title') },
-            { to: `/s/${storeSlug}/pedido-rapido`, label: t('store.quickOrder.open') },
-            { to: `/s/${storeSlug}?ver=todo#marcas`, label: t('store.nav.brands') },
-            { to: `/s/${storeSlug}?ver=todo&oferta=1`, label: t('store.footer.deals') },
+            { to: storeHref(storeSlug, '?ver=todo'), label: t('store.catalog.title') },
+            { to: storeHref(storeSlug, '/pedido-rapido'), label: t('store.quickOrder.open') },
+            { to: storeHref(storeSlug, '?ver=todo#marcas'), label: t('store.nav.brands') },
+            { to: storeHref(storeSlug, '?ver=todo&oferta=1'), label: t('store.footer.deals') },
           ])}
           {columna(t('store.footer.business'), [
-            { to: `/s/${storeSlug}/register`, label: t('store.footer.openAccount') },
-            { to: `/s/${storeSlug}/account#pedidos`, label: t('store.footer.orders') },
+            { to: storeHref(storeSlug, '/register'), label: t('store.footer.openAccount') },
+            { to: storeHref(storeSlug, '/account#pedidos'), label: t('store.footer.orders') },
             // Solo la cuenta de EMPRESA tiene estas dos pestañas (2026-11-20).
             ...(esEmpresa
               ? [
-                  { to: `/s/${storeSlug}/account#cotizaciones`, label: t('account.tab.quotes') },
-                  { to: `/s/${storeSlug}/account#estado`, label: t('account.tab.statement') },
+                  { to: storeHref(storeSlug, '/account#cotizaciones'), label: t('account.tab.quotes') },
+                  { to: storeHref(storeSlug, '/account#estado'), label: t('account.tab.statement') },
                 ]
               : []),
           ])}
           {columna(
             t('store.footer.helpColumn'),
-            paginas.slice(0, 6).map((item) => ({ to: `/s/${storeSlug}/p/${item.slug}`, label: item.title })),
+            paginas.slice(0, 6).map((item) => ({ to: storeHref(storeSlug, `/p/${item.slug}`), label: item.title })),
           )}
           <Stack sx={{ gap: 0.9, minWidth: 0 }} data-footer-help>
             <Typography component="h2" sx={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.85 }}>

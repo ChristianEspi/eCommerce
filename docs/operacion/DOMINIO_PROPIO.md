@@ -48,6 +48,25 @@ Muestra todos los dominios. Primero aparecen los verificados que faltan conectar
 
 El script usa `SUPABASE_ACCESS_TOKEN` y `VITE_SUPABASE_URL` del `.env` del ambiente que corresponda.
 
+## Qué se ve en el dominio (2026-12-16)
+
+La tienda ES el sitio: `https://www.cliente.pe/` es la portada, `/cart` el carrito, `/product/<slug>` la ficha.
+La app resuelve el dominio antes de montar las rutas (`resolveDomainStore`), sin salto a `/s/<slug>`.
+
+| Ruta en el dominio del comercio | Qué hace |
+|---|---|
+| `/`, `/cart`, `/checkout`, `/account`, `/product/…`, `/p/…` | La tienda, sin prefijo |
+| `/login`, `/recuperar`, `/nueva-clave` | Acceso de los compradores de esa tienda; vuelve a la tienda |
+| `/admin`, `/app`, `/onboarding`, `/api` | Llevan a la plataforma (`/admin` → `/app`), conservando la ruta |
+| `/s/<la tienda>/…` | Enlaces viejos y correos ya enviados: pasan a la URL limpia |
+
+El panel **no** se sirve en el dominio del comercio: ese DNS lo controla él, y una copia del panel ahí podría
+quedarse con contraseñas y códigos de MFA de su personal.
+
+**Configuración obligatoria del despliegue:** `VITE_PLATFORM_URL` = URL de la plataforma (en QAS,
+`https://qas.d1bk7wlkgx9eqm.amplifyapp.com`), en Amplify › Variables de entorno, y volver a construir. Sin ella,
+`/admin` explica que el panel está en la plataforma pero no puede llevar a él.
+
 ## Pendiente
 
 - **Login y recuperación desde el dominio propio (DOM-07).** Falta un handoff seguro: el redirect de Auth

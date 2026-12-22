@@ -6,6 +6,7 @@ import { useT } from '@/shared/i18n/i18n-context'
 import { TS } from '@/theme/tokens'
 import { resolveHeroKicker } from '../identity'
 import type { PublicStore } from '../types'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * La portada EDITORIAL: la marca primero, el catálogo después.
@@ -280,7 +281,7 @@ export function StoreHero({
             <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', rowGap: 1, mt: 0.5 }}>
               <Button
                 component={Link}
-                to={`/s/${storeSlug}?ver=todo`}
+                to={storeHref(storeSlug, '?ver=todo')}
                 variant="contained"
                 endIcon={<ArrowForwardRoundedIcon />}
                 sx={{
@@ -302,7 +303,7 @@ export function StoreHero({
               {hasOffers && (
                 <Button
                   component={Link}
-                  to={`/s/${storeSlug}?oferta=1`}
+                  to={storeHref(storeSlug, '?oferta=1')}
                   variant="outlined"
                   startIcon={<LocalOfferRoundedIcon />}
                   sx={{

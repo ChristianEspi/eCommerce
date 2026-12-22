@@ -12,6 +12,7 @@ import { promotionHref, type StorePromotion } from '../promotions'
 import type { ResolvedValueProp } from '../valueProps'
 import { Countdown } from './Countdown'
 import { ProductMedia } from './ProductMedia'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Rediseño v3 · La portada de UNIVERSAL (lámina «02 — Universal · Home»).
@@ -126,7 +127,7 @@ export function StoreUniversalHero({
                       'aria-controls': activa ? 'sf-uni-flyout' : undefined,
                       onClick: () => setAbierta(activa ? null : dep.category_id),
                     }
-                  : { component: Link, to: `/s/${storeSlug}?c=${encodeURIComponent(dep.slug)}` })}
+                  : { component: Link, to: storeHref(storeSlug, `?c=${encodeURIComponent(dep.slug)}`) })}
                 className="sf-uni-dep"
                 data-active={activa || undefined}
                 sx={{
@@ -183,7 +184,7 @@ export function StoreUniversalHero({
       <Stack sx={{ gap: 2, minWidth: 0 }}>
         <Box
           component={Link}
-          to={`/s/${storeSlug}?ver=todo&oferta=1`}
+          to={storeHref(storeSlug, '?ver=todo&oferta=1')}
           data-universal-deals
           sx={{
             position: 'relative',
@@ -398,7 +399,7 @@ function PanelDeFamilia({
   storeSlug: string
 }) {
   const { t } = useI18n()
-  const enlace = (slug: string) => `/s/${storeSlug}?c=${encodeURIComponent(slug)}`
+  const enlace = (slug: string) => storeHref(storeSlug, `?c=${encodeURIComponent(slug)}`)
   const conColumnas = hijas.some((hija) => nietasDe(hija.category_id).length > 0)
   const verTodo = (slug: string, etiqueta: string) => (
     <Box

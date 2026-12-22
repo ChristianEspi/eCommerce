@@ -7,6 +7,7 @@ import { fetchPublicProductsByIds } from '../api'
 import { useSignedThumbnails } from '../hooks'
 import { forgetViewed, readRecent } from '../recentlyViewed'
 import { ProductRow } from './ProductRow'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /** «Lo último que viste». Sin historial no ocupa nada. */
 export function RecentlyViewedRow({
@@ -38,7 +39,7 @@ export function RecentlyViewedRow({
         products={products}
         storeSlug={storeSlug}
         thumbnails={thumbnails}
-        seeAllHref={`/s/${storeSlug}?ver=todo`}
+        seeAllHref={storeHref(storeSlug, '?ver=todo')}
         fixedColumns={{ xs: 2, sm: 3, lg: 5 }}
       />
       <Button

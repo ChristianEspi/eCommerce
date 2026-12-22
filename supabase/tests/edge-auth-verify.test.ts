@@ -105,9 +105,44 @@ describe('D-18 · verify_jwt = false siempre justificado', () => {
     expect(abiertas.length).toBeGreaterThan(0)
   })
 
-  it.each(abiertas.map(({ linea, i }) => [linea, i] as const))('%s lleva comentario encima', (_, i) => {
-    expect(lineas[i - 1] ?? '').toMatch(/^#/)
+  it.each(abiertas.map(({ linea, i }) => [linea, i] as const))('%s lleva su caso D-18 justo encima', (_, i) => {
+    expect(lineas[i - 1] ?? '').toMatch(/^# D-18 · (webhook firmado|valida sesion propia): \S/)
   })
+
+  // Qué verificación tiene que estar en el código de cada función abierta. Una
+  // función nueva con `verify_jwt = false` no pasa hasta que se añade aquí.
+  const CLAVE_SERVIDOR = /timingSafeEqual\(request\.headers\.get\(/
+  const VERIFICA: Record<string, { archivos: string[]; patrones: RegExp[] }> = {
+    'bootstrap-tenant': {
+      archivos: ['bootstrap-tenant/index.ts'],
+      patrones: [/requireProvisioningKey\(request/, /await verifyHubToken\(request\)/],
+    },
+    'platform-provisioning': { archivos: ['platform-provisioning/index.ts'], patrones: [/importMasterAdminPublicKey\(/] },
+    api: { archivos: ['api/index.ts'], patrones: [/'api_authenticate'/] },
+    'payments-webhook': { archivos: ['payments-webhook/index.ts'], patrones: [/x-ebim-signature/] },
+    'fulfillment-webhook': { archivos: ['fulfillment-webhook/index.ts'], patrones: [/x-ebim-signature/] },
+    'auth-email-hook': { archivos: ['auth-email-hook/index.ts'], patrones: [/await verifyAuthHookSignature\(/] },
+    'weekly-forecast': {
+      archivos: ['weekly-forecast/index.ts', '_shared/weeklyForecastJob.ts'],
+      patrones: [/x-ebim-forecast-key/],
+    },
+    'notifications-dispatch': { archivos: ['notifications-dispatch/index.ts'], patrones: [CLAVE_SERVIDOR] },
+    'usage-outbox-worker': { archivos: ['usage-outbox-worker/index.ts'], patrones: [CLAVE_SERVIDOR] },
+    'integration-worker': { archivos: ['integration-worker/index.ts'], patrones: [CLAVE_SERVIDOR] },
+    'connector-pull': { archivos: ['connector-pull/index.ts'], patrones: [CLAVE_SERVIDOR] },
+    'invoicing-worker': { archivos: ['invoicing-worker/index.ts'], patrones: [CLAVE_SERVIDOR] },
+    'domain-reverify': { archivos: ['domain-reverify/index.ts'], patrones: [CLAVE_SERVIDOR] },
+  }
+
+  it.each(abiertas.map(({ linea }) => linea.slice('[functions.'.length, -1)))(
+    '%s verifica en su código lo que declara',
+    (funcion) => {
+      const esperado = VERIFICA[funcion]
+      expect(esperado, `${funcion}: verify_jwt = false sin verificación declarada en este test`).toBeDefined()
+      const src = esperado!.archivos.map((archivo) => leer(join(FUNCTIONS, archivo))).join('\n')
+      for (const patron of esperado!.patrones) expect(src, `${funcion}: falta ${patron}`).toMatch(patron)
+    },
+  )
 })
 
 describe('D-19 · CORS cerrado por defecto', () => {

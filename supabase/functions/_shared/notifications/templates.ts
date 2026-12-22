@@ -21,6 +21,7 @@
  * acabar dentro del HTML de un correo.
  */
 
+import { formatMoney, type MoneyLocale } from '../money.ts'
 import type { ResolvedCopy } from './customCopy.ts'
 
 export type Locale = 'es' | 'en'
@@ -45,6 +46,10 @@ const text = (params: Params, key: string): string => {
   const value = params[key]
   return typeof value === 'string' || typeof value === 'number' ? String(value) : ''
 }
+
+/** Importe del parámetro `key` en la moneda de `currency`, formateado y escapado (F-10). */
+const money = (params: Params, key: string, locale: MoneyLocale): string =>
+  escapeHtml(formatMoney(text(params, key), text(params, 'currency'), locale))
 
 /** Solo `http(s)`: un `javascript:` en un botón de correo es exactamente lo que no puede salir. */
 export function isSafeAbsoluteUrl(value: string): boolean {
@@ -94,13 +99,13 @@ const COPY: Record<string, Record<Locale, CopyBuilder>> = {
     es: (p, _l, e) => ({
       subject: `Recibimos tu pedido ${text(p, 'order_number')}`,
       title: 'Recibimos tu pedido',
-      body: `Tu pedido <strong>${e('order_number')}</strong> por <strong>${e('grand_total')} ${e('currency')}</strong> quedó registrado. Te avisaremos cuando salga.`,
+      body: `Tu pedido <strong>${e('order_number')}</strong> por <strong>${money(p, 'grand_total', 'es')}</strong> quedó registrado. Te avisaremos cuando salga.`,
       action: 'Ver mi pedido',
     }),
     en: (p, _l, e) => ({
       subject: `We received your order ${text(p, 'order_number')}`,
       title: 'We received your order',
-      body: `Your order <strong>${e('order_number')}</strong> for <strong>${e('grand_total')} ${e('currency')}</strong> is confirmed. We will let you know when it ships.`,
+      body: `Your order <strong>${e('order_number')}</strong> for <strong>${money(p, 'grand_total', 'en')}</strong> is confirmed. We will let you know when it ships.`,
       action: 'View my order',
     }),
   },
@@ -111,7 +116,7 @@ const COPY: Record<string, Record<Locale, CopyBuilder>> = {
       return {
         subject: `${factura ? 'Tu factura' : 'Tu boleta'} ${text(p, 'invoice_number')} del pedido ${text(p, 'order_number')}`,
         title: factura ? 'Tu factura electrónica' : 'Tu boleta electrónica',
-        body: `Emitimos ${factura ? 'la factura' : 'la boleta'} <strong>${e('invoice_number')}</strong> de tu pedido <strong>${e('order_number')}</strong> por <strong>${e('grand_total')} ${e('currency')}</strong>. Puedes descargarla en PDF.`,
+        body: `Emitimos ${factura ? 'la factura' : 'la boleta'} <strong>${e('invoice_number')}</strong> de tu pedido <strong>${e('order_number')}</strong> por <strong>${money(p, 'grand_total', 'es')}</strong>. Puedes descargarla en PDF.`,
         action: 'Descargar PDF',
       }
     },
@@ -120,7 +125,7 @@ const COPY: Record<string, Record<Locale, CopyBuilder>> = {
       return {
         subject: `Your ${invoice ? 'invoice' : 'receipt'} ${text(p, 'invoice_number')} for order ${text(p, 'order_number')}`,
         title: invoice ? 'Your electronic invoice' : 'Your electronic receipt',
-        body: `We issued ${invoice ? 'invoice' : 'receipt'} <strong>${e('invoice_number')}</strong> for your order <strong>${e('order_number')}</strong> of <strong>${e('grand_total')} ${e('currency')}</strong>. You can download it as a PDF.`,
+        body: `We issued ${invoice ? 'invoice' : 'receipt'} <strong>${e('invoice_number')}</strong> for your order <strong>${e('order_number')}</strong> of <strong>${money(p, 'grand_total', 'en')}</strong>. You can download it as a PDF.`,
         action: 'Download PDF',
       }
     },
@@ -129,13 +134,13 @@ const COPY: Record<string, Record<Locale, CopyBuilder>> = {
     es: (p, _l, e) => ({
       subject: `Pedido ${text(p, 'order_number')} espera aprobación`,
       title: 'Un pedido espera tu aprobación',
-      body: `El pedido <strong>${e('order_number')}</strong> por <strong>${e('grand_total')} ${e('currency')}</strong> está detenido hasta que alguien lo apruebe o lo rechace. Mientras tanto no se cobra ni se prepara.`,
+      body: `El pedido <strong>${e('order_number')}</strong> por <strong>${money(p, 'grand_total', 'es')}</strong> está detenido hasta que alguien lo apruebe o lo rechace. Mientras tanto no se cobra ni se prepara.`,
       action: 'Revisar el pedido',
     }),
     en: (p, _l, e) => ({
       subject: `Order ${text(p, 'order_number')} awaits approval`,
       title: 'An order is waiting for your approval',
-      body: `Order <strong>${e('order_number')}</strong> for <strong>${e('grand_total')} ${e('currency')}</strong> is on hold until someone approves or rejects it. It will not be charged or prepared until then.`,
+      body: `Order <strong>${e('order_number')}</strong> for <strong>${money(p, 'grand_total', 'en')}</strong> is on hold until someone approves or rejects it. It will not be charged or prepared until then.`,
       action: 'Review the order',
     }),
   },
@@ -418,7 +423,7 @@ const COPY: Record<string, Record<Locale, CopyBuilder>> = {
       subject: text(p, 'store_name') ? `Tu resumen de hoy en ${text(p, 'store_name')}` : 'Tu resumen de hoy',
       title: 'Tu resumen de hoy',
       body: [
-        `Ayer: <strong>${e('orders_yesterday')}</strong> pedidos${text(p, 'sales_yesterday') && text(p, 'currency') ? ` por <strong>${e('sales_yesterday')} ${e('currency')}</strong>` : ''}.`,
+        `Ayer: <strong>${e('orders_yesterday')}</strong> pedidos${text(p, 'sales_yesterday') && text(p, 'currency') ? ` por <strong>${money(p, 'sales_yesterday', 'es')}</strong>` : ''}.`,
         `Pedidos esperando aprobación: <strong>${e('pending_approval')}</strong>.`,
         `Acciones de la IA por aprobar: <strong>${e('pending_ai_actions')}</strong>.`,
         `Clientes que por su ritmo ya deberían haber pedido: <strong>${e('due_customers')}</strong>.`,
@@ -430,7 +435,7 @@ const COPY: Record<string, Record<Locale, CopyBuilder>> = {
       subject: text(p, 'store_name') ? `Your summary for today at ${text(p, 'store_name')}` : 'Your summary for today',
       title: 'Your summary for today',
       body: [
-        `Yesterday: <strong>${e('orders_yesterday')}</strong> orders${text(p, 'sales_yesterday') && text(p, 'currency') ? ` for <strong>${e('sales_yesterday')} ${e('currency')}</strong>` : ''}.`,
+        `Yesterday: <strong>${e('orders_yesterday')}</strong> orders${text(p, 'sales_yesterday') && text(p, 'currency') ? ` for <strong>${money(p, 'sales_yesterday', 'en')}</strong>` : ''}.`,
         `Orders awaiting approval: <strong>${e('pending_approval')}</strong>.`,
         `AI actions awaiting approval: <strong>${e('pending_ai_actions')}</strong>.`,
         `Customers who, by their usual pace, should already have ordered: <strong>${e('due_customers')}</strong>.`,

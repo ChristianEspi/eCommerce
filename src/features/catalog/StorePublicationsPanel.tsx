@@ -43,6 +43,7 @@ import {
 } from './useProducts'
 import { Field } from '@/shared/ui/Field'
 import { SelectField } from '@/shared/ui/SelectField'
+import { storeHref } from '@/features/storefront/storeHref'
 
 const STATUS_LABEL: Record<ProductStatus, MessageKey> = {
   draft: 'catalog.status.draft',
@@ -267,7 +268,7 @@ function PublicationCard({
             <Button
               size="small"
               component="a"
-              href={`/s/${publication.store_slug}/product/${publication.slug}`}
+              href={storeHref(publication.store_slug, `/product/${publication.slug}`)}
               target="_blank"
               rel="noopener noreferrer"
               endIcon={<OpenInNewRoundedIcon fontSize="small" />}

@@ -9,6 +9,7 @@ import { iconoDe } from '../categoryIcon'
 import { useIsBusinessBuyer } from '../commerce/businessBuyer'
 import { fuenteDeCampana } from './departmentsMedia'
 import { usePublicCategories, useSignedStoreAssets, useStoreNavigation } from '../hooks'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Tema «Departamentos» · El menú ☰.
@@ -34,7 +35,7 @@ export function DepartmentsMenu({
   const esEmpresa = useIsBusinessBuyer()
   const [abierta, setAbierta] = useState<string | null>(null)
 
-  const base = `/s/${storeSlug}`
+  const base = storeHref(storeSlug)
   const familia = (slug: string) => `${base}?c=${encodeURIComponent(slug)}`
   const hijasDe = (id: string | null) => (categorias ?? []).filter((c) => c.parent_id === id)
   const atajos = [

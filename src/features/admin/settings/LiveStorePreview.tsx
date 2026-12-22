@@ -9,6 +9,7 @@ import { PREVIEW_HIGHLIGHT, PREVIEW_MESSAGE, PREVIEW_PARAM, PREVIEW_READY } from
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { R, TS } from '@/theme/tokens'
+import { storeHref } from '@/features/storefront/storeHref'
 
 type Pagina = 'home' | 'catalog' | 'product' | 'cart' | 'checkout'
 type Dispositivo = 'desktop' | 'tablet' | 'mobile'
@@ -76,14 +77,14 @@ export function LiveStorePreview({
 
   const ruta =
     pagina === 'catalog'
-      ? `/s/${storeSlug}?ver=todo&${PREVIEW_PARAM}=1`
+      ? storeHref(storeSlug, `?ver=todo&${PREVIEW_PARAM}=1`)
       : pagina === 'product' && productSlug
-        ? `/s/${storeSlug}/product/${productSlug}?${PREVIEW_PARAM}=1`
+        ? storeHref(storeSlug, `/product/${productSlug}?${PREVIEW_PARAM}=1`)
         : pagina === 'cart'
-          ? `/s/${storeSlug}/cart?${PREVIEW_PARAM}=1`
+          ? storeHref(storeSlug, `/cart?${PREVIEW_PARAM}=1`)
           : pagina === 'checkout'
-            ? `/s/${storeSlug}/checkout?${PREVIEW_PARAM}=1`
-            : `/s/${storeSlug}?${PREVIEW_PARAM}=1`
+            ? storeHref(storeSlug, `/checkout?${PREVIEW_PARAM}=1`)
+            : storeHref(storeSlug, `?${PREVIEW_PARAM}=1`)
 
   // Enviar lo del formulario: al cambiar, y cuando la vitrina dice «ya estoy».
   const ultimo = useRef(overrides)

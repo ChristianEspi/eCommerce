@@ -51,6 +51,7 @@ import {
   type ParsedLines,
   type ReportLine,
 } from './lines'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Pedido rápido (`/s/:storeSlug/pedido-rapido`).
@@ -71,7 +72,7 @@ export function QuickOrderPage() {
 
   useDocumentMeta(
     privateMeta(
-      { store, storeSlug, locale, pathname: `/s/${storeSlug}` },
+      { store, storeSlug, locale, pathname: storeHref(storeSlug) },
       t('store.quickOrder.title'),
       '/pedido-rapido',
     ),
@@ -396,7 +397,7 @@ export function QuickOrderView({ storeId, storeSlug }: { storeId: string; storeS
           variant="outlined"
           size="small"
           component={Link}
-          to={`/s/${storeSlug}/account`}
+          to={storeHref(storeSlug, '/account')}
           sx={{ alignSelf: { xs: 'flex-start', sm: 'auto' }, flexShrink: 0 }}
         >
           {t('store.quickOrder.backToAccount')}
@@ -516,7 +517,7 @@ export function QuickOrderView({ storeId, storeSlug }: { storeId: string; storeS
               <Alert
                 severity={result.skipped > 0 ? 'warning' : 'success'}
                 action={
-                  <Button color="inherit" size="small" component={Link} to={`/s/${storeSlug}/cart`}>
+                  <Button color="inherit" size="small" component={Link} to={storeHref(storeSlug, '/cart')}>
                     {t('store.quickOrder.goToCart')}
                   </Button>
                 }

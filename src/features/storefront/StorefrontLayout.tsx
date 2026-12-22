@@ -25,7 +25,7 @@ import {
   useMediaQuery,
 } from '@mui/material'
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
-import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ErrorBoundary } from '@/app/ErrorBoundary'
 import { useSessionContext } from '@/features/auth/session-context'
 import { useIsBusinessBuyer } from './commerce/businessBuyer'
@@ -72,6 +72,7 @@ import { LoaderMarkContext } from '@/shared/ui/loaderMark'
 import { lazyPage } from '@/app/lazyPage'
 import CurrencyExchangeRoundedIcon from '@mui/icons-material/CurrencyExchangeRounded'
 import { useMoneyView, useReferenceRate } from './referencePrice'
+import { storeHref, useStoreSlug } from '@/features/storefront/storeHref'
 // La tipografia de la VITRINA, auto-alojada. Se importa aqui —y no en el
 // arranque de la app— para que viaje en el chunk del storefront: quien entra al
 // backoffice no baja ni un byte de ella.
@@ -133,7 +134,7 @@ const CommerceContextBar = lazyPage(() =>
  * es opcional en una tienda—, así que vuelven a la cabecera.
  */
 export function StorefrontLayout() {
-  const { storeSlug } = useParams<{ storeSlug: string }>()
+  const storeSlug = useStoreSlug()
   const { t, locale } = useI18n()
   const { pathname } = useLocation()
   const { data: storeDeLaBase, isPending, isError, error, refetch } = usePublicStore(storeSlug)
@@ -681,9 +682,9 @@ function HeaderLinks({ storeSlug }: { storeSlug: string }) {
   const conMoneda = useReferenceRate() !== null
   const paginas = (data ?? []).filter((item) => item.kind !== 'legal').slice(0, 3)
   const enlaces = [
-    ...paginas.map((item) => ({ to: `/s/${storeSlug}/p/${item.slug}`, label: item.title })),
+    ...paginas.map((item) => ({ to: storeHref(storeSlug, `/p/${item.slug}`), label: item.title })),
     // Con el botón de moneda en la fila no cabe; los pedidos siguen en la cuenta.
-    ...(conMoneda ? [] : [{ to: `/s/${storeSlug}/account#pedidos`, label: t('store.hdr.myOrder') }]),
+    ...(conMoneda ? [] : [{ to: storeHref(storeSlug, '/account#pedidos'), label: t('store.hdr.myOrder') }]),
   ]
   if (enlaces.length === 0) return null
   return (
@@ -729,11 +730,11 @@ function HeaderTools({ storeSlug }: { storeSlug: string }) {
   const { t } = useI18n()
   const esEmpresa = useIsBusinessBuyer()
   const enlaces = [
-    { to: `/s/${storeSlug}/pedido-rapido`, label: t('store.quickOrder.open'), icon: <BoltRoundedIcon /> },
+    { to: storeHref(storeSlug, '/pedido-rapido'), label: t('store.quickOrder.open'), icon: <BoltRoundedIcon /> },
     // Las cotizaciones viven en la cuenta DE EMPRESA: sin sesión no hay ninguna
     // que ver, y quien compra para sí no tiene esa pestaña (2026-11-20).
     ...(esEmpresa
-      ? [{ to: `/s/${storeSlug}/account#cotizaciones`, label: t('account.tab.quotes'), icon: <RequestQuoteRoundedIcon /> }]
+      ? [{ to: storeHref(storeSlug, '/account#cotizaciones'), label: t('account.tab.quotes'), icon: <RequestQuoteRoundedIcon /> }]
       : []),
   ]
   return (
@@ -1025,7 +1026,7 @@ function FavoritesButton({ storeSlug, storeId }: { storeSlug: string; storeId: s
 
   return (
     <HeaderAction
-      to={`/s/${storeSlug}/favoritos`}
+      to={storeHref(storeSlug, '/favoritos')}
       // Relleno y no de contorno: el boton solo existe cuando hay algo
       // guardado, asi que el corazon lleno DICE algo — «tienes esto».
       icon={<FavoriteRoundedIcon />}
@@ -1187,7 +1188,7 @@ function AccountMenu({ storeSlug }: { storeSlug: string }) {
       await signOut()
     } finally {
       setSaliendo(false)
-      navigate(`/s/${storeSlug}`, { replace: true })
+      navigate(storeHref(storeSlug), { replace: true })
     }
   }
 
@@ -1281,7 +1282,7 @@ function AccountMenu({ storeSlug }: { storeSlug: string }) {
           </Box>
         )}
         <AccountMenuItem
-          to={`/s/${storeSlug}/account`}
+          to={storeHref(storeSlug, '/account')}
           onClick={cerrar}
           icon={<PersonRoundedIcon />}
           tone={ACTION_TONES.account}
@@ -1289,7 +1290,7 @@ function AccountMenu({ storeSlug }: { storeSlug: string }) {
           hint={t('store.accountMenu.accountHint')}
         />
         <AccountMenuItem
-          to={`/s/${storeSlug}/account#pedidos`}
+          to={storeHref(storeSlug, '/account#pedidos')}
           onClick={cerrar}
           icon={<ReceiptLongRoundedIcon />}
           tone={ACTION_TONES.cart}

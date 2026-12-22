@@ -35,6 +35,7 @@ import {
 import { useStorefront } from './hooks'
 import { privateMeta } from './seo'
 import { SelectField } from '@/shared/ui/SelectField'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /** El tipo del libro (`pasaporte`, en castellano en la base) con el nombre de su regla de campo. */
 function docRule(type: (typeof DOC_TYPES)[number]): DocType {
@@ -94,7 +95,7 @@ export function StoreComplaintsPage() {
   const { store, storeSlug } = useStorefront()
   useDocumentMeta(
     privateMeta(
-      { store, storeSlug, locale, pathname: `/s/${storeSlug}` },
+      { store, storeSlug, locale, pathname: storeHref(storeSlug) },
       t('store.complaints.book'),
       '/libro-de-reclamaciones',
     ),
@@ -162,7 +163,7 @@ export function StoreComplaintsPage() {
           </Box>
         </Typography>
         <Typography sx={{ color: 'var(--muted)' }}>{t('store.complaints.done.body')}</Typography>
-        <Button component={Link} to={`/s/${storeSlug}`} variant="contained">
+        <Button component={Link} to={storeHref(storeSlug)} variant="contained">
           {t('store.complaints.done.back')}
         </Button>
       </Stack>

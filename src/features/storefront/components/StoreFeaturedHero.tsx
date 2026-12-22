@@ -11,6 +11,7 @@ import { formatMoney } from '@/features/storefront/displayMoney'
 import { TS } from '@/theme/tokens'
 import { discountPercent, type PublicProduct } from '../types'
 import { ProductMedia } from './ProductMedia'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /** Cada cuánto pasa sola. Seis segundos: lo que se tarda en leer un cartel. */
 const INTERVALO_MS = 6000
@@ -264,7 +265,7 @@ export function StoreFeaturedHero({
 
           <Button
             component={Link}
-            to={`/s/${storeSlug}/product/${product.slug}`}
+            to={storeHref(storeSlug, `/product/${product.slug}`)}
             variant="contained"
             sx={{
               mt: 0.5,

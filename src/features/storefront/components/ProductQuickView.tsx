@@ -31,6 +31,7 @@ import { VariantPicker } from './VariantPicker'
 import { galleryForVariant, galleryKey } from '../variantGallery'
 import { themeDataAttributes } from '../theme/theme-context'
 import { useStorefrontTheme } from '../theme/useStorefrontTheme'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Vista rápida del producto, en un diálogo sobre el catálogo.
@@ -150,7 +151,7 @@ export function ProductQuickView({
         <AppBreadcrumbs
           ariaLabel={t('store.product.breadcrumb')}
           items={[
-            { label: t('store.catalog.title'), to: `/s/${storeSlug}` },
+            { label: t('store.catalog.title'), to: storeHref(storeSlug) },
             ...(item?.category_name ? [{ label: item.category_name }] : []),
             ...(item ? [{ label: item.name }] : []),
           ]}
@@ -415,7 +416,7 @@ export function ProductQuickView({
                       </Button>
                       <Button
                         component={Link}
-                        to={`/s/${storeSlug}/product/${item.slug}`}
+                        to={storeHref(storeSlug, `/product/${item.slug}`)}
                         variant="outlined"
                         endIcon={<OpenInFullRoundedIcon />}
                         className="sf-qv-detail"

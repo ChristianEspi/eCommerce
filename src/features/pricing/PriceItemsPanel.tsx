@@ -50,6 +50,7 @@ import { priceImportColumns, priceTemplateBook } from './priceTemplate'
 import { MIN_QUANTITY_FIELD_RULE, type PriceList, type PriceListItem, type PricedProduct } from './types'
 import { Field } from '@/shared/ui/Field'
 import { SelectField } from '@/shared/ui/SelectField'
+import { formatMoney } from '@/shared/lib/format'
 
 /**
  * Los precios de una lista.
@@ -64,7 +65,7 @@ import { SelectField } from '@/shared/ui/SelectField'
  *    una importación que nadie se atreve a aprobar.
  */
 export function PriceItemsPanel({ list, canWrite }: { list: PriceList; canWrite: boolean }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { notify } = useFeedback()
   const { tenant, activeCompanyId, activeStore } = useTenant()
 
@@ -419,7 +420,7 @@ export function PriceItemsPanel({ list, canWrite }: { list: PriceList; canWrite:
                 </TableCell>
                 <TableCell align="right">{Number(item.min_quantity)}</TableCell>
                 <TableCell align="right" sx={{ fontWeight: 700 }}>
-                  {item.unit_price} {list.currency}
+                  {formatMoney(item.unit_price, list.currency, locale)}
                 </TableCell>
                 <TableCell align="right">{item.compare_at_price ?? '—'}</TableCell>
                 <TableCell align="right">

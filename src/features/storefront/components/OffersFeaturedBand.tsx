@@ -15,6 +15,7 @@ import { ProductCard } from './ProductCard'
 import { ProductMedia } from './ProductMedia'
 import { SectionHeading } from './SectionHeading'
 import { StoreSplitBand } from './StoreSplitBand'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * La banda que ocupa el centro de la portada: lo REBAJADO y lo DESTACADO.
@@ -95,7 +96,7 @@ export function OffersFeaturedBand({
   const verLoRebajado = (
     <Box
       component={Link}
-      to={`/s/${storeSlug}?ver=todo&oferta=1`}
+      to={storeHref(storeSlug, '?ver=todo&oferta=1')}
       sx={{
         fontSize: TS.label,
         fontWeight: 800,
@@ -211,7 +212,7 @@ export function OffersFeaturedBand({
         </Typography>
         <Box
           component={Link}
-          to={`/s/${storeSlug}?ver=todo&oferta=1`}
+          to={storeHref(storeSlug, '?ver=todo&oferta=1')}
           sx={{
             alignSelf: 'flex-start',
             mt: 0.5,
@@ -268,7 +269,7 @@ export function OffersFeaturedBand({
             action={
               <Box
                 component={Link}
-                to={`/s/${storeSlug}?ver=todo`}
+                to={storeHref(storeSlug, '?ver=todo')}
                 sx={{
                   fontSize: TS.label,
                   fontWeight: 800,
@@ -360,7 +361,7 @@ function OfferCard({
 
       <Typography
         component={Link}
-        to={`/s/${storeSlug}/product/${product.slug}`}
+        to={storeHref(storeSlug, `/product/${product.slug}`)}
         sx={{
           fontSize: 12.5,
           fontWeight: 700,

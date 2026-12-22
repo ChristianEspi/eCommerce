@@ -8,6 +8,7 @@ import { iconoDe } from '../categoryIcon'
 import { tintFor } from '../tint'
 import { LoopingRow } from './LoopingRow'
 import { ScrollRow } from './ScrollRow'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /**
  * Las puertas de categoría de la vitrina.
@@ -197,7 +198,7 @@ export function CategoryPills({
           <Box
             key={category.category_id}
             component={Link}
-            to={`/s/${storeSlug}?c=${encodeURIComponent(category.slug)}`}
+            to={storeHref(storeSlug, `?c=${encodeURIComponent(category.slug)}`)}
             data-category-pill="true"
             sx={{
               flexShrink: 0,
@@ -292,7 +293,7 @@ export function CategoryDoor({
   return (
     <Box
       component={Link}
-      to={`/s/${storeSlug}?c=${encodeURIComponent(category.slug)}`}
+      to={storeHref(storeSlug, `?c=${encodeURIComponent(category.slug)}`)}
       {...(sinFoco ? { tabIndex: -1 } : {})}
       data-category-door={conFoto ? 'photo' : 'tint'}
       data-category-fit={conFoto ? (category.imageFit ?? 'cover') : undefined}
@@ -497,7 +498,7 @@ export function CategoryCircles({
           <Stack
             key={category.category_id}
             component={Link}
-            to={`/s/${storeSlug}?c=${encodeURIComponent(category.slug)}`}
+            to={storeHref(storeSlug, `?c=${encodeURIComponent(category.slug)}`)}
             data-category-circle="true"
             sx={{
               flexShrink: 0,
@@ -625,7 +626,7 @@ export function CategoryIconCards({
           <Box
             key={category.category_id}
             component={Link}
-            to={`/s/${storeSlug}?c=${encodeURIComponent(category.slug)}`}
+            to={storeHref(storeSlug, `?c=${encodeURIComponent(category.slug)}`)}
             data-category-icon-card="true"
             sx={{ ...tarjeta, bgcolor: 'var(--card)', color: 'var(--text)' }}
           >

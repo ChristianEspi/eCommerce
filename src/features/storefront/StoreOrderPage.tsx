@@ -21,6 +21,7 @@ import { orderResultSchema, type OrderResult } from './checkout'
 import { useStorefront } from './hooks'
 import { usePaymentMethods } from './payment'
 import { privateMeta } from './seo'
+import { storeHref } from '@/features/storefront/storeHref'
 
 /** Cada cuánto se vuelve a mirar un pedido en curso con la página abierta. */
 const ORDER_REFRESH_MS = 30_000
@@ -67,7 +68,7 @@ export function StoreOrderPage() {
   // esto impide que se indexen si alguien las enlaza desde fuera.
   useDocumentMeta(
     privateMeta(
-      { store, storeSlug, locale, pathname: `/s/${storeSlug}` },
+      { store, storeSlug, locale, pathname: storeHref(storeSlug) },
       `${t('store.order.title')} ${orderNumber ?? ''}`.trim(),
       `/order/${orderNumber ?? ''}`,
     ),
@@ -507,7 +508,7 @@ export function StoreOrderPage() {
             </Box>
           )}
         </Typography>
-        <Button component={Link} to={`/s/${storeSlug}`} variant="contained" sx={{ mt: 2 }}>
+        <Button component={Link} to={storeHref(storeSlug)} variant="contained" sx={{ mt: 2 }}>
           {t('store.cart.continue')}
         </Button>
       </Card>
