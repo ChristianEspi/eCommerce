@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { getStorefrontClient } from '@/shared/lib/supabase'
 import { isSupabaseConfigured } from '@/shared/lib/env'
+import { liveDomainPath } from '@/shared/seo/canonical-origin'
 import { isStorePreview } from './previewBridge'
 
 /**
@@ -49,7 +50,7 @@ export function redirectTarget(
   if (here.origin === liveOrigin) return null
   const params = new URLSearchParams(here.search)
   if (params.get(NO_REDIRECT_PARAM) === '1') return null
-  return `${liveOrigin}${here.pathname}${here.search}${here.hash}`
+  return `${liveOrigin}${liveDomainPath(here.pathname)}${here.search}${here.hash}`
 }
 
 export function useRedirectToLiveDomain(liveOrigin: string | null): void {

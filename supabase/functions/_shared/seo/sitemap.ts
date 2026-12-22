@@ -38,6 +38,16 @@ export interface SitemapInput {
   readonly storeSlug: string
   readonly products: readonly { slug: string; published_at?: string | null }[]
   readonly pages: readonly { slug: string }[]
+  /**
+   * El origen es el dominio propio de la tienda: ahí la tienda ES el sitio y
+   * sus rutas van sin `/s/<slug>` (DOM-08). Por defecto, la URL de plataforma.
+   */
+  readonly ownDomain?: boolean
+}
+
+/** Prefijo de las rutas de la tienda: vacío en su dominio propio. */
+function storeBasePath(storeSlug: string, ownDomain?: boolean): string {
+  return ownDomain ? '' : `/s/${storeSlug}`
 }
 
 /** Escapa lo que XML no admite dentro de un nodo de texto. */
@@ -90,9 +100,9 @@ export function isSafeSlug(value: unknown): value is string {
 }
 
 export function storeEntries(input: SitemapInput): SitemapEntry[] {
-  const base = `/s/${input.storeSlug}`
+  const base = storeBasePath(input.storeSlug, input.ownDomain)
   const entries: SitemapEntry[] = [
-    { path: base, changeFrequency: 'daily', priority: 1 },
+    { path: base === '' ? '/' : base, changeFrequency: 'daily', priority: 1 },
   ]
 
   for (const page of input.pages) {
@@ -137,14 +147,15 @@ export function renderSitemap(input: SitemapInput): string {
  * despliegue entero; este añade el `Sitemap:` de ESTA tienda, que es lo único
  * que no se puede escribir de antemano.
  */
-export function renderRobots(input: { origin: string; storeSlug: string }): string {
+export function renderRobots(input: { origin: string; storeSlug: string; ownDomain?: boolean }): string {
   const origin = input.origin.replace(/\/+$/, '')
+  const base = storeBasePath(input.storeSlug, input.ownDomain)
   return [
     'User-agent: *',
-    `Disallow: /s/${input.storeSlug}/cart`,
-    `Disallow: /s/${input.storeSlug}/checkout`,
-    `Disallow: /s/${input.storeSlug}/account`,
-    `Disallow: /s/${input.storeSlug}/order/`,
+    `Disallow: ${base}/cart`,
+    `Disallow: ${base}/checkout`,
+    `Disallow: ${base}/account`,
+    `Disallow: ${base}/order/`,
     'Allow: /',
     '',
     `Sitemap: ${origin}/s/${input.storeSlug}/sitemap.xml`,

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useCanonicalOrigin } from './canonical-origin'
+import { liveDomainPath, useCanonicalOrigin } from './canonical-origin'
 import { absoluteUrl, type PageMeta } from './meta'
 
 /**
@@ -68,7 +68,9 @@ export function useDocumentMeta(pageMeta: PageMeta | null): void {
     document.title = value.title
 
     const origin = canonicalOrigin ?? (typeof window === 'undefined' ? '' : window.location.origin)
-    const canonical = absoluteUrl(origin, value.canonicalPath)
+    // En el dominio propio la ruta va limpia, sin `/s/<slug>`.
+    const path = canonicalOrigin ? liveDomainPath(value.canonicalPath) : value.canonicalPath
+    const canonical = absoluteUrl(origin, path)
 
     upsert(
       'link[rel="canonical"]',

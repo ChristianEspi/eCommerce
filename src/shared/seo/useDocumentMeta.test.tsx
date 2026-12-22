@@ -140,9 +140,9 @@ describe('useDocumentMeta · dominio propio (DOM-08)', () => {
       </CanonicalOriginContext.Provider>,
     )
     expect(head().querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-      'https://tienda1-test.ebim.pe/s/casa-verde/product/silla-roble',
+      'https://tienda1-test.ebim.pe/product/silla-roble',
     )
-    expect(content('meta[property="og:url"]')).toBe('https://tienda1-test.ebim.pe/s/casa-verde/product/silla-roble')
+    expect(content('meta[property="og:url"]')).toBe('https://tienda1-test.ebim.pe/product/silla-roble')
     view.unmount()
   })
 

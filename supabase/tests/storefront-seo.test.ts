@@ -162,3 +162,23 @@ describe('el robots de una tienda', () => {
     expect(robots).not.toContain('/s/otra-tienda')
   })
 })
+
+describe('en el dominio propio la tienda ES el sitio (DOM-08)', () => {
+  const propio = { ...base, origin: 'https://www.casaverde.pe', ownDomain: true }
+
+  it('el sitemap lista rutas limpias, sin /s/<slug>, empezando por la raíz', () => {
+    expect(storeEntries(propio).map((entry) => entry.path)).toEqual(['/', '/p/envios', '/product/silla-roble'])
+    const xml = renderSitemap(propio)
+    expect(xml).toContain('<loc>https://www.casaverde.pe/</loc>')
+    expect(xml).toContain('<loc>https://www.casaverde.pe/product/silla-roble</loc>')
+    expect(xml).not.toContain('/s/casa-verde')
+  })
+
+  it('robots prohíbe las rutas privadas sin prefijo', () => {
+    const robots = renderRobots({ origin: 'https://www.casaverde.pe', storeSlug: 'casa-verde', ownDomain: true })
+    for (const privada of ['cart', 'checkout', 'account', 'order/']) {
+      expect(robots).toContain(`Disallow: /${privada}`)
+    }
+    expect(robots).not.toContain('Disallow: /s/')
+  })
+})

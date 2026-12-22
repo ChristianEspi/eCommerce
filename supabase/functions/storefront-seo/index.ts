@@ -104,11 +104,14 @@ Deno.serve(async (request: Request) => {
 
   // El dominio propio de la tienda, si ya sirve su vitrina; si no, el de siempre.
   const { data: canonical } = await supabase.rpc('store_public_origin', { p_store_slug: store.slug })
-  const origin = normalizeOrigin(typeof canonical === 'string' ? canonical : null) ?? fallbackOrigin
+  const ownOrigin = normalizeOrigin(typeof canonical === 'string' ? canonical : null)
+  const origin = ownOrigin ?? fallbackOrigin
+  // En su dominio la tienda es el sitio: rutas sin `/s/<slug>` (DOM-08).
+  const ownDomain = ownOrigin !== null
 
   if (what === 'robots.txt') {
     return textResponse(
-      renderRobots({ origin, storeSlug: store.slug }),
+      renderRobots({ origin, storeSlug: store.slug, ownDomain }),
       'text/plain; charset=utf-8',
       200,
       cors,
@@ -130,6 +133,7 @@ Deno.serve(async (request: Request) => {
 
   const xml = renderSitemap({
     origin,
+    ownDomain,
     storeSlug: store.slug,
     products: (products ?? []) as { slug: string; published_at: string | null }[],
     pages: (pages ?? []) as { slug: string }[],

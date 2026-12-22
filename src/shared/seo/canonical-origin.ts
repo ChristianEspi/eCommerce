@@ -16,3 +16,12 @@ export const CanonicalOriginContext = createContext<string | null>(null)
 export function useCanonicalOrigin(): string | null {
   return useContext(CanonicalOriginContext)
 }
+
+/**
+ * La ruta de la vitrina en su dominio propio: ahí la tienda ES el sitio
+ * (`storeHref`), así que `/s/<slug>/cart` es `/cart` y la portada es `/`.
+ */
+export function liveDomainPath(pathname: string): string {
+  const rest = pathname.replace(/^\/s\/[^/?#]+/, '')
+  return rest === '' ? '/' : rest.startsWith('/') ? rest : `/${rest}`
+}
