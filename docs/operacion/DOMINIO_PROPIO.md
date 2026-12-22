@@ -67,6 +67,36 @@ quedarse con contraseñas y códigos de MFA de su personal.
 `https://qas.d1bk7wlkgx9eqm.amplifyapp.com`), en Amplify › Variables de entorno, y volver a construir. Sin ella,
 `/admin` explica que el panel está en la plataforma pero no puede llevar a él.
 
+## Sitemap en el dominio (2026-12-22)
+
+`https://www.cliente.pe/sitemap.xml` lo genera la función `storefront-seo` con las URL limpias del dominio.
+Llega a ella por **una sola regla de Amplify** para todos los dominios de la app (Amplify no admite reglas
+por dominio con ruta). La función reconoce la tienda por el dominio de la visita y **solo** si la base lo
+tiene verificado y conectado; con cualquier otro dominio responde 404.
+
+Regla, **una vez por app de Amplify** (no por comercio), en Amplify › Hosting › **Reescrituras y
+redirecciones** › Administrar › Agregar regla, **por encima** de la regla de la SPA (`</^[^.]+$|…/>` →
+`/index.html`):
+
+| Dirección de origen | Dirección de destino | Tipo |
+|---|---|---|
+| `/sitemap.xml` | `https://<ref>.supabase.co/functions/v1/storefront-seo/sitemap.xml` | `200 (Rewrite)` |
+
+`<ref>` es el proyecto Supabase del ambiente (QAS: `ehxlxbhtlmfgneiagdcj`). La función es pública
+(`verify_jwt = false`, D-18 · contenido público): Google no manda clave.
+
+**Comprobar:** `curl -s https://www.cliente.pe/sitemap.xml | head` debe traer `<loc>https://www.cliente.pe/…`.
+Si da 404, Amplify no está pasando el dominio de la visita a la función: en los logs de `storefront-seo`
+aparece `sitemap_dominio_sin_tienda` con lo que sí llegó.
+
+Ojo con las cabeceras (probado en QAS el 2026-12-22): la pasarela de Supabase **descarta**
+`X-Forwarded-Host` antes de la función, y **deja pasar** `Forwarded: host=…`. Si Amplify solo manda la
+primera, la regla no alcanza y queda Search Console.
+
+**Search Console:** el comercio verifica su dominio en Google Search Console y entrega
+`https://www.cliente.pe/sitemap.xml`. El `robots.txt` del dominio es el estático de la app, común a todas las
+tiendas, así que no puede anunciar el sitemap de cada una.
+
 ## Pendiente
 
 - **Login y recuperación desde el dominio propio (DOM-07).** Falta un handoff seguro: el redirect de Auth

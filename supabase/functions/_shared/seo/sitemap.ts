@@ -94,6 +94,37 @@ export function normalizeOrigin(value: string | null | undefined): string | null
   return url.origin
 }
 
+/** Un nombre de host DNS en minúsculas, sin puerto. Lo demás se descarta. */
+function cleanHost(value: string | null | undefined): string | null {
+  if (!value) return null
+  const host = value.trim().toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '')
+  if (host.length > 253) return null
+  return /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host) ? host : null
+}
+
+/**
+ * Los dominios candidatos de la visita, cuando el sitemap llega por la regla
+ * `/sitemap.xml` del hosting (DOM-08, 2026-12-22).
+ *
+ * El hosting (Amplify) hace de proxy hacia esta función: el `Host` que llega es
+ * el de Supabase, y el dominio del comercio, si viaja, viaja en
+ * `X-Forwarded-Host` o en `Forwarded: host=`. Son cabeceras que también puede
+ * escribir cualquiera, así que esto solo propone CANDIDATOS: la función acepta
+ * uno únicamente si la base lo tiene como dominio verificado y conectado de una
+ * tienda. Lo peor que logra quien las falsifique es leer el sitemap público de
+ * esa tienda, que ya es público.
+ */
+export function forwardedHosts(headers: Headers): string[] {
+  const candidatos: string[] = []
+  for (const parte of (headers.get('x-forwarded-host') ?? '').split(',')) candidatos.push(parte)
+  for (const elemento of (headers.get('forwarded') ?? '').split(',')) {
+    const host = /(?:^|;)\s*host="?([^";]+)"?/i.exec(elemento)?.[1]
+    if (host) candidatos.push(host)
+  }
+  const limpios = candidatos.map(cleanHost).filter((host): host is string => host !== null)
+  return [...new Set(limpios)].slice(0, 3)
+}
+
 /** Slug válido de la vitrina. Lo que no lo sea no entra en el XML. */
 export function isSafeSlug(value: unknown): value is string {
   return typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(value) && value.length <= 200
@@ -158,7 +189,8 @@ export function renderRobots(input: { origin: string; storeSlug: string; ownDoma
     `Disallow: ${base}/order/`,
     'Allow: /',
     '',
-    `Sitemap: ${origin}/s/${input.storeSlug}/sitemap.xml`,
+    // En su dominio el sitemap se publica en `/sitemap.xml` (regla del hosting).
+    `Sitemap: ${origin}${base}/sitemap.xml`,
     '',
   ].join('\n')
 }

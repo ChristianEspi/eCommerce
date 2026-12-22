@@ -11,6 +11,21 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
+## Sitemap en el dominio propio por Amplify (2026-12-22) — FUNCIÓN EN QAS, FALTA LA REGLA EN AMPLIFY
+
+- `storefront-seo` atiende `/sitemap.xml`: la tienda sale del dominio de la visita, aceptado solo si la base
+  lo tiene verificado y conectado (`store_slug_for_domain` + `store_public_origin` = `https://<host>`).
+  `Cache-Control: private` para que ninguna caché compartida mezcle dominios. Sin dominio válido, 404.
+- **D-18 · contenido público** (caso nuevo, aprobado por el operador): `storefront-seo` con
+  `verify_jwt = false` porque Google no manda clave (con verificación daba 401). El test exige `anonClient`
+  y prohíbe el cliente de servicio en ese caso.
+- Ya no exige `Origin`: con dominio conectado el origen sale de la base (antes, sin `Origin`, 400).
+- `robots.txt` estático: `Disallow` de `/cart`, `/checkout`, `/account`, `/order/` para el dominio propio.
+- Probado en QAS: sin clave → 200; `Forwarded: host=tienda1-test.ebim.pe` → 200 con URL limpias;
+  `X-Forwarded-Host` → 404 (**la pasarela de Supabase lo descarta**); dominio ajeno → 404; POST → 405.
+- **Falta:** la regla de Amplify (`/sitemap.xml` → función, 200) — consola de AWS, sin acceso desde aquí — y
+  comprobar si Amplify manda `Forwarded`. Guía: `docs/operacion/DOMINIO_PROPIO.md` › Sitemap en el dominio.
+
 ## Dominio propio: E2E y rutas limpias (DOM-10 / DOM-08, 2026-12-22) — EN ORIGIN DEV/QAS, DESPLEGADO EN QAS
 
 - **DOM-08 con rutas limpias.** Tras traer el modelo «la tienda ES el sitio en su dominio» (`3b9a6c9`), el
