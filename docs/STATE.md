@@ -11,7 +11,15 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
-## Sitemap en el dominio propio por Amplify (2026-12-22) — FUNCIÓN EN QAS, FALTA LA REGLA EN AMPLIFY
+## E2E de MFA en QAS (MFA-12 / ECOM-16, 2026-12-22) — VERDE
+
+- Cuenta de prueba `e2e-mfa@example.com` en QAS: rol `viewer` (el de menor privilegio) en Demo Previsión
+  (`prevision-demo`, datos sintéticos), creada por API con MFA TOTP verificado. Correo en `example.com`: los
+  avisos no le llegan a nadie. Credenciales solo en el `.env` local (`E2E_MFA_*`, nombres en `.env.example`).
+- `e2e/mfa.e2e.ts` verde en escritorio y móvil: sin código no entra, con código malo lo dice, con el bueno
+  entra a `/app`.
+
+## Sitemap en el dominio propio por Amplify (2026-12-22) — EN PAUSA (ECOM-22); REGLA YA PUESTA EN AMPLIFY, FALTA COMPROBAR
 
 - `storefront-seo` atiende `/sitemap.xml`: la tienda sale del dominio de la visita, aceptado solo si la base
   lo tiene verificado y conectado (`store_slug_for_domain` + `store_public_origin` = `https://<host>`).
