@@ -25,6 +25,14 @@ import { defineConfig, devices } from '@playwright/test'
  * mirado en escritorio es media vitrina: la mitad de quien compra llega por
  * teléfono.
  */
+/**
+ * Puerto del servidor de desarrollo. `E2E_PORT` por si el 5173 lo ocupa otra
+ * app: `reuseExistingServer` se engancharía a ella y las pruebas recorrerían
+ * otra aplicación.
+ */
+const PORT = process.env.E2E_PORT ?? '5173'
+const BASE_URL = `http://localhost:${PORT}`
+
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.e2e.ts',
@@ -37,7 +45,7 @@ export default defineConfig({
   reporter: [['list']],
 
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: BASE_URL,
     // Rastro solo del intento fallido: es lo que se abre para entender el fallo,
     // y guardarlo siempre llena el disco de recorridos que nadie mira.
     trace: 'retain-on-failure',
@@ -79,8 +87,8 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5173',
+    command: `npm run dev -- --port ${PORT} --strictPort`,
+    url: BASE_URL,
     reuseExistingServer: true,
     timeout: 120_000,
   },

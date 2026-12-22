@@ -28,7 +28,41 @@ export interface Vigilante {
   errores: string[]
 }
 
-export const test = base.extend<{ vigilante: Vigilante }>({
+/**
+ * La vitrina se recorre en la URL de la PLATAFORMA (`/s/<slug>`).
+ *
+ * Desde DOM-08, una tienda con dominio propio conectado lleva al visitante a su
+ * dominio. La tienda de demo lo tiene en QAS (tienda1-test.ebim.pe), así que sin
+ * esto cada prueba saltaría al dominio y la siguiente `goto` relativa caería
+ * en la plataforma con una ruta limpia que ahí no existe. Se simula «sin dominio
+ * conectado» (`store_public_origin` → null) para que estas pruebas sigan
+ * probando lo que prueban. El dominio propio tiene su propio E2E:
+ * `dominio-propio.e2e.ts`.
+ */
+const SIN_DOMINIO_CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': '*',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+}
+
+export const test = base.extend<{ vigilante: Vigilante; sinDominioPropio: void }>({
+  sinDominioPropio: [
+    async ({ context }, use) => {
+      await context.route('**/rest/v1/rpc/store_public_origin*', async (route) => {
+        if (route.request().method() === 'OPTIONS') {
+          await route.fulfill({ status: 204, headers: SIN_DOMINIO_CORS })
+          return
+        }
+        await route.fulfill({
+          status: 200,
+          headers: { ...SIN_DOMINIO_CORS, 'content-type': 'application/json' },
+          body: 'null',
+        })
+      })
+      await use()
+    },
+    { auto: true },
+  ],
   vigilante: async ({ page }, use) => {
     const errores: string[] = []
 
