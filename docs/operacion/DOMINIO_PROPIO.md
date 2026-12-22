@@ -101,7 +101,8 @@ tiendas, así que no puede anunciar el sitemap de cada una.
 
 - **Login y recuperación desde el dominio propio (DOM-07).** Falta un handoff seguro: el redirect de Auth
   siempre al dominio de la plataforma y de ahí al del comercio. Nunca el dominio del comercio en la lista de
-  Auth. Diseño propuesto en el ADR 026.
+  Auth. Diseño propuesto en `docs/propuestas/2026-12-22-dom-07-acceso-desde-dominio-propio.md` (pendiente de
+  aprobación, ECOM-19).
 - **Alta automática en Amplify (DOM-05).** Depende de un usuario IAM de mínimo privilegio (DOM-02).
 
 ## Reglas que hace cumplir la base
