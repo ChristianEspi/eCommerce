@@ -12,9 +12,14 @@ import { totpFromSecret } from './totp'
  *
  *   E2E_MFA_EMAIL=… E2E_MFA_PASSWORD=… E2E_MFA_SECRET=… npm run e2e -- mfa
  *
- * Sin esas variables la prueba se salta: las cuentas E2E del `.env` no entran en
- * QAS y no hay una cuenta de prueba con MFA. El generador del código se prueba
- * contra la RFC 6238 en `e2e/totp.test.ts`.
+ * Sin esas variables la prueba se salta. En QAS la cuenta es
+ * `e2e-mfa@example.com` (2026-12-22): rol `viewer` en Demo Previsión, la
+ * tienda de datos sintéticos, con MFA ya verificado; sus datos viven solo en
+ * el `.env` local. Con Playwright no se carga el `.env` solo:
+ *
+ *   set -a; eval "$(grep -E '^E2E_MFA_' .env)"; set +a; npm run e2e -- mfa
+ *
+ * El generador del código se prueba contra la RFC 6238 en `e2e/totp.test.ts`.
  */
 const EMAIL = process.env.E2E_MFA_EMAIL
 const PASSWORD = process.env.E2E_MFA_PASSWORD
